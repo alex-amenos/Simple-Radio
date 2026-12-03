@@ -42,7 +42,7 @@ The app also stores the full station data returned by the Radio Browser API when
 - Feature modules must not depend on each other. The sort preference is shared through a shared module.
 - Each new user-facing string must be added to every language the project supports: English (default), Spanish (`values-es`), and Catalan (`values-ca`).
 - No Room migration. The database version is not bumped and no migration code is written. The Room schema file is regenerated for the new columns.
-- Settings are stored as JSON in DataStore. Unknown keys are ignored, so adding a field with a default value is safe.
+- App settings (`SettingsPreferences`) stay JSON in DataStore. The favorites sort preference uses DataStore Preferences with two enum-name keys, a deliberate choice because it is a flat, two-value preference. Unknown or missing values fall back to the defaults.
 
 ## Current state
 

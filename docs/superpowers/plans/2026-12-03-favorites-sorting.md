@@ -26,6 +26,8 @@
 - `FavoriteStation` gets an `addedAt: Long = 0L` field. The spec assumed it existed, but the model does not have it. The DAO already orders by `added_at`, and the in-memory sort needs the value. Search results keep the default `0L`.
 - Scope change, approved by the author: `RadioStationApiModel`, `FavoriteStation`, and `FavoriteStationEntity` store every station field the Radio Browser API returns, except `geo_distance`. The field table is in the spec, under "Station fields". Dates are stored as ISO 8601 strings, and 0/1 flags as `Boolean?`. All new fields are nullable with a default of `null`.
 
+- The favorites sort preference uses DataStore Preferences with two enum-name keys, not JSON. The app settings stay JSON. This is deliberate: the preference is flat and has two values, and unknown values fall back to the defaults.
+
 ## Review Focus
 
 1. Stations with no vote count sort last in both directions. Pinned in Task 3.
