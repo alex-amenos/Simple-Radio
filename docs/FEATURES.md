@@ -8,29 +8,55 @@ Simple Radio lets you discover and listen to live stations listed in the public 
 
 Search for stations by name and optionally narrow the results to a country. The country selector has its own search field, and **All countries** removes the country filter. Results show station artwork and, when available, details such as country, format, and bitrate. Select a station to listen or use its heart icon to add or remove it from favorites.
 
-See [search by name](images/search-by-name.png), the [country selector](images/country-selector.png), and [results filtered by country](images/search-by-country.png).
+<table>
+  <tr>
+    <td align="center"><img src="images/search-by-name.png" width="260" alt="Search results by station name"><br><sub>Search by station name</sub></td>
+    <td align="center"><img src="images/country-selector.png" width="260" alt="Country selector screen"><br><sub>Country selector</sub></td>
+    <td align="center"><img src="images/search-by-country.png" width="260" alt="Search results filtered by country"><br><sub>Results filtered by country</sub></td>
+  </tr>
+</table>
 
 ### Favorites
 
 The **Favorites** tab displays saved stations in an artwork grid. Select a station to play it. To remove one, tap the trash icon on its card and confirm, or toggle its heart in search results.
 
-See the [favorites screen](images/favorites-dark.png).
+<img src="images/favorites-dark.png" width="260" alt="Favorites screen in dark theme">
 
 ### Playback
 
-The [player](images/player.png) shows the current station and playback status. Play, pause, or stop the stream, and move to the previous or next station in the current list when available. If a stream cannot be reached, the player offers a retry.
+The full-screen player shows the current station and playback status. Play, pause, or stop the stream, and move to the previous or next station in the current list when available. If a stream cannot be reached, the player offers a retry.
 
-Playback continues when you leave the player. The [mini player](images/mini-player.png) shows the station and offers play/pause; tap the bar to reopen the full player. The [media notification](images/media-notification.png) provides playback and previous/next controls outside the app.
+<table>
+  <tr>
+    <td align="center"><img src="images/player.png" width="260" alt="Full-screen radio player"><br><sub>Full-screen player</sub></td>
+    <td align="center"><img src="images/mini-player.png" width="260" alt="Mini player bar above the navigation bar"><br><sub>Mini player bar</sub></td>
+    <td align="center"><img src="images/media-notification.png" width="260" alt="Media notification with playback controls"><br><sub>Media notification while playing</sub></td>
+  </tr>
+</table>
+
+Playback continues when you leave the player. The mini player shows the station and offers play/pause; tap the bar to reopen the full player. The media notification provides playback and previous/next controls outside the app.
 
 ### Sleep timer
 
 In the player, set a timer for **15, 30, or 60 minutes** to stop playback automatically. The player displays the remaining time, and the timer can be turned off.
 
-See the [timer options](images/sleep-timer-menu.png) and an [active timer](images/sleep-timer-active.png).
+<table>
+  <tr>
+    <td align="center"><img src="images/sleep-timer-menu.png" width="260" alt="Sleep timer options"><br><sub>Sleep timer options</sub></td>
+    <td align="center"><img src="images/sleep-timer-active.png" width="260" alt="Player with an active sleep timer"><br><sub>Active sleep timer</sub></td>
+  </tr>
+</table>
 
 ### Settings and connectivity
 
-In **Settings**, choose a light, dark, or system theme and set the default country used by search, including **All countries**. Settings also shows the app version. See [settings](images/settings-dark.png).
+In **Settings**, choose a light, dark, or system theme and set the default country used by search, including **All countries**.
+
+<table>
+  <tr>
+    <td align="center"><img src="images/settings-dark.png" width="260" alt="Settings screen in dark theme"><br><sub>Settings (dark theme)</sub></td>
+    <td align="center"><img src="images/settings-light.png" width="260" alt="Settings screen in light theme"><br><sub>Settings (light theme)</sub></td>
+  </tr>
+</table>
 
 An offline banner warns when there is no internet connection. Search and country selection offer retry when loading fails, as does the player if a station cannot be reached.
 
