@@ -12,4 +12,15 @@
     <string name="settings_country_all">All countries</string>
     <string name="settings_cd_select_country">Select default search country</string>
     <string name="settings_section_about">About</string>
+    <string name="settings_favorites_sorting_title">Favorite stations sorting</string>
+    <string name="settings_favorites_sort_name">Name</string>
+    <string name="settings_favorites_sort_votes">Votes</string>
+    <string name="settings_favorites_sort_added">Most recently added</string>
+    <string name="settings_favorites_direction_label">Sort order</string>
+    <string name="settings_favorites_direction_name_asc">A–Z</string>
+    <string name="settings_favorites_direction_name_desc">Z–A</string>
+    <string name="settings_favorites_direction_votes_desc">Most votes first</string>
+    <string name="settings_favorites_direction_votes_asc">Fewest votes first</string>
+    <string name="settings_favorites_direction_added_desc">Newest first</string>
+    <string name="settings_favorites_direction_added_asc">Oldest first</string>
 </resources>

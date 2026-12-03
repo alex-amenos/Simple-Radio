@@ -18,7 +18,7 @@ Search for stations by name and optionally narrow the results to a country. The 
 
 ### Favorites
 
-The **Favorites** tab displays saved stations in an artwork grid. Select a station to play it. To remove one, tap the trash icon on its card and confirm, or toggle its heart in search results.
+The **Favorites** tab displays saved stations in an artwork grid, in the order chosen in **Settings**. Select a station to play it. To remove one, tap the trash icon on its card and confirm, or toggle its heart in search results.
 
 <img src="images/favorites-dark.png" width="260" alt="Favorites screen in dark theme">
 
@@ -49,7 +49,7 @@ In the player, set a timer for **15, 30, or 60 minutes** to stop playback automa
 
 ### Settings and connectivity
 
-In **Settings**, choose a light, dark, or system theme and set the default country used by search, including **All countries**.
+In **Settings**, choose a light, dark, or system theme, set the default country used by search, including **All countries**, and choose how favorite stations are sorted: by **Name**, **Votes**, or **Most recently added**. **Sort order** switches the direction, for example A–Z or Z–A for names. The default is most recently added, newest first. Search results are not affected by this setting.
 
 <table>
   <tr>
@@ -65,6 +65,7 @@ An offline banner warns when there is no internet connection. Search and country
 - **Find and play a station:** Open **Search**, select a country or **All countries**, enter part of a station name, and select a result.
 - **Explore another country:** Open the country selector, search for a country, and select it to see matching stations.
 - **Build a personal list:** Tap hearts in search results, then open **Favorites** to play saved stations. Use a card's trash icon and confirm to remove one.
+- **Sort your favorites:** In **Settings**, choose **Name**, **Votes**, or **Most recently added**, then set **Sort order**. Open **Favorites** to see the list in that order.
 - **Keep listening while doing something else:** Start a station and leave the player to browse. Use the mini player or media notification to control playback.
 - **Fall asleep to the radio:** Open the player and select a 15-, 30-, or 60-minute sleep timer. Choose **Off** to cancel it.
 - **Personalize the app:** In **Settings**, choose a theme and default search country so the app matches your preferences.

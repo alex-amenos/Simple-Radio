@@ -13,5 +13,5 @@ val settingsModule: Module =
     module {
         single { SettingsPreferencesSerializer() }
         single<SettingsRepository> { SettingsRepositoryImpl(androidContext(), get()) }
-        viewModel { SettingsViewModel(get()) }
+        viewModel { SettingsViewModel(get(), get()) }
     }

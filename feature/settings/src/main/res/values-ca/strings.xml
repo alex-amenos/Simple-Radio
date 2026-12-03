@@ -12,4 +12,15 @@
     <string name="settings_country_all">Tots els països</string>
     <string name="settings_cd_select_country">Seleccionar país de cerca predeterminat</string>
     <string name="settings_section_about">Quant a</string>
+    <string name="settings_favorites_sorting_title">Ordena les emissores preferits</string>
+    <string name="settings_favorites_sort_name">Nom</string>
+    <string name="settings_favorites_sort_votes">Vots</string>
+    <string name="settings_favorites_sort_added">Darrera afegida</string>
+    <string name="settings_favorites_direction_label">Ordre</string>
+    <string name="settings_favorites_direction_name_asc">A–Z</string>
+    <string name="settings_favorites_direction_name_desc">Z–A</string>
+    <string name="settings_favorites_direction_votes_desc">Més vots primer</string>
+    <string name="settings_favorites_direction_votes_asc">Menys vots primer</string>
+    <string name="settings_favorites_direction_added_desc">Més recent primer</string>
+    <string name="settings_favorites_direction_added_asc">Més antiga primer</string>
 </resources>

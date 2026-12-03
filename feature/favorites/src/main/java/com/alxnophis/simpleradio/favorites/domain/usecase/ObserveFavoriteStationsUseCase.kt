@@ -1,11 +1,18 @@
 package com.alxnophis.simpleradio.favorites.domain.usecase
 
+import com.alxnophis.simpleradio.favorites.domain.sort.sortedFor
 import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoriteStationsRepository
+import com.alxnophis.simpleradio.storage.favorites.repository.FavoritesSortPreferencesRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 
 internal class ObserveFavoriteStationsUseCase(
     private val repository: FavoriteStationsRepository,
+    private val sortPreferences: FavoritesSortPreferencesRepository,
 ) {
-    operator fun invoke(): Flow<List<FavoriteStation>> = repository.observeFavorites()
+    operator fun invoke(): Flow<List<FavoriteStation>> =
+        combine(repository.observeFavorites(), sortPreferences.observeSortPreference()) { stations, preference ->
+            stations.sortedFor(preference)
+        }
 }
