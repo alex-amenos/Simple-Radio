@@ -54,6 +54,16 @@ internal fun SettingsScreen(
                     },
                 )
                 HorizontalDivider()
+                SettingsFavoritesSortSection(
+                    preference = state.favoritesSortPreference,
+                    onCriterionSelected = { criterion ->
+                        onEvent(SettingsUiEvent.SetFavoritesSortCriterion(criterion))
+                    },
+                    onDirectionSelected = { direction ->
+                        onEvent(SettingsUiEvent.SetFavoritesSortDirection(direction))
+                    },
+                )
+                HorizontalDivider()
                 SettingsSectionTitle(title = stringResource(R.string.settings_section_search))
                 SettingsCountryItem(
                     modifier = Modifier.fillMaxWidth(),
