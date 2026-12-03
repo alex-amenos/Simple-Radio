@@ -7,6 +7,8 @@ import com.alxnophis.simpleradio.favorites.ui.contract.FavoritesEvent
 import com.alxnophis.simpleradio.favorites.ui.contract.FavoritesStatus
 import com.alxnophis.simpleradio.favorites.ui.viewmodel.FavoritesViewModel
 import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
+import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortCriterion
+import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortDirection
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortPreference
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoriteStationsRepository
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoritesSortPreferencesRepository
@@ -14,7 +16,6 @@ import com.alxnophis.simpleradio.testing.base.BaseViewModelUnitTest
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import org.amshove.kluent.shouldBeEqualTo
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class FavoritesViewModelUnitTests : BaseViewModelUnitTest() {
     private val repository = FakeFavoriteStationsRepository()
+    private val sortPreferences = FakeFavoritesSortPreferencesRepository()
 
     @Test
     fun `GIVEN no favorites WHEN view model is initialized THEN status is empty`() =
@@ -72,6 +74,29 @@ internal class FavoritesViewModelUnitTests : BaseViewModelUnitTest() {
         }
 
     @Test
+    fun `GIVEN the sort preference changes WHEN observed THEN the favorites are reordered`() =
+        runTest {
+            repository.stations.value =
+                listOf(
+                    station("1", name = "Radio Bravo", addedAt = 200L),
+                    station("2", name = "Alpha FM", addedAt = 100L),
+                )
+            val viewModel = viewModelMother()
+
+            viewModel.uiState.test {
+                awaitItem().status shouldBeEqualTo FavoritesStatus.Loading
+                testScheduler.advanceUntilIdle()
+                awaitItem().stations.map { it.id } shouldBeEqualTo listOf("1", "2")
+
+                sortPreferences.preference.value =
+                    FavoritesSortPreference(FavoritesSortCriterion.NAME, FavoritesSortDirection.ASCENDING)
+                testScheduler.advanceUntilIdle()
+
+                awaitItem().stations.map { it.id } shouldBeEqualTo listOf("2", "1")
+            }
+        }
+
+    @Test
     fun `GIVEN no subscribers WHEN view model is created THEN favorites are not observed`() =
         runTest {
             viewModelMother()
@@ -82,16 +107,33 @@ internal class FavoritesViewModelUnitTests : BaseViewModelUnitTest() {
 
     private fun viewModelMother() =
         FavoritesViewModel(
-            observeFavoriteStations = ObserveFavoriteStationsUseCase(repository, FakeFavoritesSortPreferencesRepository()),
+            observeFavoriteStations = ObserveFavoriteStationsUseCase(repository, sortPreferences),
             removeFavoriteStation = RemoveFavoriteStationUseCase(repository),
         )
 
-    private fun station(id: String) = FavoriteStation(id, "Station $id", "https://example.com/$id", null, "MP3", 128, "Spain")
+    private fun station(
+        id: String,
+        name: String = "Station $id",
+        addedAt: Long = 0L,
+    ) = FavoriteStation(
+        id = id,
+        name = name,
+        streamUrl = "https://example.com/$id",
+        faviconUrl = null,
+        codec = "MP3",
+        bitrate = 128,
+        country = "Spain",
+        addedAt = addedAt,
+    )
 
     private class FakeFavoritesSortPreferencesRepository : FavoritesSortPreferencesRepository {
-        override fun observeSortPreference(): Flow<FavoritesSortPreference> = flowOf(FavoritesSortPreference.default)
+        val preference = MutableStateFlow(FavoritesSortPreference.default)
 
-        override suspend fun updateSortPreference(preference: FavoritesSortPreference) = Unit
+        override fun observeSortPreference(): Flow<FavoritesSortPreference> = preference
+
+        override suspend fun updateSortPreference(preference: FavoritesSortPreference) {
+            this.preference.value = preference
+        }
     }
 
     private class FakeFavoriteStationsRepository : FavoriteStationsRepository {
