@@ -7,6 +7,9 @@ import com.alxnophis.simpleradio.core.ui.viewmodel.UiEvent
 import com.alxnophis.simpleradio.core.ui.viewmodel.UiState
 import com.alxnophis.simpleradio.settings.R
 import com.alxnophis.simpleradio.settings.data.model.SettingsPreferences
+import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortCriterion
+import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortDirection
+import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortPreference
 
 internal sealed class SettingsUiEvent : UiEvent {
     data class SetTheme(
@@ -17,6 +20,14 @@ internal sealed class SettingsUiEvent : UiEvent {
         val countryCode: String?,
         val countryName: String?,
     ) : SettingsUiEvent()
+
+    data class SetFavoritesSortCriterion(
+        val criterion: FavoritesSortCriterion,
+    ) : SettingsUiEvent()
+
+    data class SetFavoritesSortDirection(
+        val direction: FavoritesSortDirection,
+    ) : SettingsUiEvent()
 }
 
 @optics
@@ -25,6 +36,7 @@ internal data class SettingsUiState(
     val themeOption: Theme,
     val defaultCountryCode: String? = null,
     val defaultCountryName: String? = null,
+    val favoritesSortPreference: FavoritesSortPreference = FavoritesSortPreference.default,
 ) : UiState {
     internal companion object {
         val initialState =
@@ -32,6 +44,7 @@ internal data class SettingsUiState(
                 themeOption = Theme.SYSTEM,
                 defaultCountryCode = null,
                 defaultCountryName = null,
+                favoritesSortPreference = FavoritesSortPreference.default,
             )
     }
 }
