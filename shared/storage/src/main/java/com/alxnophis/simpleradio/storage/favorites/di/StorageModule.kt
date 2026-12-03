@@ -1,6 +1,9 @@
 package com.alxnophis.simpleradio.storage.favorites.di
 
 import android.content.Context
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import com.alxnophis.simpleradio.storage.favorites.data.FavoriteStationsRepositoryImpl
@@ -11,8 +14,18 @@ import com.alxnophis.simpleradio.storage.favorites.repository.FavoritesSortPrefe
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import timber.log.Timber
 
-private val Context.favoritesSortDataStore by preferencesDataStore(name = "favorites_sort")
+internal val favoritesSortCorruptionHandler =
+    ReplaceFileCorruptionHandler<Preferences> { cause ->
+        Timber.e(cause, "Favorites sort preferences are corrupted, restoring defaults")
+        emptyPreferences()
+    }
+
+private val Context.favoritesSortDataStore by preferencesDataStore(
+    name = "favorites_sort",
+    corruptionHandler = favoritesSortCorruptionHandler,
+)
 
 val storageModule: Module =
     module {

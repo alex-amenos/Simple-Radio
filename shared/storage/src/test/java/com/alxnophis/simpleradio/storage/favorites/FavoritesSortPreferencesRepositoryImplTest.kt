@@ -7,26 +7,33 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.cash.turbine.test
 import com.alxnophis.simpleradio.storage.favorites.data.FavoritesSortPreferencesRepositoryImpl
+import com.alxnophis.simpleradio.storage.favorites.di.favoritesSortCorruptionHandler
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortCriterion
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortDirection
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortPreference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
+import java.io.IOException
 
 internal class FavoritesSortPreferencesRepositoryImplTest {
     @TempDir
     lateinit var tempDir: File
 
+    private val preferencesFile by lazy { File(tempDir, "favorites_sort.preferences_pb") }
+
     private val dataStore: DataStore<Preferences> by lazy {
         PreferenceDataStoreFactory.create(
-            produceFile = { File(tempDir, "favorites_sort.preferences_pb") },
+            corruptionHandler = favoritesSortCorruptionHandler,
+            produceFile = { preferencesFile },
         )
     }
     private val repository by lazy { FavoritesSortPreferencesRepositoryImpl(dataStore) }
@@ -78,6 +85,54 @@ internal class FavoritesSortPreferencesRepositoryImplTest {
                 awaitItem() shouldBeEqualTo FavoritesSortPreference.default
             }
         }
+
+    @Test
+    fun `GIVEN a corrupted preferences file WHEN observed THEN the default is emitted and updates still persist`() =
+        runTest {
+            preferencesFile.writeBytes(byteArrayOf(0x0A, 0x7F, 0x13))
+
+            repository.observeSortPreference().test {
+                awaitItem() shouldBeEqualTo FavoritesSortPreference.default
+            }
+
+            repository.updateCriterion(FavoritesSortCriterion.VOTES)
+
+            repository.observeSortPreference().first().criterion shouldBeEqualTo FavoritesSortCriterion.VOTES
+        }
+
+    @Test
+    fun `GIVEN a read failure WHEN observed THEN the default is emitted`() =
+        runTest {
+            val failingRepository = FavoritesSortPreferencesRepositoryImpl(FailingDataStore())
+
+            failingRepository.observeSortPreference().test {
+                awaitItem() shouldBeEqualTo FavoritesSortPreference.default
+                awaitComplete()
+            }
+        }
+
+    @Test
+    fun `GIVEN a write failure WHEN a criterion is updated THEN no exception escapes and the default is kept`() =
+        runTest {
+            val failingRepository = FavoritesSortPreferencesRepositoryImpl(FailingDataStore())
+
+            failingRepository.updateCriterion(FavoritesSortCriterion.VOTES)
+            failingRepository.updateDirection(FavoritesSortDirection.ASCENDING)
+
+            failingRepository.observeSortPreference().test {
+                awaitItem() shouldBeEqualTo FavoritesSortPreference.default
+                awaitComplete()
+            }
+        }
+
+    private class FailingDataStore : DataStore<Preferences> {
+        override val data: Flow<Preferences> =
+            flow {
+                throw IOException("disk unavailable")
+            }
+
+        override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences = throw IOException("disk full")
+    }
 
     private companion object {
         const val CONCURRENT_ROUNDS = 20
