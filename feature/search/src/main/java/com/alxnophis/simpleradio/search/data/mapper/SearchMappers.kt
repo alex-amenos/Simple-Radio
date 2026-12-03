@@ -6,12 +6,12 @@ import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
 private const val HTTPS_SCHEME = "https"
 
 internal fun RadioStationApiModel.toStationOrNull(): FavoriteStation? {
-    val url = urlResolved?.takeIf { it.isNotBlank() } ?: return null
-    if (!url.startsWith("$HTTPS_SCHEME://", ignoreCase = true)) return null
+    val resolvedUrl = urlResolved?.takeIf { it.isNotBlank() } ?: return null
+    if (!resolvedUrl.startsWith("$HTTPS_SCHEME://", ignoreCase = true)) return null
     return FavoriteStation(
         id = stationUuid,
         name = name.trim(),
-        streamUrl = url,
+        streamUrl = resolvedUrl,
         faviconUrl = favicon?.takeIf { it.isNotBlank() && it.startsWith("$HTTPS_SCHEME://", ignoreCase = true) },
         codec = codec?.takeIf { it.isNotBlank() },
         bitrate = bitrate,
