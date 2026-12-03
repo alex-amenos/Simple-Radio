@@ -27,7 +27,6 @@ com-squareup-okhttp3 = "5.5.0"
 com-squareup-retrofit2 = "3.0.0"
 google-android-material = "1.12.0"
 google-ksp = "2.3.12"
-google-play-services-location = "21.4.0"
 google-play-services-maps = "20.0.0"
 google-maps-compose = "8.6.0"
 gradle-test-logger-plugin = "4.0.0"
@@ -123,7 +122,6 @@ chucker = { module = "com.github.chuckerteam.chucker:library", version.ref = "ch
 chucker-release = { module = "com.github.chuckerteam.chucker:library-no-op", version.ref = "chucker" }
 coil = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
 google-android-material = { module = "com.google.android.material:material", version.ref = "google-android-material" }
-google-play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "google-play-services-location" }
 google-play-services-maps = { module = "com.google.android.gms:play-services-maps", version.ref = "google-play-services-maps" }
 google-maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "google-maps-compose" }
 gradle-test-logger-plugin = { module = "com.adarshr:gradle-test-logger-plugin", version.ref = "gradle-test-logger-plugin" }
