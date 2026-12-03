@@ -16,7 +16,7 @@
     <string name="settings_favorites_sort_name">Nombre</string>
     <string name="settings_favorites_sort_votes">Votos</string>
     <string name="settings_favorites_sort_added">Más reciente agregada</string>
-    <string name="settings_favorites_direction_label">Sentido</string>
+    <string name="settings_favorites_direction_label">Orden</string>
     <string name="settings_favorites_direction_name_asc">A–Z</string>
     <string name="settings_favorites_direction_name_desc">Z–A</string>
     <string name="settings_favorites_direction_votes_desc">Más votos primero</string>

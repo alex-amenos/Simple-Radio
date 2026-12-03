@@ -16,7 +16,7 @@
     <string name="settings_favorites_sort_name">Nom</string>
     <string name="settings_favorites_sort_votes">Vots</string>
     <string name="settings_favorites_sort_added">Darrera afegida</string>
-    <string name="settings_favorites_direction_label">Sentit</string>
+    <string name="settings_favorites_direction_label">Ordre</string>
     <string name="settings_favorites_direction_name_asc">A–Z</string>
     <string name="settings_favorites_direction_name_desc">Z–A</string>
     <string name="settings_favorites_direction_votes_desc">Més vots primer</string>
