@@ -2,6 +2,10 @@ apply from: "$rootDir/buildSystem/gradle/common-app-base.gradle"
 
 android {
     namespace = 'com.alxnophis.simpleradio'
+
+    androidResources {
+        generateLocaleConfig = true
+    }
 }
 
 dependencies {
