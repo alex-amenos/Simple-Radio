@@ -58,6 +58,8 @@ In **Settings**, choose a light, dark, or system theme, set the default country 
   </tr>
 </table>
 
+The app is available in English, Spanish (Español), and Catalan (Català). On Android 13 and later, the language is chosen outside the app, in the system settings under **System → Languages → App languages → Simple Radio**, independently of the device language. There is no language option inside **Settings**.
+
 An offline banner warns when there is no internet connection. Search and country selection offer retry when loading fails, as does the player if a station cannot be reached.
 
 ## Use cases
@@ -69,4 +71,5 @@ An offline banner warns when there is no internet connection. Search and country
 - **Keep listening while doing something else:** Start a station and leave the player to browse. Use the mini player or media notification to control playback.
 - **Fall asleep to the radio:** Open the player and select a 15-, 30-, or 60-minute sleep timer. Choose **Off** to cancel it.
 - **Personalize the app:** In **Settings**, choose a theme and default search country so the app matches your preferences.
+- **Use the app in another language:** On Android 13 or later, open the system settings, go to **System → Languages → App languages**, select Simple Radio, and choose English, Español, or Català.
 - **Recover from a connection problem:** Check the offline banner or error message, restore your connection, and retry the failed search, country list, or station.
