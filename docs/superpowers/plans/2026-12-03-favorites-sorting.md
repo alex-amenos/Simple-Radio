@@ -19,7 +19,7 @@
 - Stations with a `null` vote count always go last, in both directions.
 - Name ties are always broken A–Z, in both directions.
 - No network calls when favorites are shown or sorted.
-- No `git commit` steps. `AGENTS.md` forbids committing without the user's review.
+- Before each commit, run `./gradlew ktlintCheck` and the task's tests. Commit only when both pass. Then commit using Conventional Commits (`AGENTS.md`). Each commit contains only that task's files.
 
 ## Deviations from the spec
 
@@ -101,6 +101,16 @@ Expected: FAIL, the new properties do not exist on `FavoriteStation`.
 Run: `./gradlew :shared:storage:testDebugUnitTest :feature:search:testDebugUnitTest`
 Expected: PASS. Check that `shared/storage/schemas/.../1.json` lists every new column and that `version` is still 1.
 
+- [ ] **Step 5: Run ktlint and tests, then commit**
+
+Run: `./gradlew ktlintCheck :shared:storage:testDebugUnitTest :feature:search:testDebugUnitTest`
+Expected: PASS. Then:
+
+```bash
+git add shared/api/src/main/java/com/alxnophis/simpleradio/api/radiobrowser/model shared/storage/src/main/java/com/alxnophis/simpleradio/storage/favorites shared/storage/schemas shared/storage/src/test feature/search/src/main/java/com/alxnophis/simpleradio/search/data/mapper
+git commit -m "feat(storage): store station details with favorites"
+```
+
 ---
 
 ### Task 2: Sort preference in shared storage
@@ -156,6 +166,16 @@ Expected: FAIL, the classes do not exist.
 
 Run: `./gradlew :shared:storage:testDebugUnitTest`
 Expected: PASS.
+
+- [ ] **Step 5: Run ktlint and tests, then commit**
+
+Run: `./gradlew ktlintCheck :shared:storage:testDebugUnitTest`
+Expected: PASS. Then:
+
+```bash
+git add shared/storage/build.gradle shared/storage/src/main/java/com/alxnophis/simpleradio/storage/favorites shared/storage/src/test
+git commit -m "feat(storage): add favorites sort preference"
+```
 
 ---
 
@@ -218,6 +238,16 @@ Expected: FAIL, `sortedFor` and the new constructor do not exist.
 Run: `./gradlew :feature:favorites:testDebugUnitTest`
 Expected: PASS. The existing `FavoritesViewModelUnitTests` must still pass.
 
+- [ ] **Step 5: Run ktlint and tests, then commit**
+
+Run: `./gradlew ktlintCheck :feature:favorites:testDebugUnitTest`
+Expected: PASS. Then:
+
+```bash
+git add feature/favorites/src
+git commit -m "feat(favorites): sort favorites list by preference"
+```
+
 ---
 
 ### Task 4: Settings state and events
@@ -260,6 +290,16 @@ Expected: FAIL, the constructor and events do not exist.
 
 Run: `./gradlew :feature:settings:testDebugUnitTest`
 Expected: PASS.
+
+- [ ] **Step 5: Run ktlint and tests, then commit**
+
+Run: `./gradlew ktlintCheck :feature:settings:testDebugUnitTest`
+Expected: PASS. Then:
+
+```bash
+git add feature/settings/build.gradle feature/settings/src/main/java/com/alxnophis/simpleradio/settings/ui/viewmodel feature/settings/src/main/java/com/alxnophis/simpleradio/settings/ui/contract feature/settings/src/main/java/com/alxnophis/simpleradio/settings/di feature/settings/src/test
+git commit -m "feat(settings): add favorites sort state and events"
+```
 
 ---
 
@@ -316,6 +356,16 @@ Build the section and wire it into `SettingsScreen`, passing the two callbacks a
 Run: `./gradlew :feature:settings:lintDebug :feature:settings:recordRoborazziDebug` if the module has screenshot tests, then `./gradlew :feature:settings:verifyRoborazziDebug`.
 Expected: lint clean, screenshot baseline recorded for the new section.
 
+- [ ] **Step 4: Run ktlint and tests, then commit**
+
+Run: `./gradlew ktlintCheck :feature:settings:testDebugUnitTest :feature:settings:verifyRoborazziDebug`
+Expected: PASS. Then:
+
+```bash
+git add feature/settings/src
+git commit -m "feat(settings): add favorites sorting section"
+```
+
 ---
 
 ### Task 6: Final verification
@@ -333,4 +383,4 @@ Check that `shared/storage/schemas/com.alxnophis.simpleradio.storage.favorites.d
 
 - [ ] **Step 3: Report**
 
-Tell the user that installed builds must be reinstalled because there is no migration, and that the code is ready for review. Do not commit.
+Tell the user that installed builds must be reinstalled because there is no migration, and that the code is ready for review. If Steps 1 and 2 needed fixes, commit them with a Conventional Commit message (for example `fix(favorites): ...`).
