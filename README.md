@@ -64,25 +64,7 @@ Simple Radio is a lightweight internet radio app for Android. Search thousands o
 
 ## ✨ Features
 
-- **Search stations by name** ([Search by station name](docs/images/search-by-name.png)): type part of a station name and get matching live streams with their country, format and bitrate.
-- **Filter by country** ([Country selector](docs/images/country-selector.png), [Country search](docs/images/country-filter.png), [Results by country](docs/images/search-by-country.png)): pick any country from the list, or search within it to find it faster.
-- **Default country** ([Settings](docs/images/settings-dark.png)): choose the country that is preselected when you open the search.
-- **Favorites** ([Favorites](docs/images/favorites-dark.png)): add or remove stations with the heart icon in search results, and manage them in a grid with their artwork. Remove a station with the trash icon on its card.
-- **Live playback** ([Player](docs/images/player.png)): play, pause and stop a station, and move to the previous or next station. The screen shows a *Live* indicator while the stream is playing.
-- **Background playback with mini player** ([Mini player](docs/images/mini-player.png)): leave the player and keep listening. A bar above the navigation shows the current station and lets you pause it.
-- **Media notification** ([Media notification](docs/images/media-notification.png)): while a station plays, the notification shade shows its name and artwork, with pause/play and previous/next controls, so you can manage playback without opening the app.
-- **Sleep timer** ([Sleep timer options](docs/images/sleep-timer-menu.png), [Active timer](docs/images/sleep-timer-active.png)): stop playback after 15, 30 or 60 minutes, with a countdown on the player.
-- **Theme selection** ([Dark](docs/images/settings-dark.png), [Light](docs/images/settings-light.png)): choose light, dark or system theme. The change applies immediately.
-- **Offline awareness**: a banner warns when there is no internet connection, so you know why a station will not load.
-
-## 🧭 Use cases
-
-- **Find a station in a specific country.** Open *Search*, pick the country in the dropdown and type a name or genre such as "jazz".
-- **Discover stations from another country.** Use the country selector to search the list and switch the results to that country.
-- **Build a personal list.** Tap the heart on the stations you like and open *Favorites* to listen to them later from one place.
-- **Listen while doing something else.** Start a station, go back to browse, and keep the stream playing with the mini player or the media notification.
-- **Fall asleep to the radio.** Set a 15, 30 or 60 minute sleep timer and let playback stop by itself.
-- **Set your preferred look.** Use light, dark or system theme and a default country that matches where you usually listen.
+See the [app features and use cases](./docs/FEATURES.md) for a guide to searching, listening, and personalizing the app.
 
 ## 📚 Documentation
 
