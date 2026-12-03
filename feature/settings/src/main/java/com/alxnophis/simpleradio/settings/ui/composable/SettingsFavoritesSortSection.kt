@@ -34,7 +34,6 @@ internal fun SettingsFavoritesSortSection(
     onDirectionSelected: (FavoritesSortDirection) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val (ascendingLabel, descendingLabel) = preference.criterion.directionLabels()
     Column(modifier = modifier.fillMaxWidth()) {
         SettingsSectionTitle(title = stringResource(R.string.settings_favorites_sorting_title))
         FavoritesSortCriterion.entries.forEach { criterion ->
@@ -73,14 +72,14 @@ internal fun SettingsFavoritesSortSection(
                 onClick = { onDirectionSelected(FavoritesSortDirection.ASCENDING) },
                 shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
             ) {
-                Text(text = stringResource(ascendingLabel))
+                Text(text = stringResource(favoritesSortDirectionLabel(preference.criterion, FavoritesSortDirection.ASCENDING)))
             }
             SegmentedButton(
                 selected = preference.direction == FavoritesSortDirection.DESCENDING,
                 onClick = { onDirectionSelected(FavoritesSortDirection.DESCENDING) },
                 shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
             ) {
-                Text(text = stringResource(descendingLabel))
+                Text(text = stringResource(favoritesSortDirectionLabel(preference.criterion, FavoritesSortDirection.DESCENDING)))
             }
         }
     }
@@ -94,11 +93,41 @@ private fun FavoritesSortCriterion.label(): Int =
         FavoritesSortCriterion.ADDED_AT -> R.string.settings_favorites_sort_added
     }
 
-private fun FavoritesSortCriterion.directionLabels(): Pair<Int, Int> =
-    when (this) {
-        FavoritesSortCriterion.NAME -> R.string.settings_favorites_direction_name_asc to R.string.settings_favorites_direction_name_desc
-        FavoritesSortCriterion.VOTES -> R.string.settings_favorites_direction_votes_desc to R.string.settings_favorites_direction_votes_asc
-        FavoritesSortCriterion.ADDED_AT -> R.string.settings_favorites_direction_added_desc to R.string.settings_favorites_direction_added_asc
+@StringRes
+internal fun favoritesSortDirectionLabel(
+    criterion: FavoritesSortCriterion,
+    direction: FavoritesSortDirection,
+): Int =
+    when (criterion) {
+        FavoritesSortCriterion.NAME -> {
+            if (direction ==
+                FavoritesSortDirection.ASCENDING
+            ) {
+                R.string.settings_favorites_direction_name_asc
+            } else {
+                R.string.settings_favorites_direction_name_desc
+            }
+        }
+
+        FavoritesSortCriterion.VOTES -> {
+            if (direction ==
+                FavoritesSortDirection.ASCENDING
+            ) {
+                R.string.settings_favorites_direction_votes_asc
+            } else {
+                R.string.settings_favorites_direction_votes_desc
+            }
+        }
+
+        FavoritesSortCriterion.ADDED_AT -> {
+            if (direction ==
+                FavoritesSortDirection.ASCENDING
+            ) {
+                R.string.settings_favorites_direction_added_asc
+            } else {
+                R.string.settings_favorites_direction_added_desc
+            }
+        }
     }
 
 @PreviewLightDark
