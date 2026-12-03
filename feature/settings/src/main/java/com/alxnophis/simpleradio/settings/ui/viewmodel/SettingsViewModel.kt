@@ -17,12 +17,16 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 internal class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
     private val favoritesSortRepository: FavoritesSortPreferencesRepository,
     initialState: SettingsUiState = SettingsUiState.initialState,
 ) : ViewModel() {
+    private val favoritesSortMutex = Mutex()
+
     val uiState =
         combine(
             settingsRepository.getSettingsFlow(),
@@ -52,13 +56,17 @@ internal class SettingsViewModel(
     }
 
     private suspend fun setFavoritesSortCriterion(criterion: FavoritesSortCriterion) {
-        val current = favoritesSortRepository.observeSortPreference().first()
-        favoritesSortRepository.updateSortPreference(FavoritesSortPreference(criterion, current.direction))
+        favoritesSortMutex.withLock {
+            val current = favoritesSortRepository.observeSortPreference().first()
+            favoritesSortRepository.updateSortPreference(FavoritesSortPreference(criterion, current.direction))
+        }
     }
 
     private suspend fun setFavoritesSortDirection(direction: FavoritesSortDirection) {
-        val current = favoritesSortRepository.observeSortPreference().first()
-        favoritesSortRepository.updateSortPreference(FavoritesSortPreference(current.criterion, direction))
+        favoritesSortMutex.withLock {
+            val current = favoritesSortRepository.observeSortPreference().first()
+            favoritesSortRepository.updateSortPreference(FavoritesSortPreference(current.criterion, direction))
+        }
     }
 
     private suspend fun setTheme(theme: Theme) {

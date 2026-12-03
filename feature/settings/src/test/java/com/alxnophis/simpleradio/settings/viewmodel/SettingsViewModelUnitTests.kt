@@ -15,11 +15,17 @@ import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortPref
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoritesSortPreferencesRepository
 import com.alxnophis.simpleradio.testing.base.BaseUnitTest
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.mock
@@ -175,6 +181,42 @@ private class SettingsViewModelUnitTests : BaseUnitTest() {
             verify(favoritesSortRepositoryMock).updateSortPreference(
                 FavoritesSortPreference(FavoritesSortCriterion.NAME, FavoritesSortDirection.DESCENDING),
             )
+        }
+    }
+
+    @Test
+    fun `GIVEN a criterion and a direction change WHEN both are handled THEN both changes are kept`() {
+        runTest {
+            val repository =
+                FakeFavoritesSortPreferencesRepository(
+                    FavoritesSortPreference(FavoritesSortCriterion.NAME, FavoritesSortDirection.ASCENDING),
+                )
+            whenever(settingsRepositoryMock.getSettingsFlow()).thenReturn(flowOf(SettingsPreferencesMother.create()))
+            val viewModel = settingsViewModelMother(favoritesSortRepository = repository)
+
+            viewModel.handleEvent(SettingsUiEvent.SetFavoritesSortCriterion(FavoritesSortCriterion.VOTES))
+            viewModel.handleEvent(SettingsUiEvent.SetFavoritesSortDirection(FavoritesSortDirection.DESCENDING))
+            advanceUntilIdle()
+
+            repository.observeSortPreference().first() shouldBeEqualTo
+                FavoritesSortPreference(FavoritesSortCriterion.VOTES, FavoritesSortDirection.DESCENDING)
+        }
+    }
+
+    private class FakeFavoritesSortPreferencesRepository(
+        initial: FavoritesSortPreference,
+    ) : FavoritesSortPreferencesRepository {
+        private val state = MutableStateFlow(initial)
+
+        override fun observeSortPreference(): Flow<FavoritesSortPreference> =
+            flow {
+                val snapshot = state.value
+                yield()
+                emit(snapshot)
+            }
+
+        override suspend fun updateSortPreference(preference: FavoritesSortPreference) {
+            state.value = preference
         }
     }
 
