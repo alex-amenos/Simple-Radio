@@ -125,7 +125,7 @@ The time a station was added to favorites is stored as `addedAt`. The entity alr
 ### Settings UI
 
 13. A new section in Settings titled "Favorite stations sorting". It shows the three criteria as a radio list, with the selected one marked. Tapping a row selects it.
-14. Below the list, a label "Sentido" and a two-segment control switch between ascending and descending for the selected criterion.
+14. Below the list, a label "Sentido" (English "Sort order", Catalan "Sentit") and a two-segment control switch between ascending and descending for the selected criterion.
 15. The direction control's labels match the criterion: for Name, "A–Z" and "Z–A"; for Votes, "Most votes first" and "Fewest votes first"; for Most recently added, "Newest first" and "Oldest first".
 16. Selections are saved immediately.
 17. Labels for the criteria, the direction options, and the section title are added to `values`, `values-es`, and `values-ca`.
@@ -138,6 +138,8 @@ The time a station was added to favorites is stored as `addedAt`. The entity alr
 
 - Stored values are a snapshot from the moment the station was added. They are not updated later.
 - Stations added before this change are not in the database after reinstall. No upgrade path is provided.
+- Release: this change ships as version `1.0.0-beta02` (`buildSrc/src/main/java/AppVersion.kt`). The version name comes from `AppVersion.NAME`. The `versionCode` is still `1000000`, computed from major, minor, and build, so a Play Store upload needs a higher `versionCode` before it is accepted.
+- Release notes must say that installed beta01 builds need reinstalling, because there is no migration.
 
 ## Tests
 

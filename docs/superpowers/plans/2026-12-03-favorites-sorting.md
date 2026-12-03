@@ -337,7 +337,7 @@ Follow the existing `SettingsSectionTitle` and `SettingsThemeItem` patterns.
 | `settings_favorites_sort_name` | Name | Nombre | Nom |
 | `settings_favorites_sort_votes` | Votes | Votos | Vots |
 | `settings_favorites_sort_added` | Most recently added | Más reciente agregada | Darrera afegida |
-| `settings_favorites_direction_label` | Direction | Sentido | Sentit |
+| `settings_favorites_direction_label` | Sort order | Sentido | Sentit |
 | `settings_favorites_direction_name_asc` | A–Z | A–Z | A–Z |
 | `settings_favorites_direction_name_desc` | Z–A | Z–A | Z–A |
 | `settings_favorites_direction_votes_desc` | Most votes first | Más votos primero | Més vots primer |
