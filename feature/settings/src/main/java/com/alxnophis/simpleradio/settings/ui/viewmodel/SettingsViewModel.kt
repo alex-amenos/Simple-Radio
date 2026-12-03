@@ -7,24 +7,17 @@ import com.alxnophis.simpleradio.settings.ui.contract.SettingsUiEvent
 import com.alxnophis.simpleradio.settings.ui.contract.SettingsUiState
 import com.alxnophis.simpleradio.settings.ui.contract.Theme
 import com.alxnophis.simpleradio.settings.ui.mapper.map
-import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortPreference
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoritesSortPreferencesRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 internal class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
     private val favoritesSortRepository: FavoritesSortPreferencesRepository,
     initialState: SettingsUiState = SettingsUiState.initialState,
 ) : ViewModel() {
-    private val favoritesSortMutex = Mutex()
-
     val uiState =
         combine(
             settingsRepository.getSettingsFlow(),
@@ -47,16 +40,9 @@ internal class SettingsViewModel(
             when (event) {
                 is SettingsUiEvent.SetTheme -> setTheme(event.theme)
                 is SettingsUiEvent.SetDefaultCountry -> setDefaultCountry(event.countryCode, event.countryName)
-                is SettingsUiEvent.SetFavoritesSortCriterion -> updateFavoritesSort { it.copy(criterion = event.criterion) }
-                is SettingsUiEvent.SetFavoritesSortDirection -> updateFavoritesSort { it.copy(direction = event.direction) }
+                is SettingsUiEvent.SetFavoritesSortCriterion -> favoritesSortRepository.updateCriterion(event.criterion)
+                is SettingsUiEvent.SetFavoritesSortDirection -> favoritesSortRepository.updateDirection(event.direction)
             }
-        }
-    }
-
-    private suspend fun updateFavoritesSort(transform: (FavoritesSortPreference) -> FavoritesSortPreference) {
-        favoritesSortMutex.withLock {
-            val current = favoritesSortRepository.observeSortPreference().first()
-            favoritesSortRepository.updateSortPreference(transform(current))
         }
     }
 

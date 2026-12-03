@@ -10,6 +10,10 @@ import com.alxnophis.simpleradio.storage.favorites.data.FavoritesSortPreferences
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortCriterion
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortDirection
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortPreference
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.jupiter.api.Test
@@ -36,14 +40,32 @@ internal class FavoritesSortPreferencesRepositoryImplTest {
         }
 
     @Test
-    fun `GIVEN a preference WHEN updated THEN observe emits the updated preference`() =
+    fun `GIVEN a criterion and a direction WHEN updated THEN observe emits the updated preference`() =
         runTest {
-            val updated = FavoritesSortPreference(FavoritesSortCriterion.VOTES, FavoritesSortDirection.ASCENDING)
-
-            repository.updateSortPreference(updated)
+            repository.updateCriterion(FavoritesSortCriterion.VOTES)
+            repository.updateDirection(FavoritesSortDirection.ASCENDING)
 
             repository.observeSortPreference().test {
-                awaitItem() shouldBeEqualTo updated
+                awaitItem() shouldBeEqualTo FavoritesSortPreference(FavoritesSortCriterion.VOTES, FavoritesSortDirection.ASCENDING)
+            }
+        }
+
+    @Test
+    fun `GIVEN a criterion and a direction update WHEN run concurrently THEN both are kept`() =
+        runTest {
+            val criteria = FavoritesSortCriterion.entries
+            val directions = FavoritesSortDirection.entries
+
+            repeat(CONCURRENT_ROUNDS) { round ->
+                val criterion = criteria[round % criteria.size]
+                val direction = directions[round % directions.size]
+
+                coroutineScope {
+                    launch(Dispatchers.Default) { repository.updateCriterion(criterion) }
+                    launch(Dispatchers.Default) { repository.updateDirection(direction) }
+                }
+
+                repository.observeSortPreference().first() shouldBeEqualTo FavoritesSortPreference(criterion, direction)
             }
         }
 
@@ -56,4 +78,8 @@ internal class FavoritesSortPreferencesRepositoryImplTest {
                 awaitItem() shouldBeEqualTo FavoritesSortPreference.default
             }
         }
+
+    private companion object {
+        const val CONCURRENT_ROUNDS = 20
+    }
 }

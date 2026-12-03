@@ -131,8 +131,12 @@ internal class FavoritesViewModelUnitTests : BaseViewModelUnitTest() {
 
         override fun observeSortPreference(): Flow<FavoritesSortPreference> = preference
 
-        override suspend fun updateSortPreference(preference: FavoritesSortPreference) {
-            this.preference.value = preference
+        override suspend fun updateCriterion(criterion: FavoritesSortCriterion) {
+            preference.value = preference.value.copy(criterion = criterion)
+        }
+
+        override suspend fun updateDirection(direction: FavoritesSortDirection) {
+            preference.value = preference.value.copy(direction = direction)
         }
     }
 

@@ -22,11 +22,12 @@ internal class FavoritesSortPreferencesRepositoryImpl(
             )
         }
 
-    override suspend fun updateSortPreference(preference: FavoritesSortPreference) {
-        dataStore.edit { preferences ->
-            preferences[CRITERION_KEY] = preference.criterion.name
-            preferences[DIRECTION_KEY] = preference.direction.name
-        }
+    override suspend fun updateCriterion(criterion: FavoritesSortCriterion) {
+        dataStore.edit { preferences -> preferences[CRITERION_KEY] = criterion.name }
+    }
+
+    override suspend fun updateDirection(direction: FavoritesSortDirection) {
+        dataStore.edit { preferences -> preferences[DIRECTION_KEY] = direction.name }
     }
 
     private inline fun <reified T : Enum<T>> String?.toEnumOrDefault(default: T): T = enumValues<T>().firstOrNull { it.name == this } ?: default

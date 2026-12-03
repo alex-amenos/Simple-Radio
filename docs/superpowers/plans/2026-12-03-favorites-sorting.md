@@ -133,7 +133,7 @@ git commit -m "feat(storage): store station details with favorites"
   - `enum class FavoritesSortCriterion { NAME, VOTES, ADDED_AT }`
   - `enum class FavoritesSortDirection { ASCENDING, DESCENDING }`
   - `data class FavoritesSortPreference(val criterion: FavoritesSortCriterion, val direction: FavoritesSortDirection) { companion object { val default } }` with `default = FavoritesSortPreference(ADDED_AT, DESCENDING)`
-  - `interface FavoritesSortPreferencesRepository { fun observeSortPreference(): Flow<FavoritesSortPreference>; suspend fun updateSortPreference(preference: FavoritesSortPreference) }`
+  - `interface FavoritesSortPreferencesRepository { fun observeSortPreference(): Flow<FavoritesSortPreference>; suspend fun updateCriterion(criterion: FavoritesSortCriterion); suspend fun updateDirection(direction: FavoritesSortDirection) }`
   - `FavoritesSortPreferencesRepositoryImpl(dataStore: DataStore<Preferences>)`, internal
 
 Make the `FavoritesSortPreferencesRepository` interface `public`, as the spec allows for cross-module APIs. The impl is `internal`.
@@ -284,7 +284,7 @@ Expected: FAIL, the constructor and events do not exist.
 - [ ] **Step 3: Implement**
 
 - Combine `settingsRepository.getSettingsFlow()` with `favoritesSortRepository.observeSortPreference()` in the ViewModel's `uiState`.
-- Handle the two new events by reading the current preference and calling `updateSortPreference` with the other field unchanged. Keep the existing `viewModelScope.launch` pattern.
+- Handle the two new events by calling `updateCriterion` or `updateDirection` on the repository. Each one writes only its own key inside `DataStore.edit`, so a criterion change and a direction change cannot overwrite each other, even when they run close together. Keep the existing `viewModelScope.launch` pattern.
 - In `SettingsModule.kt`, change to `viewModel { SettingsViewModel(get(), get()) }`.
 - Update the existing `SettingsViewModelUnitTests` constructor calls.
 

@@ -29,6 +29,7 @@ import kotlinx.coroutines.yield
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import kotlin.time.Duration.Companion.seconds
@@ -151,7 +152,7 @@ private class SettingsViewModelUnitTests : BaseUnitTest() {
     }
 
     @Test
-    fun `GIVEN the criterion event WHEN handled THEN the stored criterion changes and the direction is kept`() {
+    fun `GIVEN the criterion event WHEN handled THEN only the criterion is updated`() {
         runTest {
             val stored = FavoritesSortPreference(FavoritesSortCriterion.ADDED_AT, FavoritesSortDirection.ASCENDING)
             whenever(settingsRepositoryMock.getSettingsFlow()).thenReturn(flowOf(SettingsPreferencesMother.create()))
@@ -161,14 +162,13 @@ private class SettingsViewModelUnitTests : BaseUnitTest() {
             viewModel.handleEvent(SettingsUiEvent.SetFavoritesSortCriterion(FavoritesSortCriterion.VOTES))
             runCurrent()
 
-            verify(favoritesSortRepositoryMock).updateSortPreference(
-                FavoritesSortPreference(FavoritesSortCriterion.VOTES, FavoritesSortDirection.ASCENDING),
-            )
+            verify(favoritesSortRepositoryMock).updateCriterion(FavoritesSortCriterion.VOTES)
+            verify(favoritesSortRepositoryMock, never()).updateDirection(FavoritesSortDirection.ASCENDING)
         }
     }
 
     @Test
-    fun `GIVEN the direction event WHEN handled THEN the stored direction changes`() {
+    fun `GIVEN the direction event WHEN handled THEN only the direction is updated`() {
         runTest {
             val stored = FavoritesSortPreference(FavoritesSortCriterion.NAME, FavoritesSortDirection.ASCENDING)
             whenever(settingsRepositoryMock.getSettingsFlow()).thenReturn(flowOf(SettingsPreferencesMother.create()))
@@ -178,9 +178,8 @@ private class SettingsViewModelUnitTests : BaseUnitTest() {
             viewModel.handleEvent(SettingsUiEvent.SetFavoritesSortDirection(FavoritesSortDirection.DESCENDING))
             runCurrent()
 
-            verify(favoritesSortRepositoryMock).updateSortPreference(
-                FavoritesSortPreference(FavoritesSortCriterion.NAME, FavoritesSortDirection.DESCENDING),
-            )
+            verify(favoritesSortRepositoryMock).updateDirection(FavoritesSortDirection.DESCENDING)
+            verify(favoritesSortRepositoryMock, never()).updateCriterion(FavoritesSortCriterion.NAME)
         }
     }
 
@@ -215,8 +214,12 @@ private class SettingsViewModelUnitTests : BaseUnitTest() {
                 emit(snapshot)
             }
 
-        override suspend fun updateSortPreference(preference: FavoritesSortPreference) {
-            state.value = preference
+        override suspend fun updateCriterion(criterion: FavoritesSortCriterion) {
+            state.value = state.value.copy(criterion = criterion)
+        }
+
+        override suspend fun updateDirection(direction: FavoritesSortDirection) {
+            state.value = state.value.copy(direction = direction)
         }
     }
 
