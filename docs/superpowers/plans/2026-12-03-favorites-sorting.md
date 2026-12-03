@@ -322,7 +322,7 @@ git commit -m "feat(settings): add favorites sort state and events"
 **Layout** (option 1 chosen by the author):
 - Section title: "Favorite stations sorting".
 - Three criterion rows as a radio list, one selected: Name, Votes, Most recently added. Tapping a row selects it.
-- Below the list, a label "Sentido" and a Material 3 two-segment control. Its labels depend on the selected criterion:
+- Below the list, a label "Sort order" (Spanish "Orden", Catalan "Ordre") and a Material 3 two-segment control. Its labels depend on the selected criterion:
   - Name: "A–Z" / "Z–A"
   - Votes: "Most votes first" / "Fewest votes first"
   - Most recently added: "Newest first" / "Oldest first"
@@ -337,7 +337,7 @@ Follow the existing `SettingsSectionTitle` and `SettingsThemeItem` patterns.
 | `settings_favorites_sort_name` | Name | Nombre | Nom |
 | `settings_favorites_sort_votes` | Votes | Votos | Vots |
 | `settings_favorites_sort_added` | Most recently added | Más reciente agregada | Darrera afegida |
-| `settings_favorites_direction_label` | Sort order | Sentido | Sentit |
+| `settings_favorites_direction_label` | Sort order | Orden | Ordre |
 | `settings_favorites_direction_name_asc` | A–Z | A–Z | A–Z |
 | `settings_favorites_direction_name_desc` | Z–A | Z–A | Z–A |
 | `settings_favorites_direction_votes_desc` | Most votes first | Más votos primero | Més vots primer |

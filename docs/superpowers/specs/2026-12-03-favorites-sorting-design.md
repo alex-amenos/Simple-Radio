@@ -125,7 +125,7 @@ The time a station was added to favorites is stored as `addedAt`. The entity alr
 ### Settings UI
 
 13. A new section in Settings titled "Favorite stations sorting". It shows the three criteria as a radio list, with the selected one marked. Tapping a row selects it.
-14. Below the list, a label "Sentido" (English "Sort order", Catalan "Sentit") and a two-segment control switch between ascending and descending for the selected criterion.
+14. Below the list, a label "Orden" (English "Sort order", Catalan "Ordre") and a two-segment control switch between ascending and descending for the selected criterion.
 15. The direction control's labels match the criterion: for Name, "A–Z" and "Z–A"; for Votes, "Most votes first" and "Fewest votes first"; for Most recently added, "Newest first" and "Oldest first".
 16. Selections are saved immediately.
 17. Labels for the criteria, the direction options, and the section title are added to `values`, `values-es`, and `values-ca`.
