@@ -6,10 +6,13 @@ import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortDire
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortPreference
 import java.text.Collator
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+
+private val collators = ConcurrentHashMap<Locale, Collator>()
 
 internal fun List<FavoriteStation>.sortedFor(preference: FavoritesSortPreference): List<FavoriteStation> {
-    val collator = Collator.getInstance(Locale.getDefault()).apply { strength = Collator.PRIMARY }
-    val byName = Comparator<FavoriteStation> { first, second -> collator.compare(first.name, second.name) }
+    val collator = collators.computeIfAbsent(Locale.getDefault()) { locale -> Collator.getInstance(locale).apply { strength = Collator.PRIMARY } }
+    val byName = Comparator<FavoriteStation> { first, second -> collator.compare(first.name.lowercase(), second.name.lowercase()) }
     val ascending = preference.direction == FavoritesSortDirection.ASCENDING
     val comparator: Comparator<FavoriteStation> =
         when (preference.criterion) {

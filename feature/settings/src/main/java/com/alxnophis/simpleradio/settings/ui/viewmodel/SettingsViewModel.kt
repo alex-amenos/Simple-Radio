@@ -7,8 +7,6 @@ import com.alxnophis.simpleradio.settings.ui.contract.SettingsUiEvent
 import com.alxnophis.simpleradio.settings.ui.contract.SettingsUiState
 import com.alxnophis.simpleradio.settings.ui.contract.Theme
 import com.alxnophis.simpleradio.settings.ui.mapper.map
-import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortCriterion
-import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortDirection
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortPreference
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoritesSortPreferencesRepository
 import kotlinx.coroutines.flow.SharingStarted
@@ -49,23 +47,16 @@ internal class SettingsViewModel(
             when (event) {
                 is SettingsUiEvent.SetTheme -> setTheme(event.theme)
                 is SettingsUiEvent.SetDefaultCountry -> setDefaultCountry(event.countryCode, event.countryName)
-                is SettingsUiEvent.SetFavoritesSortCriterion -> setFavoritesSortCriterion(event.criterion)
-                is SettingsUiEvent.SetFavoritesSortDirection -> setFavoritesSortDirection(event.direction)
+                is SettingsUiEvent.SetFavoritesSortCriterion -> updateFavoritesSort { it.copy(criterion = event.criterion) }
+                is SettingsUiEvent.SetFavoritesSortDirection -> updateFavoritesSort { it.copy(direction = event.direction) }
             }
         }
     }
 
-    private suspend fun setFavoritesSortCriterion(criterion: FavoritesSortCriterion) {
+    private suspend fun updateFavoritesSort(transform: (FavoritesSortPreference) -> FavoritesSortPreference) {
         favoritesSortMutex.withLock {
             val current = favoritesSortRepository.observeSortPreference().first()
-            favoritesSortRepository.updateSortPreference(FavoritesSortPreference(criterion, current.direction))
-        }
-    }
-
-    private suspend fun setFavoritesSortDirection(direction: FavoritesSortDirection) {
-        favoritesSortMutex.withLock {
-            val current = favoritesSortRepository.observeSortPreference().first()
-            favoritesSortRepository.updateSortPreference(FavoritesSortPreference(current.criterion, direction))
+            favoritesSortRepository.updateSortPreference(transform(current))
         }
     }
 

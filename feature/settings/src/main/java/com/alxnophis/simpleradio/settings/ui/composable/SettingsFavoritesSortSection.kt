@@ -100,32 +100,23 @@ internal fun favoritesSortDirectionLabel(
 ): Int =
     when (criterion) {
         FavoritesSortCriterion.NAME -> {
-            if (direction ==
-                FavoritesSortDirection.ASCENDING
-            ) {
-                R.string.settings_favorites_direction_name_asc
-            } else {
-                R.string.settings_favorites_direction_name_desc
+            when (direction) {
+                FavoritesSortDirection.ASCENDING -> R.string.settings_favorites_direction_name_asc
+                FavoritesSortDirection.DESCENDING -> R.string.settings_favorites_direction_name_desc
             }
         }
 
         FavoritesSortCriterion.VOTES -> {
-            if (direction ==
-                FavoritesSortDirection.ASCENDING
-            ) {
-                R.string.settings_favorites_direction_votes_asc
-            } else {
-                R.string.settings_favorites_direction_votes_desc
+            when (direction) {
+                FavoritesSortDirection.ASCENDING -> R.string.settings_favorites_direction_votes_asc
+                FavoritesSortDirection.DESCENDING -> R.string.settings_favorites_direction_votes_desc
             }
         }
 
         FavoritesSortCriterion.ADDED_AT -> {
-            if (direction ==
-                FavoritesSortDirection.ASCENDING
-            ) {
-                R.string.settings_favorites_direction_added_asc
-            } else {
-                R.string.settings_favorites_direction_added_desc
+            when (direction) {
+                FavoritesSortDirection.ASCENDING -> R.string.settings_favorites_direction_added_asc
+                FavoritesSortDirection.DESCENDING -> R.string.settings_favorites_direction_added_desc
             }
         }
     }

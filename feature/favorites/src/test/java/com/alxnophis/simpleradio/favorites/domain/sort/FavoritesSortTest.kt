@@ -95,6 +95,22 @@ internal class FavoritesSortTest {
     }
 
     @Test
+    fun `GIVEN names differing only in case WHEN sorted by name THEN they stay together`() {
+        val cased =
+            listOf(
+                station("1", name = "Radio Uno"),
+                station("2", name = "alpha"),
+                station("3", name = "radio uno"),
+                station("4", name = "Zeta"),
+            )
+
+        cased.sortedFor(preference(FavoritesSortCriterion.NAME, FavoritesSortDirection.ASCENDING)).ids() shouldBeEqualTo
+            listOf("2", "1", "3", "4")
+        cased.sortedFor(preference(FavoritesSortCriterion.NAME, FavoritesSortDirection.DESCENDING)).ids() shouldBeEqualTo
+            listOf("4", "1", "3", "2")
+    }
+
+    @Test
     fun `GIVEN no favorites WHEN sorted by any preference THEN the result is empty`() {
         val empty = emptyList<FavoriteStation>()
 

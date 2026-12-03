@@ -26,5 +26,28 @@ internal class RadioStationApiModelTest {
         station.sslError.shouldBeNull()
     }
 
+    @Test
+    fun `GIVEN explicit null flags WHEN decoded THEN they stay null`() {
+        val station = json.decodeFromString<RadioStationApiModel>(stationJson("\"hls\": null"))
+
+        station.hls.shouldBeNull()
+    }
+
+    @Test
+    fun `GIVEN string flags WHEN decoded THEN true and false strings map to booleans`() {
+        val station = json.decodeFromString<RadioStationApiModel>(stationJson("\"hls\": \"1\", \"lastcheckok\": \"false\""))
+
+        station.hls shouldBeEqualTo true
+        station.lastCheckOk shouldBeEqualTo false
+    }
+
+    @Test
+    fun `GIVEN unrecognized flag values WHEN decoded THEN they fall back to false`() {
+        val station = json.decodeFromString<RadioStationApiModel>(stationJson("\"hls\": 2, \"ssl_error\": \"yes\""))
+
+        station.hls shouldBeEqualTo false
+        station.sslError shouldBeEqualTo false
+    }
+
     private fun stationJson(extra: String = "") = """{"stationuuid": "1", "name": "Station"${if (extra.isEmpty()) "" else ", $extra"}}"""
 }
