@@ -9,7 +9,7 @@ import org.koin.dsl.module
 
 val favoritesModule: Module =
     module {
-        factory { ObserveFavoriteStationsUseCase(get()) }
+        factory { ObserveFavoriteStationsUseCase(get(), get()) }
         factory { RemoveFavoriteStationUseCase(get()) }
         viewModel { FavoritesViewModel(get(), get()) }
     }

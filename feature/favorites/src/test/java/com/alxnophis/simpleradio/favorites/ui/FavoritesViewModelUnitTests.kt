@@ -7,11 +7,14 @@ import com.alxnophis.simpleradio.favorites.ui.contract.FavoritesEvent
 import com.alxnophis.simpleradio.favorites.ui.contract.FavoritesStatus
 import com.alxnophis.simpleradio.favorites.ui.viewmodel.FavoritesViewModel
 import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
+import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortPreference
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoriteStationsRepository
+import com.alxnophis.simpleradio.storage.favorites.repository.FavoritesSortPreferencesRepository
 import com.alxnophis.simpleradio.testing.base.BaseViewModelUnitTest
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import org.amshove.kluent.shouldBeEqualTo
@@ -79,11 +82,17 @@ internal class FavoritesViewModelUnitTests : BaseViewModelUnitTest() {
 
     private fun viewModelMother() =
         FavoritesViewModel(
-            observeFavoriteStations = ObserveFavoriteStationsUseCase(repository),
+            observeFavoriteStations = ObserveFavoriteStationsUseCase(repository, FakeFavoritesSortPreferencesRepository()),
             removeFavoriteStation = RemoveFavoriteStationUseCase(repository),
         )
 
     private fun station(id: String) = FavoriteStation(id, "Station $id", "https://example.com/$id", null, "MP3", 128, "Spain")
+
+    private class FakeFavoritesSortPreferencesRepository : FavoritesSortPreferencesRepository {
+        override fun observeSortPreference(): Flow<FavoritesSortPreference> = flowOf(FavoritesSortPreference.default)
+
+        override suspend fun updateSortPreference(preference: FavoritesSortPreference) = Unit
+    }
 
     private class FakeFavoriteStationsRepository : FavoriteStationsRepository {
         val stations = MutableStateFlow<List<FavoriteStation>>(emptyList())
