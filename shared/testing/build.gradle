@@ -9,7 +9,9 @@ dependencies {
 
     implementation(composeBom)
     implementation project(Modules.SHARED_CORE)
+    implementation project(Modules.SHARED_API)
     implementation project(Modules.SHARED_KOTLIN)
+    implementation project(Modules.SHARED_STORAGE)
     implementation libs.bundles.roborazzi
     implementation libs.androidx.arch.core.testing
     implementation libs.androidx.compose.ui.test.manifest
