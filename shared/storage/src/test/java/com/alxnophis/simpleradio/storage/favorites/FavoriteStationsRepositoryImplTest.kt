@@ -4,7 +4,7 @@ import app.cash.turbine.test
 import com.alxnophis.simpleradio.storage.favorites.data.FavoriteStationDao
 import com.alxnophis.simpleradio.storage.favorites.data.FavoriteStationEntity
 import com.alxnophis.simpleradio.storage.favorites.data.FavoriteStationsRepositoryImpl
-import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
+import com.alxnophis.simpleradio.testing.mother.FavoriteStationMother
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -49,31 +49,64 @@ internal class FavoriteStationsRepositoryImplTest {
             repository.add(station("new"))
 
             repository.observeFavorites().test {
-                awaitItem().map { it.id } shouldBeEqualTo listOf("new", "old")
+                awaitItem() shouldBeEqualTo
+                    listOf(
+                        station("new").copy(addedAt = 2),
+                        station("old").copy(addedAt = 1),
+                    )
             }
         }
 
     @Test
     fun `GIVEN a station with every field WHEN added THEN observeFavorites returns the same values`() =
         runTest {
+            val fullStation = FavoriteStationMother.create(id = "full")
             now = ADDED_AT
             repository.add(fullStation)
 
             repository.observeFavorites().test {
-                awaitItem().single() shouldBeEqualTo fullStation.copy(addedAt = ADDED_AT)
+                awaitItem() shouldBeEqualTo listOf(fullStation.copy(addedAt = ADDED_AT))
             }
         }
 
     @Test
     fun `GIVEN a station without optional fields WHEN added THEN observeFavorites returns null for them`() =
         runTest {
-            repository.add(station("1").copy(votes = null, homepage = null, hls = null))
+            val stationWithoutOptionals =
+                station("1").copy(
+                    faviconUrl = null,
+                    codec = null,
+                    bitrate = null,
+                    country = null,
+                    changeUuid = null,
+                    serverUuid = null,
+                    url = null,
+                    homepage = null,
+                    tags = null,
+                    countryCode = null,
+                    iso31662 = null,
+                    state = null,
+                    language = null,
+                    languageCodes = null,
+                    votes = null,
+                    lastChangeTime = null,
+                    hls = null,
+                    lastCheckOk = null,
+                    lastCheckTime = null,
+                    lastCheckOkTime = null,
+                    lastLocalCheckTime = null,
+                    clickTimestamp = null,
+                    clickCount = null,
+                    clickTrend = null,
+                    sslError = null,
+                    geoLat = null,
+                    geoLong = null,
+                    hasExtendedInfo = null,
+                )
+            repository.add(stationWithoutOptionals)
 
             repository.observeFavorites().test {
-                val saved = awaitItem().single()
-                saved.votes shouldBeEqualTo null
-                saved.homepage shouldBeEqualTo null
-                saved.hls shouldBeEqualTo null
+                awaitItem() shouldBeEqualTo listOf(stationWithoutOptionals)
             }
         }
 
@@ -90,51 +123,7 @@ internal class FavoriteStationsRepositoryImplTest {
             }
         }
 
-    private val fullStation =
-        FavoriteStation(
-            id = "full",
-            name = "Full Station",
-            streamUrl = "https://example.com/full",
-            faviconUrl = "https://example.com/favicon.png",
-            codec = "AAC",
-            bitrate = 96,
-            country = "Spain",
-            changeUuid = "change-uuid",
-            serverUuid = "server-uuid",
-            url = "https://example.com/home",
-            homepage = "https://example.com",
-            tags = "news,talk",
-            countryCode = "ES",
-            iso31662 = "ES-CT",
-            state = "Catalonia",
-            language = "Catalan",
-            languageCodes = "ca",
-            votes = 42,
-            lastChangeTime = "2026-12-02T08:58:59Z",
-            hls = true,
-            lastCheckOk = true,
-            lastCheckTime = "2026-12-02T09:00:00Z",
-            lastCheckOkTime = "2026-12-02T09:00:01Z",
-            lastLocalCheckTime = "2026-12-02T09:00:02Z",
-            clickTimestamp = "2026-12-02T09:00:03Z",
-            clickCount = 7,
-            clickTrend = -1,
-            sslError = false,
-            geoLat = 41.38,
-            geoLong = 2.17,
-            hasExtendedInfo = true,
-        )
-
-    private fun station(id: String) =
-        FavoriteStation(
-            id = id,
-            name = "Station $id",
-            streamUrl = "https://example.com/$id",
-            faviconUrl = null,
-            codec = "MP3",
-            bitrate = 128,
-            country = "Spain",
-        )
+    private fun station(id: String) = FavoriteStationMother.create(id = id)
 
     private class InMemoryFavoriteStationDao : FavoriteStationDao {
         private val entities = MutableStateFlow<List<FavoriteStationEntity>>(emptyList())
