@@ -6,11 +6,6 @@ on:
   issue_comment:
     types: [created]
 
-# One review at a time per PR; a newer request cancels the one in progress.
-concurrency:
-  group: claude-review-${{ github.event.issue.number }}
-  cancel-in-progress: true
-
 jobs:
   review:
     if: >-
@@ -19,12 +14,20 @@ jobs:
       contains(github.event.comment.body, '@claude review')
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Job level, so comments that do not trigger a review (for example Claude's own
+    # progress comment) never cancel a review in progress.
+    concurrency:
+      group: claude-review-${{ github.event.issue.number }}
+      cancel-in-progress: false
     permissions:
       contents: read
       pull-requests: write
       issues: write
       id-token: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
       - uses: anthropics/claude-code-action@v1
         with:
           # Uses the Claude subscription (generate the token locally with `claude setup-token`).
