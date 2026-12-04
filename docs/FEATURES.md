@@ -6,7 +6,7 @@ Simple Radio lets you discover and listen to live stations listed in the public 
 
 ### Search and country selection
 
-Search for stations by name and optionally narrow the results to a country. The country selector has its own search field, and **All countries** removes the country filter. Results show station artwork and, when available, details such as country, format, and bitrate. Select a station to listen or use its heart icon to add or remove it from favorites.
+Search for stations by name and optionally narrow the results to a country. The country selector has its own search field, and **All countries** removes the country filter. Each result shows the station artwork and name, followed by its technical details when available: format, bitrate, and number of votes (for example, `MP3 · 128 kbps · 1,234 votes`). The station's country appears on a separate line below, and is left out when the station does not provide one. Select a station to listen or use its heart icon to add or remove it from favorites.
 
 <table>
   <tr>
