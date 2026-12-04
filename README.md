@@ -17,7 +17,7 @@ Simple Radio is a lightweight internet radio app for Android. Search thousands o
 <table>
   <tr>
     <td align="center"><img src="docs/images/search-default-country.png" width="260" alt="Search screen with the default country"><br><sub>Search with default country</sub></td>
-    <td align="center"><img src="docs/images/search-by-name.png" width="260" alt="Search results for the word jazz"><br><sub>Search by station name</sub></td>
+    <td align="center"><img src="docs/images/search-by-name.png" width="260" alt="Search results for the word jazz"><br><sub>Search by station name (all countries)</sub></td>
     <td align="center"><img src="docs/images/country-selector.png" width="260" alt="Country selector screen"><br><sub>Country selector</sub></td>
   </tr>
   <tr>

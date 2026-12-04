@@ -6,11 +6,11 @@ Simple Radio lets you discover and listen to live stations listed in the public 
 
 ### Search and country selection
 
-Search for stations by name and optionally narrow the results to a country. The country selector has its own search field, and **All countries** removes the country filter. Each result shows the station artwork and name, followed by its technical details when available: format, bitrate, and number of votes (for example, `MP3 · 128 kbps · 1,234 votes`). The station's country appears on a separate line below, and is left out when the station does not provide one. Select a station to listen or use its heart icon to add or remove it from favorites.
+Search for stations by name and optionally narrow the results to a country. The country selector has its own search field, and **All countries** removes the country filter. Each result shows the station artwork and name, followed by its technical details when available: format, bitrate, and number of votes (for example, `MP3 · 128 kbps · 1,234 votes`). When **All countries** is selected, the station's country appears on a separate line below (and is left out if the station does not provide one). With a specific country selected, that line is hidden, since every result is already from that country. Select a station to listen or use its heart icon to add or remove it from favorites.
 
 <table>
   <tr>
-    <td align="center"><img src="images/search-by-name.png" width="260" alt="Search results by station name"><br><sub>Search by station name</sub></td>
+    <td align="center"><img src="images/search-by-name.png" width="260" alt="Search results by station name"><br><sub>Search by station name (all countries)</sub></td>
     <td align="center"><img src="images/country-selector.png" width="260" alt="Country selector screen"><br><sub>Country selector</sub></td>
     <td align="center"><img src="images/search-by-country.png" width="260" alt="Search results filtered by country"><br><sub>Results filtered by country</sub></td>
   </tr>
