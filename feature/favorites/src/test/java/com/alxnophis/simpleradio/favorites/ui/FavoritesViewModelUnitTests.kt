@@ -5,6 +5,7 @@ import com.alxnophis.simpleradio.favorites.domain.usecase.ObserveFavoriteStation
 import com.alxnophis.simpleradio.favorites.domain.usecase.RemoveFavoriteStationUseCase
 import com.alxnophis.simpleradio.favorites.ui.contract.FavoritesEvent
 import com.alxnophis.simpleradio.favorites.ui.contract.FavoritesStatus
+import com.alxnophis.simpleradio.favorites.ui.contract.FavoritesUiState
 import com.alxnophis.simpleradio.favorites.ui.viewmodel.FavoritesViewModel
 import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortCriterion
@@ -13,6 +14,8 @@ import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortPref
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoriteStationsRepository
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoritesSortPreferencesRepository
 import com.alxnophis.simpleradio.testing.base.BaseViewModelUnitTest
+import com.alxnophis.simpleradio.testing.mother.FavoriteStationMother
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,67 +35,64 @@ internal class FavoritesViewModelUnitTests : BaseViewModelUnitTest() {
             val viewModel = viewModelMother()
 
             viewModel.uiState.test {
-                awaitItem().status shouldBeEqualTo FavoritesStatus.Loading
+                awaitItem() shouldBeEqualTo FavoritesUiState.initialState
                 testScheduler.advanceUntilIdle()
-                val state = awaitItem()
-                state.status shouldBeEqualTo FavoritesStatus.Empty
-                state.stations shouldBeEqualTo emptyList()
+                awaitItem() shouldBeEqualTo FavoritesUiState(FavoritesStatus.Empty, persistentListOf())
             }
         }
 
     @Test
     fun `GIVEN persisted favorites WHEN view model is initialized THEN content with stations is shown`() =
         runTest {
-            repository.stations.value = listOf(station("1"), station("2"))
+            val first = station("1")
+            val second = station("2")
+            repository.stations.value = listOf(first, second)
             val viewModel = viewModelMother()
 
             viewModel.uiState.test {
-                awaitItem().status shouldBeEqualTo FavoritesStatus.Loading
+                awaitItem() shouldBeEqualTo FavoritesUiState.initialState
                 testScheduler.advanceUntilIdle()
-                val state = awaitItem()
-                state.status shouldBeEqualTo FavoritesStatus.Content
-                state.stations.map { it.id } shouldBeEqualTo listOf("1", "2")
+                awaitItem() shouldBeEqualTo FavoritesUiState(FavoritesStatus.Content, persistentListOf(first, second))
             }
         }
 
     @Test
     fun `GIVEN a favorite WHEN removed THEN it disappears and empty state is shown`() =
         runTest {
-            repository.stations.value = listOf(station("1"))
+            val favorite = station("1")
+            repository.stations.value = listOf(favorite)
             val viewModel = viewModelMother()
 
             viewModel.uiState.test {
-                awaitItem().status shouldBeEqualTo FavoritesStatus.Loading
+                awaitItem() shouldBeEqualTo FavoritesUiState.initialState
                 testScheduler.advanceUntilIdle()
-                awaitItem().status shouldBeEqualTo FavoritesStatus.Content
+                awaitItem() shouldBeEqualTo FavoritesUiState(FavoritesStatus.Content, persistentListOf(favorite))
 
                 viewModel.handleEvent(FavoritesEvent.Remove("1"))
                 testScheduler.advanceUntilIdle()
 
-                awaitItem().status shouldBeEqualTo FavoritesStatus.Empty
+                awaitItem() shouldBeEqualTo FavoritesUiState(FavoritesStatus.Empty, persistentListOf())
             }
         }
 
     @Test
     fun `GIVEN the sort preference changes WHEN observed THEN the favorites are reordered`() =
         runTest {
-            repository.stations.value =
-                listOf(
-                    station("1", name = "Radio Bravo", addedAt = 200L),
-                    station("2", name = "Alpha FM", addedAt = 100L),
-                )
+            val bravo = station("1", name = "Radio Bravo", addedAt = 200L)
+            val alpha = station("2", name = "Alpha FM", addedAt = 100L)
+            repository.stations.value = listOf(bravo, alpha)
             val viewModel = viewModelMother()
 
             viewModel.uiState.test {
-                awaitItem().status shouldBeEqualTo FavoritesStatus.Loading
+                awaitItem() shouldBeEqualTo FavoritesUiState.initialState
                 testScheduler.advanceUntilIdle()
-                awaitItem().stations.map { it.id } shouldBeEqualTo listOf("1", "2")
+                awaitItem() shouldBeEqualTo FavoritesUiState(FavoritesStatus.Content, persistentListOf(bravo, alpha))
 
                 sortPreferences.preference.value =
                     FavoritesSortPreference(FavoritesSortCriterion.NAME, FavoritesSortDirection.ASCENDING)
                 testScheduler.advanceUntilIdle()
 
-                awaitItem().stations.map { it.id } shouldBeEqualTo listOf("2", "1")
+                awaitItem() shouldBeEqualTo FavoritesUiState(FavoritesStatus.Content, persistentListOf(alpha, bravo))
             }
         }
 
@@ -115,16 +115,7 @@ internal class FavoritesViewModelUnitTests : BaseViewModelUnitTest() {
         id: String,
         name: String = "Station $id",
         addedAt: Long = 0L,
-    ) = FavoriteStation(
-        id = id,
-        name = name,
-        streamUrl = "https://example.com/$id",
-        faviconUrl = null,
-        codec = "MP3",
-        bitrate = 128,
-        country = "Spain",
-        addedAt = addedAt,
-    )
+    ) = FavoriteStationMother.create(id = id, name = name, addedAt = addedAt)
 
     private class FakeFavoritesSortPreferencesRepository : FavoritesSortPreferencesRepository {
         val preference = MutableStateFlow(FavoritesSortPreference.default)
