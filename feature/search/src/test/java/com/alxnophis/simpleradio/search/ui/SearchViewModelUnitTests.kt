@@ -77,6 +77,21 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
         }
 
     @Test
+    fun `GIVEN a country selected WHEN stations are loaded THEN their country is hidden`() =
+        runTest {
+            val station = station("1")
+            searchRepository.stations = listOf(station).right()
+            val viewModel = viewModelMother().subscribed(this)
+            testScheduler.advanceUntilIdle()
+            viewModel.uiState.value shouldBeEqualTo contentState(station)
+
+            viewModel.handleEvent(SearchEvent.CountrySelected(Country("ES", "Spain")))
+            testScheduler.advanceUntilIdle()
+
+            viewModel.uiState.value shouldBeEqualTo contentState(station, selectedCountry = Country("ES", "Spain"), country = null)
+        }
+
+    @Test
     fun `GIVEN no results WHEN searching THEN empty status is shown`() =
         runTest {
             searchRepository.stations = emptyList<FavoriteStation>().right()
@@ -116,7 +131,8 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
             val viewModel = viewModelMother(savedState).subscribed(this)
             testScheduler.advanceUntilIdle()
 
-            viewModel.uiState.value shouldBeEqualTo contentState(station, query = "jazz", selectedCountry = Country("FR", "France"))
+            viewModel.uiState.value shouldBeEqualTo
+                contentState(station, query = "jazz", selectedCountry = Country("FR", "France"), country = null)
             searchRepository.queries shouldBeEqualTo listOf("jazz" to "FR")
         }
 
@@ -218,7 +234,7 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
             val viewModel = viewModelMother(savedStateHandle = SavedStateHandle(), settingsRepository = settingsRepository).subscribed(this)
             testScheduler.advanceUntilIdle()
 
-            viewModel.uiState.value shouldBeEqualTo contentState(station, selectedCountry = Country("ES", "Spain"))
+            viewModel.uiState.value shouldBeEqualTo contentState(station, selectedCountry = Country("ES", "Spain"), country = null)
         }
 
     private fun viewModelMother(
@@ -241,6 +257,7 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
         station: FavoriteStation,
         query: String = "",
         selectedCountry: Country? = null,
+        country: String? = station.country,
         isFavorite: Boolean = false,
         favoriteIds: ImmutableSet<String> = persistentSetOf(),
     ) = SearchUiState(
@@ -254,7 +271,7 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
                     codec = station.codec,
                     bitrate = station.bitrate,
                     votes = station.votes,
-                    country = station.country,
+                    country = country,
                     isFavorite = isFavorite,
                 ),
             ),

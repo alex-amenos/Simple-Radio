@@ -81,7 +81,8 @@ internal class SearchViewModel(
                             codec = item.station.codec,
                             bitrate = item.station.bitrate,
                             votes = item.station.votes,
-                            country = item.station.country,
+                            // The country is only informative when results are not already filtered by one.
+                            country = item.station.country.takeIf { current.country == null },
                             isFavorite = item.station.id in favoriteSet,
                         )
                     }.toImmutableList()
