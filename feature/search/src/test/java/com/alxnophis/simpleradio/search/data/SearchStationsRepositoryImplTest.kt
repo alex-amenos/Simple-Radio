@@ -10,6 +10,8 @@ import com.alxnophis.simpleradio.api.radiobrowser.model.RadioStationApiModel
 import com.alxnophis.simpleradio.api.testing.CallErrorMother
 import com.alxnophis.simpleradio.search.data.model.SearchError
 import com.alxnophis.simpleradio.search.data.repository.SearchStationsRepositoryImpl
+import com.alxnophis.simpleradio.testing.mother.FavoriteStationMother
+import com.alxnophis.simpleradio.testing.mother.RadioStationApiModelMother
 import kotlinx.coroutines.test.runTest
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.jupiter.api.Test
@@ -31,7 +33,8 @@ internal class SearchStationsRepositoryImplTest {
 
             val result = SearchStationsRepositoryImpl(service).searchStations(name = "radio", countryCode = null)
 
-            result.map { stations -> stations.map { it.id } } shouldBeEqualTo listOf("1").right()
+            result shouldBeEqualTo
+                listOf(FavoriteStationMother.create(id = "1", streamUrl = "https://ok.example.com/a.mp3")).right()
         }
 
     @Test
@@ -68,15 +71,7 @@ internal class SearchStationsRepositoryImplTest {
     private fun apiModel(
         id: String,
         url: String?,
-    ) = RadioStationApiModel(
-        stationUuid = id,
-        name = "Station $id",
-        urlResolved = url,
-        favicon = null,
-        codec = "MP3",
-        bitrate = 128,
-        country = "Spain",
-    )
+    ) = RadioStationApiModelMother.create(id = id, urlResolved = url)
 
     private class FakeSearchService(
         var stations: Either<CallError, List<RadioStationApiModel>> = emptyList<RadioStationApiModel>().right(),
