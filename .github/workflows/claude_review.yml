@@ -1,0 +1,42 @@
+name: Claude Review (on demand)
+
+# Runs only when the repository owner comments "@claude review" on a pull request.
+# Nothing runs automatically on push or on PR creation.
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  review:
+    if: >-
+      github.event.issue.pull_request &&
+      github.event.comment.user.login == github.repository_owner &&
+      contains(github.event.comment.body, '@claude review')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Job level, so comments that do not trigger a review (for example Claude's own
+    # progress comment) never cancel a review in progress.
+    concurrency:
+      group: claude-review-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          # Uses the Claude subscription (generate the token locally with `claude setup-token`).
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          trigger_phrase: "@claude review"
+          # Review only: the token is contents:read, and Claude may only read and comment through gh.
+          # The system prompt must stay on a single line: claude_args is split into CLI arguments.
+          claude_args: |
+            --model claude-sonnet-5-5
+            --effort high
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
+            --append-system-prompt "Review the whole pull request (every commit, using gh pr diff and gh pr view), not only the latest push. Read AGENTS.md first and apply its conventions. Write in English. ktlint and Android Lint already run in CI, so do not report formatting or style issues. Ignore binary files such as screenshots. Check these areas in this order of priority: (1) Hardcoded secrets: API keys, tokens, passwords, signing keys or keystores, credentials in Gradle files, BuildConfig, resources, tests or logs; flag any value that looks like a credential, even in test code. (2) Security: cleartext HTTP, disabled or relaxed TLS checks, exported components or unsafe intent handling, overly broad permissions, sensitive data in logs or plain storage, unvalidated external input such as stream and favicon URLs, WebView or deserialization risks. (3) ANR risks: blocking work on the main thread (disk, network, database, heavy computation), runBlocking, wrong dispatchers, slow work in Application, Activity or Service startup, foreground service start timing. (4) Memory leaks: Activity or Context captured by ViewModels, singletons or long-lived callbacks, listeners or receivers never unregistered, coroutine scopes or Flow collectors not tied to a lifecycle, player or media resources never released. (5) Performance: unnecessary Compose recomposition (lambdas capturing state, unstable parameters, missing keys in lazy lists, allocations in composition), repeated expensive work, inefficient Flow operators, image loading issues. Also report: bugs and regressions, coroutine and Flow mistakes, error handling that bypasses Arrow Either, module boundary and visibility violations, missing or weak tests (BDD names, Object Mothers, whole-object assertions), and missing translations (en, es, ca). You cannot build, run tests or inspect git history, so say so when a finding depends on that. Post an inline comment only for issues you are confident about, and tag each with its area and a severity (critical, high, medium, low). Finish with one summary comment: the most important issues first, then what looks good. If you find no real problems, say that briefly."
