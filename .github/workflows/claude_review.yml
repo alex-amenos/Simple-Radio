@@ -1,0 +1,36 @@
+name: Claude Review (on demand)
+
+# Runs only when the repository owner comments "@claude review" on a pull request.
+# Nothing runs automatically on push or on PR creation.
+on:
+  issue_comment:
+    types: [created]
+
+# One review at a time per PR; a newer request cancels the one in progress.
+concurrency:
+  group: claude-review-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: >-
+      github.event.issue.pull_request &&
+      github.event.comment.user.login == github.repository_owner &&
+      contains(github.event.comment.body, '@claude review')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: anthropics/claude-code-action@v1
+        with:
+          # Uses the Claude subscription (generate the token locally with `claude setup-token`).
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          trigger_phrase: "@claude review"
+          # Review only: Claude can read the repo and post comments, but not push code.
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
+            --append-system-prompt "Review the whole pull request (all commits, not only the latest). Follow AGENTS.md: MVI with Arrow Either, Koin, internal visibility for ViewModels/UI/use cases/repository implementations, BDD test names and Object Mothers. Report bugs, regressions, missing tests and convention violations. Post inline comments for specific issues and one summary comment. Do not push code."
