@@ -9,4 +9,9 @@
     <string name="search_retry">Reintentar</string>
     <string name="search_cd_add_favorite">Añadir %s a favoritos</string>
     <string name="search_cd_remove_favorite">Eliminar %s de favoritos</string>
+    <string name="search_bitrate_kbps">%1$d kbps</string>
+    <plurals name="search_votes">
+        <item quantity="one">%1$s voto</item>
+        <item quantity="other">%1$s votos</item>
+    </plurals>
 </resources>

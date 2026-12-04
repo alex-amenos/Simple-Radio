@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 internal const val SEARCH_DEBOUNCE_MILLIS = 400L
 internal const val KEY_SEARCH_REQUEST = "search_request"
@@ -57,7 +58,9 @@ internal class SearchViewModel(
                 val code = preferences?.defaultCountryCode
                 if (code != null && request.value.country == null) {
                     val name = preferences.defaultCountryName ?: code
-                    updateRequest { copy(country = Country(code = code, name = name)) }
+                    updateRequest {
+                        copy(country = Country(code = code, name = name))
+                    }
                 }
             }
         }
@@ -75,7 +78,10 @@ internal class SearchViewModel(
                     .map { item ->
                         SearchStationUiModel(
                             station = item.station,
-                            details = item.details,
+                            codec = item.station.codec,
+                            bitrate = item.station.bitrate,
+                            votes = item.station.votes,
+                            country = item.station.country,
                             isFavorite = item.station.id in favoriteSet,
                         )
                     }.toImmutableList()
@@ -115,7 +121,9 @@ internal class SearchViewModel(
 
     private fun search(searchRequest: SearchRequest): Flow<SearchResults> =
         flow {
-            if (searchRequest.debounce) delay(SEARCH_DEBOUNCE_MILLIS)
+            if (searchRequest.debounce) {
+                delay(SEARCH_DEBOUNCE_MILLIS.milliseconds)
+            }
             emit(SearchResults(SearchStatus.Loading))
             emit(
                 searchStations(name = searchRequest.query, countryCode = searchRequest.country?.code).fold(
@@ -132,18 +140,11 @@ internal class SearchViewModel(
     private fun List<FavoriteStation>.toSearchResults(): SearchResults =
         SearchResults(
             status = if (isEmpty()) SearchStatus.Empty else SearchStatus.Content,
-            items =
-                map { station ->
-                    SearchResultItem(
-                        station = station,
-                        details = listOfNotNull(station.country, station.codec, station.bitrate?.let { "$it kbps" }).joinToString(" · "),
-                    )
-                }.toImmutableList(),
+            items = map { station -> SearchResultItem(station = station) }.toImmutableList(),
         )
 
     private data class SearchResultItem(
         val station: FavoriteStation,
-        val details: String,
     )
 
     private data class SearchResults(

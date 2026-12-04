@@ -6,6 +6,9 @@ import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
 @Immutable
 data class SearchStationUiModel(
     val station: FavoriteStation,
-    val details: String,
+    val codec: String?,
+    val bitrate: Int?,
+    val votes: Int?,
+    val country: String?,
     val isFavorite: Boolean,
 )

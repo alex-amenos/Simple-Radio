@@ -52,7 +52,7 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
         }
 
     @Test
-    fun `GIVEN stations returned WHEN loaded THEN ui models have precomputed details and favorite state`() =
+    fun `GIVEN stations returned WHEN loaded THEN ui models expose station details and favorite state`() =
         runTest {
             val testStation =
                 FavoriteStation(
@@ -63,6 +63,7 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
                     codec = "MP3",
                     bitrate = 128,
                     country = "Spain",
+                    votes = 1234,
                 )
             searchRepository.stations = listOf(testStation).right()
             favoritesRepository.add(testStation)
@@ -74,7 +75,10 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
                 viewModel.uiState.value.stations
                     .first()
             item.station shouldBeEqualTo testStation
-            item.details shouldBeEqualTo "Spain · MP3 · 128 kbps"
+            item.codec shouldBeEqualTo "MP3"
+            item.bitrate shouldBeEqualTo 128
+            item.votes shouldBeEqualTo 1234
+            item.country shouldBeEqualTo "Spain"
             item.isFavorite shouldBeEqualTo true
         }
 

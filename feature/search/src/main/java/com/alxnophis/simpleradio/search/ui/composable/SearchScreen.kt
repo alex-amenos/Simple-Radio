@@ -37,8 +37,13 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,6 +63,7 @@ import com.alxnophis.simpleradio.search.ui.contract.SearchStatus
 import com.alxnophis.simpleradio.search.ui.contract.SearchUiState
 import com.alxnophis.simpleradio.search.ui.model.SearchStationUiModel
 import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
+import java.text.NumberFormat
 
 @Composable
 internal fun SearchScreen(
@@ -70,14 +76,24 @@ internal fun SearchScreen(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
+        Column(
+            modifier =
+                Modifier
+                    .padding(innerPadding)
+                    .fillMaxSize(),
+        ) {
             SearchFilters(
                 query = uiState.query,
                 selectedCountry = uiState.selectedCountry,
                 onSelectCountry = onSelectCountry,
                 handleEvent = handleEvent,
             )
-            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            Box(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+            ) {
                 SearchResults(uiState = uiState, onStationSelected = onStationSelected, handleEvent = handleEvent)
             }
         }
@@ -182,6 +198,7 @@ private fun SearchResults(
         }
 
         SearchStatus.Content -> {
+            val currentStations by rememberUpdatedState(uiState.stations)
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(mediumPadding),
@@ -194,7 +211,7 @@ private fun SearchResults(
                 ) { index, item ->
                     SearchStationItem(
                         item = item,
-                        onClick = { onStationSelected(uiState.stations.map { it.station }, index) },
+                        onClick = { onStationSelected(currentStations.map { it.station }, index) },
                         onToggleFavorite = { handleEvent(SearchEvent.ToggleFavorite(item.station)) },
                     )
                 }
@@ -230,13 +247,23 @@ private fun SearchStationItem(
                     overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (item.details.isNotEmpty()) {
+                val technicalInfo = item.technicalInfo()
+                if (technicalInfo.isNotEmpty()) {
                     Text(
-                        text = item.details,
+                        text = technicalInfo,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (!item.country.isNullOrEmpty()) {
+                    Text(
+                        text = item.country,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     )
                 }
             }
@@ -253,6 +280,23 @@ private fun SearchStationItem(
             }
         }
     }
+}
+
+@Composable
+private fun SearchStationUiModel.technicalInfo(): String {
+    val locale = LocalConfiguration.current.locales[0]
+    val bitrateText = bitrate?.let { stringResource(R.string.search_bitrate_kbps, it) }
+    val votesText =
+        votes?.let { count ->
+            val formattedCount =
+                remember(count, locale) {
+                    NumberFormat
+                        .getIntegerInstance(locale)
+                        .format(count)
+                }
+            pluralStringResource(R.plurals.search_votes, count, formattedCount)
+        }
+    return listOfNotNull(codec, bitrateText, votesText).joinToString(" · ")
 }
 
 @PreviewLightDark
