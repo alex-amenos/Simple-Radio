@@ -2,6 +2,7 @@ apply from: "$rootDir/buildSystem/gradle/common-android-shared.gradle"
 
 android {
     namespace = 'com.alxnophis.simpleradio.storage'
+    testFixtures.enable = true
 }
 
 ksp {

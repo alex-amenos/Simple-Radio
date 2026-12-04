@@ -5,10 +5,8 @@ import arrow.retrofit.adapter.either.networkhandling.IOError
 import arrow.retrofit.adapter.either.networkhandling.UnexpectedCallError
 import com.alxnophis.simpleradio.api.exception.NoConnectivityException
 import com.alxnophis.simpleradio.kotlin.constants.EMPTY
-import org.jetbrains.annotations.TestOnly
 import java.io.IOException
 
-@TestOnly
 object CallErrorMother {
     fun ioError(cause: IOException = IOException()) = IOError(cause = cause)
 

@@ -2,6 +2,7 @@ package com.alxnophis.simpleradio.search.ui.composable
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alxnophis.simpleradio.search.data.model.Country
 import com.alxnophis.simpleradio.search.ui.contract.SearchEvent
@@ -24,6 +25,7 @@ fun SearchFeature(
             onCountrySelectionConsumed()
         }
     }
+    val handleEvent: (SearchEvent) -> Unit = remember(viewModel) { viewModel::handleEvent }
     SearchScreen(
         uiState = viewModel.uiState.collectAsStateWithLifecycle().value,
         onStationSelected = onStationSelected,
@@ -33,6 +35,6 @@ fun SearchFeature(
                     ?.code,
             )
         },
-        handleEvent = viewModel::handleEvent,
+        handleEvent = handleEvent,
     )
 }

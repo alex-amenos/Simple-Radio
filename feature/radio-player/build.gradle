@@ -8,6 +8,7 @@ android {
 dependencies {
     implementation project(Modules.SHARED_API)
     implementation project(Modules.SHARED_STORAGE)
+    testImplementation testFixtures(project(Modules.SHARED_STORAGE))
     implementation libs.retrofit
     implementation libs.androidx.media3.exoplayer
     implementation libs.androidx.media3.exoplayer.hls

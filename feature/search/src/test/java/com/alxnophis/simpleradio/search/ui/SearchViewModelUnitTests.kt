@@ -19,9 +19,15 @@ import com.alxnophis.simpleradio.search.ui.viewmodel.SearchRequest
 import com.alxnophis.simpleradio.search.ui.viewmodel.SearchViewModel
 import com.alxnophis.simpleradio.settings.data.model.SettingsPreferences
 import com.alxnophis.simpleradio.settings.data.repository.SettingsRepository
+import com.alxnophis.simpleradio.search.ui.contract.SearchUiState
+import com.alxnophis.simpleradio.search.ui.model.SearchStationUiModel
 import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoriteStationsRepository
 import com.alxnophis.simpleradio.testing.base.BaseViewModelUnitTest
+import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStationMother
+import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,39 +49,46 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
     @Test
     fun `GIVEN stations available WHEN view model is initialized THEN content is shown`() =
         runTest {
-            searchRepository.stations = listOf(station("1")).right()
+            val station = station("1")
+            searchRepository.stations = listOf(station).right()
 
             val viewModel = viewModelMother().subscribed(this)
             testScheduler.advanceUntilIdle()
 
-            viewModel.uiState.value.status shouldBeEqualTo SearchStatus.Content
+            viewModel.uiState.value shouldBeEqualTo contentState(station)
         }
 
     @Test
-    fun `GIVEN stations returned WHEN loaded THEN ui models have precomputed details and favorite state`() =
+    fun `GIVEN stations returned WHEN loaded THEN ui models expose station details and favorite state`() =
         runTest {
-            val testStation =
-                FavoriteStation(
-                    id = "1",
-                    name = "Radio 1",
-                    streamUrl = "https://stream.example.com",
-                    faviconUrl = null,
-                    codec = "MP3",
-                    bitrate = 128,
-                    country = "Spain",
-                )
+            val testStation = station("1")
             searchRepository.stations = listOf(testStation).right()
             favoritesRepository.add(testStation)
 
             val viewModel = viewModelMother().subscribed(this)
             testScheduler.advanceUntilIdle()
 
-            val item =
-                viewModel.uiState.value.stations
-                    .first()
-            item.station shouldBeEqualTo testStation
-            item.details shouldBeEqualTo "Spain · MP3 · 128 kbps"
-            item.isFavorite shouldBeEqualTo true
+            viewModel.uiState.value shouldBeEqualTo
+                contentState(
+                    testStation,
+                    isFavorite = true,
+                    favoriteIds = persistentSetOf(testStation.id),
+                )
+        }
+
+    @Test
+    fun `GIVEN a country selected WHEN stations are loaded THEN their country is hidden`() =
+        runTest {
+            val station = station("1")
+            searchRepository.stations = listOf(station).right()
+            val viewModel = viewModelMother().subscribed(this)
+            testScheduler.advanceUntilIdle()
+            viewModel.uiState.value shouldBeEqualTo contentState(station)
+
+            viewModel.handleEvent(SearchEvent.CountrySelected(Country("ES", "Spain")))
+            testScheduler.advanceUntilIdle()
+
+            viewModel.uiState.value shouldBeEqualTo contentState(station, selectedCountry = Country("ES", "Spain"), country = null)
         }
 
     @Test
@@ -86,7 +99,7 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
             val viewModel = viewModelMother().subscribed(this)
             testScheduler.advanceUntilIdle()
 
-            viewModel.uiState.value.status shouldBeEqualTo SearchStatus.Empty
+            viewModel.uiState.value shouldBeEqualTo SearchUiState.initialState.copy(status = SearchStatus.Empty)
         }
 
     @Test
@@ -95,19 +108,21 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
             searchRepository.stations = SearchError.ServerError.left()
             val viewModel = viewModelMother().subscribed(this)
             testScheduler.advanceUntilIdle()
-            viewModel.uiState.value.status shouldBeEqualTo SearchStatus.Error
+            viewModel.uiState.value shouldBeEqualTo SearchUiState.initialState.copy(status = SearchStatus.Error)
 
-            searchRepository.stations = listOf(station("1")).right()
+            val station = station("1")
+            searchRepository.stations = listOf(station).right()
             viewModel.handleEvent(SearchEvent.Retry)
             testScheduler.advanceUntilIdle()
 
-            viewModel.uiState.value.status shouldBeEqualTo SearchStatus.Content
+            viewModel.uiState.value shouldBeEqualTo contentState(station)
         }
 
     @Test
     fun `GIVEN a saved request WHEN view model is recreated THEN query and country are restored and searched`() =
         runTest {
-            searchRepository.stations = listOf(station("1")).right()
+            val station = station("1")
+            searchRepository.stations = listOf(station).right()
             val savedState =
                 SavedStateHandle().apply {
                     set(KEY_SEARCH_REQUEST, SearchRequest(query = "jazz", country = Country("FR", "France")))
@@ -116,8 +131,8 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
             val viewModel = viewModelMother(savedState).subscribed(this)
             testScheduler.advanceUntilIdle()
 
-            viewModel.uiState.value.query shouldBeEqualTo "jazz"
-            viewModel.uiState.value.selectedCountry shouldBeEqualTo Country("FR", "France")
+            viewModel.uiState.value shouldBeEqualTo
+                contentState(station, query = "jazz", selectedCountry = Country("FR", "France"), country = null)
             searchRepository.queries shouldBeEqualTo listOf("jazz" to "FR")
         }
 
@@ -131,7 +146,8 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
             testScheduler.advanceUntilIdle()
 
             searchRepository.queries shouldBeEqualTo listOf("" to null, "" to "ES")
-            viewModel.uiState.value.selectedCountry shouldBeEqualTo Country("ES", "Spain")
+            viewModel.uiState.value shouldBeEqualTo
+                SearchUiState.initialState.copy(status = SearchStatus.Empty, selectedCountry = Country("ES", "Spain"))
         }
 
     @Test
@@ -160,15 +176,21 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
 
             viewModel.handleEvent(SearchEvent.ToggleFavorite(station))
             testScheduler.advanceUntilIdle()
-            favoritesRepository.observeFavoriteIds().map { "1" in it }.test {
-                awaitItem() shouldBeEqualTo true
-            }
+            favoritesRepository
+                .observeFavoriteIds()
+                .map { "1" in it }
+                .test {
+                    awaitItem() shouldBeEqualTo true
+                }
 
             viewModel.handleEvent(SearchEvent.ToggleFavorite(station))
             testScheduler.advanceUntilIdle()
-            favoritesRepository.observeFavoriteIds().map { "1" in it }.test {
-                awaitItem() shouldBeEqualTo false
-            }
+            favoritesRepository
+                .observeFavoriteIds()
+                .map { "1" in it }
+                .test {
+                    awaitItem() shouldBeEqualTo false
+                }
         }
 
     @Test
@@ -180,9 +202,8 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
             viewModel.handleEvent(SearchEvent.QueryChanged("rock"))
             viewModel.handleEvent(SearchEvent.CountrySelected(Country("ES", "Spain")))
 
-            val saved = savedState.get<SearchRequest>(KEY_SEARCH_REQUEST)
-            saved?.query shouldBeEqualTo "rock"
-            saved?.country shouldBeEqualTo Country("ES", "Spain")
+            savedState.get<SearchRequest>(KEY_SEARCH_REQUEST) shouldBeEqualTo
+                SearchRequest(query = "rock", country = Country("ES", "Spain"))
         }
 
     @Test
@@ -207,12 +228,13 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
                     ),
                 ),
             )
-            searchRepository.stations = listOf(station("1")).right()
+            val station = station("1")
+            searchRepository.stations = listOf(station).right()
 
             val viewModel = viewModelMother(savedStateHandle = SavedStateHandle(), settingsRepository = settingsRepository).subscribed(this)
             testScheduler.advanceUntilIdle()
 
-            viewModel.uiState.value.selectedCountry shouldBeEqualTo Country("ES", "Spain")
+            viewModel.uiState.value shouldBeEqualTo contentState(station, selectedCountry = Country("ES", "Spain"), country = null)
         }
 
     private fun viewModelMother(
@@ -229,7 +251,29 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
     private fun SearchViewModel.subscribed(testScope: TestScope): SearchViewModel =
         apply { testScope.backgroundScope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { uiState.collect {} } }
 
-    private fun station(id: String) = FavoriteStation(id, "Station $id", "https://example.com/$id", null, "MP3", 128, "Spain")
+    private fun station(id: String) = FavoriteStationMother.create(id = id)
+
+    private fun contentState(
+        station: FavoriteStation,
+        query: String = "",
+        selectedCountry: Country? = null,
+        country: String? = station.country,
+        isFavorite: Boolean = false,
+        favoriteIds: ImmutableSet<String> = persistentSetOf(),
+    ) = SearchUiState(
+        status = SearchStatus.Content,
+        query = query,
+        selectedCountry = selectedCountry,
+        stations =
+            persistentListOf(
+                SearchStationUiModel(
+                    station = station,
+                    country = country,
+                    isFavorite = isFavorite,
+                ),
+            ),
+        favoriteIds = favoriteIds,
+    )
 
     private class FakeSearchStationsRepository : SearchStationsRepository {
         var stations: Either<SearchError, List<FavoriteStation>> = emptyList<FavoriteStation>().right()
@@ -249,7 +293,12 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
 
         override fun observeFavorites(): Flow<List<FavoriteStation>> = stations
 
-        override fun observeFavoriteIds(): Flow<Set<String>> = stations.map { list -> list.map { it.id }.toSet() }
+        override fun observeFavoriteIds(): Flow<Set<String>> =
+            stations.map { list ->
+                list
+                    .map { it.id }
+                    .toSet()
+            }
 
         override suspend fun add(station: FavoriteStation) {
             stations.value = stations.value + station

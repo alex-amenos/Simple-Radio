@@ -75,7 +75,7 @@ internal class SearchViewModel(
                     .map { item ->
                         SearchStationUiModel(
                             station = item.station,
-                            details = item.details,
+                            country = item.country,
                             isFavorite = item.station.id in favoriteSet,
                         )
                     }.toImmutableList()
@@ -120,7 +120,7 @@ internal class SearchViewModel(
             emit(
                 searchStations(name = searchRequest.query, countryCode = searchRequest.country?.code).fold(
                     { SearchResults(SearchStatus.Error) },
-                    { stations -> stations.toSearchResults() },
+                    { stations -> stations.toSearchResults(filteredByCountry = searchRequest.country != null) },
                 ),
             )
         }
@@ -129,21 +129,23 @@ internal class SearchViewModel(
         savedStateHandle[KEY_SEARCH_REQUEST] = request.value.reduce()
     }
 
-    private fun List<FavoriteStation>.toSearchResults(): SearchResults =
+    private fun List<FavoriteStation>.toSearchResults(filteredByCountry: Boolean): SearchResults =
         SearchResults(
             status = if (isEmpty()) SearchStatus.Empty else SearchStatus.Content,
             items =
                 map { station ->
                     SearchResultItem(
                         station = station,
-                        details = listOfNotNull(station.country, station.codec, station.bitrate?.let { "$it kbps" }).joinToString(" · "),
+                        // The country is only informative when the results are not already filtered by one. It depends on the
+                        // filter the results were fetched with, not on the current request, so stale results keep their own.
+                        country = station.country.takeUnless { filteredByCountry },
                     )
                 }.toImmutableList(),
         )
 
     private data class SearchResultItem(
         val station: FavoriteStation,
-        val details: String,
+        val country: String?,
     )
 
     private data class SearchResults(

@@ -1,7 +1,7 @@
 package com.alxnophis.simpleradio.radioplayer.playback
 
 import com.alxnophis.simpleradio.radioplayer.data.model.RadioStationMother
-import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
+import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStationMother
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
@@ -33,13 +33,12 @@ internal class RadioPlaybackImplTest {
     }
 
     private fun favorite(id: String) =
-        FavoriteStation(
+        FavoriteStationMother.create(
             id = id,
             name = "Cadena SER",
             streamUrl = "https://example.com/ser.mp3",
             faviconUrl = "https://example.com/ser.png",
             codec = "MP3",
             bitrate = 128,
-            country = "Spain",
         )
 }
