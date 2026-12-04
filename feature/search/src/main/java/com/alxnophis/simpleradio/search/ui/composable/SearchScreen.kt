@@ -43,7 +43,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,24 +76,14 @@ internal fun SearchScreen(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { innerPadding ->
-        Column(
-            modifier =
-                Modifier
-                    .padding(innerPadding)
-                    .fillMaxSize(),
-        ) {
+        Column(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
             SearchFilters(
                 query = uiState.query,
                 selectedCountry = uiState.selectedCountry,
                 onSelectCountry = onSelectCountry,
                 handleEvent = handleEvent,
             )
-            Box(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-            ) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 SearchResults(uiState = uiState, onStationSelected = onStationSelected, handleEvent = handleEvent)
             }
         }
@@ -247,7 +237,7 @@ private fun SearchStationItem(
                     overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                val technicalInfo = item.technicalInfo()
+                val technicalInfo = rememberTechnicalInfo(item.station.codec, item.station.bitrate, item.station.votes)
                 if (technicalInfo.isNotEmpty()) {
                     Text(
                         text = technicalInfo,
@@ -282,21 +272,23 @@ private fun SearchStationItem(
     }
 }
 
+/** Builds `codec · bitrate · votes` once per station, instead of on every recomposition of the row. */
 @Composable
-private fun SearchStationUiModel.technicalInfo(): String {
+private fun rememberTechnicalInfo(
+    codec: String?,
+    bitrate: Int?,
+    votes: Int?,
+): String {
     val locale = LocalConfiguration.current.locales[0]
-    val bitrateText = bitrate?.let { stringResource(R.string.search_bitrate_kbps, it) }
-    val votesText =
-        votes?.let { count ->
-            val formattedCount =
-                remember(count, locale) {
-                    NumberFormat
-                        .getIntegerInstance(locale)
-                        .format(count)
-                }
-            pluralStringResource(R.plurals.search_votes, count, formattedCount)
-        }
-    return listOfNotNull(codec, bitrateText, votesText).joinToString(" · ")
+    val resources = LocalContext.current.resources
+    return remember(codec, bitrate, votes, locale, resources) {
+        val bitrateText = bitrate?.let { resources.getString(R.string.search_bitrate_kbps, it) }
+        val votesText =
+            votes?.let { count ->
+                resources.getQuantityString(R.plurals.search_votes, count, NumberFormat.getIntegerInstance(locale).format(count))
+            }
+        listOfNotNull(codec, bitrateText, votesText).joinToString(" · ")
+    }
 }
 
 @PreviewLightDark

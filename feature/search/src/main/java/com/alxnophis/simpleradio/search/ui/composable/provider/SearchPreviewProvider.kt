@@ -21,17 +21,11 @@ internal class SearchPreviewProvider : PreviewParameterProvider<SearchUiState> {
                         persistentListOf(
                             SearchStationUiModel(
                                 station = FavoriteStation("1", "Cadena SER", "https://example.com/ser", null, "MP3", 128, "Spain", votes = 1234),
-                                codec = "MP3",
-                                bitrate = 128,
-                                votes = 1234,
                                 country = "Spain",
                                 isFavorite = true,
                             ),
                             SearchStationUiModel(
                                 station = FavoriteStation("2", "Los 40", "https://example.com/40", null, "AAC", 96, "Spain", votes = 980),
-                                codec = "AAC",
-                                bitrate = 96,
-                                votes = 980,
                                 country = "Spain",
                                 isFavorite = false,
                             ),

@@ -268,9 +268,6 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
             persistentListOf(
                 SearchStationUiModel(
                     station = station,
-                    codec = station.codec,
-                    bitrate = station.bitrate,
-                    votes = station.votes,
                     country = country,
                     isFavorite = isFavorite,
                 ),
