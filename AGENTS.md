@@ -80,6 +80,17 @@ The application is structured into three main types of modules to enforce separa
   1. Android (`android.*`, `androidx.*`)
   2. Third-party (`arrow.*`, `kotlinx.*`, `org.koin.*`, etc.)
   3. Project imports (`com.alxnophis.simpleradio.*`)
+- **Compose modifiers (convention, not enforced by ktlint):** A `Modifier` chain with two or more calls goes one call per line, so each parameter is easy to read and diffs stay small. A single call stays inline.
+  ```kotlin
+  Column(
+      modifier =
+          Modifier
+              .padding(innerPadding)
+              .fillMaxSize(),
+  ) { ... }
+
+  Box(modifier = Modifier.fillMaxSize()) { ... }
+  ```
 - **Naming:**
   - Function naming rule is exempt for `@Composable` and `@Test` functions (`.editorconfig`).
   - ViewModels: `{Feature}ViewModel`
