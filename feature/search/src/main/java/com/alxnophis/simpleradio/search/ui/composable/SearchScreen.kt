@@ -76,14 +76,24 @@ internal fun SearchScreen(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
+        Column(
+            modifier =
+                Modifier
+                    .padding(innerPadding)
+                    .fillMaxSize(),
+        ) {
             SearchFilters(
                 query = uiState.query,
                 selectedCountry = uiState.selectedCountry,
                 onSelectCountry = onSelectCountry,
                 handleEvent = handleEvent,
             )
-            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            Box(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+            ) {
                 SearchResults(uiState = uiState, onStationSelected = onStationSelected, handleEvent = handleEvent)
             }
         }
