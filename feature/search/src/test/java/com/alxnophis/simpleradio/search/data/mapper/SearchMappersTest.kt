@@ -1,7 +1,7 @@
 package com.alxnophis.simpleradio.search.data.mapper
 
-import com.alxnophis.simpleradio.testing.mother.FavoriteStationMother
-import com.alxnophis.simpleradio.testing.mother.RadioStationApiModelMother
+import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStationMother
+import com.alxnophis.simpleradio.api.radiobrowser.model.RadioStationApiModelMother
 import org.amshove.kluent.shouldBeEqualTo
 import org.amshove.kluent.shouldBeNull
 import org.junit.jupiter.api.Test

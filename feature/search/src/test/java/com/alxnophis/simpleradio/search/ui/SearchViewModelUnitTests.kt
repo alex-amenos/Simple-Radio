@@ -24,7 +24,7 @@ import com.alxnophis.simpleradio.search.ui.model.SearchStationUiModel
 import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoriteStationsRepository
 import com.alxnophis.simpleradio.testing.base.BaseViewModelUnitTest
-import com.alxnophis.simpleradio.testing.mother.FavoriteStationMother
+import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStationMother
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf

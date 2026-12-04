@@ -2,10 +2,14 @@ apply from: "$rootDir/buildSystem/gradle/common-android-shared.gradle"
 
 android {
     namespace = 'com.alxnophis.simpleradio.api'
+    testFixtures.enable = true
 }
 
 dependencies {
     implementation libs.bundles.retrofit
+    testFixturesImplementation(platform(libs.arrow.stack))
+    testFixturesImplementation libs.arrow.retrofit
+    testFixturesImplementation project(Modules.SHARED_KOTLIN)
     debugImplementation libs.chucker
     releaseImplementation libs.chucker.release
 }

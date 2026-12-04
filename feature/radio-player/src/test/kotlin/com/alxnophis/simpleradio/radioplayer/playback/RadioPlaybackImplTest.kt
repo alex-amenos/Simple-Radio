@@ -1,7 +1,7 @@
 package com.alxnophis.simpleradio.radioplayer.playback
 
 import com.alxnophis.simpleradio.radioplayer.data.model.RadioStationMother
-import com.alxnophis.simpleradio.testing.mother.FavoriteStationMother
+import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStationMother
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.mock

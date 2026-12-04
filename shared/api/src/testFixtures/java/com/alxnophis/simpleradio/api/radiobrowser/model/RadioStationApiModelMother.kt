@@ -1,11 +1,9 @@
-package com.alxnophis.simpleradio.testing.mother
-
-import com.alxnophis.simpleradio.api.radiobrowser.model.RadioStationApiModel
+package com.alxnophis.simpleradio.api.radiobrowser.model
 
 /**
  * Object Mother for [RadioStationApiModel].
  *
- * Its defaults mirror those of [FavoriteStationMother] for the same [id], so
+ * Its defaults mirror those of `FavoriteStationMother` (in `:shared:storage` test fixtures) for the same [id], so
  * `RadioStationApiModelMother.create(id).toStationOrNull()` is equal to `FavoriteStationMother.create(id)`.
  * Keep both in sync when changing a default.
  */

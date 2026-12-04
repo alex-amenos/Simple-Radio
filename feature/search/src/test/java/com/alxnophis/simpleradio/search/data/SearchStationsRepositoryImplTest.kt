@@ -10,8 +10,8 @@ import com.alxnophis.simpleradio.api.radiobrowser.model.RadioStationApiModel
 import com.alxnophis.simpleradio.api.testing.CallErrorMother
 import com.alxnophis.simpleradio.search.data.model.SearchError
 import com.alxnophis.simpleradio.search.data.repository.SearchStationsRepositoryImpl
-import com.alxnophis.simpleradio.testing.mother.FavoriteStationMother
-import com.alxnophis.simpleradio.testing.mother.RadioStationApiModelMother
+import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStationMother
+import com.alxnophis.simpleradio.api.radiobrowser.model.RadioStationApiModelMother
 import kotlinx.coroutines.test.runTest
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.jupiter.api.Test

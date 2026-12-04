@@ -1,6 +1,4 @@
-package com.alxnophis.simpleradio.testing.mother
-
-import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
+package com.alxnophis.simpleradio.storage.favorites.model
 
 /**
  * Object Mother for [FavoriteStation].

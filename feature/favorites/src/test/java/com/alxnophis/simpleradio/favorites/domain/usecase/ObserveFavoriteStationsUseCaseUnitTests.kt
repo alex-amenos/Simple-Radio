@@ -7,7 +7,7 @@ import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortDire
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortPreference
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoriteStationsRepository
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoritesSortPreferencesRepository
-import com.alxnophis.simpleradio.testing.mother.FavoriteStationMother
+import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStationMother
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map

@@ -4,7 +4,7 @@ import app.cash.turbine.test
 import com.alxnophis.simpleradio.storage.favorites.data.FavoriteStationDao
 import com.alxnophis.simpleradio.storage.favorites.data.FavoriteStationEntity
 import com.alxnophis.simpleradio.storage.favorites.data.FavoriteStationsRepositoryImpl
-import com.alxnophis.simpleradio.testing.mother.FavoriteStationMother
+import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStationMother
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map

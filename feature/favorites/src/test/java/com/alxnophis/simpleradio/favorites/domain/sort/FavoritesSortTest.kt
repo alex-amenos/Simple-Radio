@@ -4,7 +4,7 @@ import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortCriterion
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortDirection
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortPreference
-import com.alxnophis.simpleradio.testing.mother.FavoriteStationMother
+import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStationMother
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.jupiter.api.Test
 
