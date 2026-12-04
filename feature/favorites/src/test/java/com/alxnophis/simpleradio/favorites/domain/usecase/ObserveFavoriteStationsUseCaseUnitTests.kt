@@ -10,6 +10,7 @@ import com.alxnophis.simpleradio.storage.favorites.repository.FavoritesSortPrefe
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.jupiter.api.Test
@@ -78,11 +79,11 @@ internal class ObserveFavoriteStationsUseCaseUnitTests {
         override fun observeFavoriteIds(): Flow<Set<String>> = stations.map { list -> list.map { it.id }.toSet() }
 
         override suspend fun add(station: FavoriteStation) {
-            stations.value = stations.value + station
+            stations.update { it + station }
         }
 
         override suspend fun remove(stationId: String) {
-            stations.value = stations.value.filterNot { it.id == stationId }
+            stations.update { it.filterNot { it.id == stationId } }
         }
     }
 
