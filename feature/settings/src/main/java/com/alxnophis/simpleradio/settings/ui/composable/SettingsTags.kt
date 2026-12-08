@@ -7,4 +7,5 @@ internal object SettingsTags {
     const val TAG_COUNTRY = "country"
     const val TAG_SELECT_COUNTRY = "select_country"
     const val TAG_SECTION_TITLE_PREFIX = "section_title_"
+    const val TAG_CONTENT = "settings_content"
 }
