@@ -114,48 +114,20 @@ internal fun RadioPlayerScreen(
     ) {
         val isLandscape = maxWidth > maxHeight
         val landscapeIconSize = (maxHeight * LANDSCAPE_ICON_HEIGHT_RATIO).coerceIn(MIN_LANDSCAPE_ICON_SIZE, MAX_LANDSCAPE_ICON_SIZE)
+        val onTimer = { showTimerSheet = true }
         if (isLandscape) {
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .statusBarsPadding()
-                        .padding(horizontal = 24.dp, vertical = 20.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(32.dp),
-            ) {
-                PlayerInfo(
-                    uiState = uiState,
-                    iconSize = landscapeIconSize,
-                    modifier = Modifier.weight(1f),
-                )
-                PlayerControls(
-                    uiState = uiState,
-                    handleEvent = handleEvent,
-                    onTimer = { showTimerSheet = true },
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            RadioPlayerLandscapeLayout(
+                uiState = uiState,
+                iconSize = landscapeIconSize,
+                handleEvent = handleEvent,
+                onTimer = onTimer,
+            )
         } else {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .statusBarsPadding()
-                        .padding(horizontal = 24.dp, vertical = 20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterVertically),
-            ) {
-                PlayerInfo(
-                    uiState = uiState,
-                    iconSize = 200.dp,
-                )
-                PlayerControls(
-                    uiState = uiState,
-                    handleEvent = handleEvent,
-                    onTimer = { showTimerSheet = true },
-                )
-            }
+            RadioPlayerPortraitLayout(
+                uiState = uiState,
+                handleEvent = handleEvent,
+                onTimer = onTimer,
+            )
         }
 
         BackButton(
@@ -194,6 +166,63 @@ internal fun RadioPlayerScreen(
                 handleEvent(RadioPlayerEvent.SetSleepTimer(minutes))
                 showTimerSheet = false
             },
+        )
+    }
+}
+
+@Composable
+private fun RadioPlayerPortraitLayout(
+    uiState: RadioPlayerUiState,
+    handleEvent: (RadioPlayerEvent) -> Unit,
+    onTimer: () -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterVertically),
+    ) {
+        PlayerInfo(
+            uiState = uiState,
+            iconSize = 200.dp,
+        )
+        PlayerControls(
+            uiState = uiState,
+            handleEvent = handleEvent,
+            onTimer = onTimer,
+        )
+    }
+}
+
+@Composable
+private fun RadioPlayerLandscapeLayout(
+    uiState: RadioPlayerUiState,
+    iconSize: Dp,
+    handleEvent: (RadioPlayerEvent) -> Unit,
+    onTimer: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(32.dp),
+    ) {
+        PlayerInfo(
+            uiState = uiState,
+            iconSize = iconSize,
+            modifier = Modifier.weight(1f),
+        )
+        PlayerControls(
+            uiState = uiState,
+            handleEvent = handleEvent,
+            onTimer = onTimer,
+            modifier = Modifier.weight(1f),
         )
     }
 }
