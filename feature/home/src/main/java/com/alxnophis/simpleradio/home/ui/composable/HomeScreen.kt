@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
@@ -16,7 +17,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Text
@@ -65,7 +65,11 @@ internal fun HomeScreen(
 ) {
     val goToFirstTab = { handleEvent(HomeEvent.SelectTab(HomeTab.Favorites)) }
     BackHandler {
-        if (uiState.selectedTab == HomeTab.Favorites) onBack() else goToFirstTab()
+        if (uiState.selectedTab == HomeTab.Favorites) {
+            onBack()
+        } else {
+            goToFirstTab()
+        }
     }
     val useSideLayout = rememberShouldUseSideLayout()
     AppTheme {
@@ -77,7 +81,12 @@ internal fun HomeScreen(
         val labels = HomeTab.entries.associateWith { stringResource(it.labelRes()) }
         NavigationSuiteScaffold(
             modifier = Modifier.fillMaxSize(),
-            layoutType = if (useSideLayout) NavigationSuiteType.NavigationRail else NavigationSuiteType.NavigationBar,
+            layoutType =
+                if (useSideLayout) {
+                    NavigationSuiteType.NavigationRail
+                } else {
+                    NavigationSuiteType.NavigationBar
+                },
             navigationSuiteItems = {
                 HomeTab.entries.forEach { tab ->
                     item(
@@ -88,17 +97,24 @@ internal fun HomeScreen(
                         colors = itemColors,
                         modifier =
                             Modifier
-                                .then(if (useSideLayout) Modifier.padding(vertical = RAIL_ITEM_VERTICAL_PADDING) else Modifier)
-                                .testTag(HomeTags.tabTag(tab)),
+                                .then(
+                                    if (useSideLayout) {
+                                        Modifier.padding(vertical = RAIL_ITEM_VERTICAL_PADDING)
+                                    } else {
+                                        Modifier
+                                    },
+                                ).testTag(HomeTags.tabTag(tab)),
                     )
                 }
             },
         ) {
             val density = LocalDensity.current
-            var overlayHeight by remember { mutableStateOf(0.dp) }
             // The mini player sits behind the keyboard, so content must not reserve space for it while the keyboard is open.
             val ime = WindowInsets.ime
-            val imeVisible by remember(density, ime) { derivedStateOf { ime.getBottom(density) > 0 } }
+            val imeVisible by remember(density, ime) {
+                derivedStateOf { ime.getBottom(density) > 0 }
+            }
+            var overlayHeight by remember { mutableStateOf(0.dp) }
             Box(
                 modifier =
                     Modifier

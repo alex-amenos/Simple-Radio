@@ -1,5 +1,6 @@
 package com.alxnophis.simpleradio.core.ui.adaptive
 
+import android.annotation.SuppressLint
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -16,12 +17,11 @@ fun shouldUseSideLayout(
     height: Dp,
 ): Boolean = width > height || width >= SIDE_LAYOUT_MIN_WIDTH
 
+@SuppressLint("ComposeRedundantComposable")
 @Composable
 fun rememberShouldUseSideLayout(): Boolean {
     val windowInfo = LocalWindowInfo.current
     val density = LocalDensity.current
-    // containerSize is read inside derivedStateOf, so callers only recompose when the Boolean flips,
-    // not on every size change (e.g. freeform window resizing on a Chromebook).
     val useSideLayout by remember(windowInfo, density) {
         derivedStateOf {
             val size = windowInfo.containerSize
