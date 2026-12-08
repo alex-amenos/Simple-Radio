@@ -131,6 +131,49 @@ internal class HomeInsetsTest {
         approx(content.right.value - box.right.value, THREE_BUTTON_NAV_DP.toFloat()) shouldBeEqualTo true
     }
 
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun `GIVEN landscape phone rail and a bottom navigation inset WHEN displayed THEN the mini player ends above the system bar`() {
+        composeRule.setContent { InsetsHome(miniPlayerHeightDp = 80) }
+        dispatchInsets(navBottomDp = GESTURE_NAV_DP)
+
+        approx(bounds(HomeTags.TAG_HOME_MINI_PLAYER).bottom.value, windowBottomDp() - GESTURE_NAV_DP) shouldBeEqualTo true
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land")
+    fun `GIVEN tablet rail and a 3-button navigation inset WHEN displayed THEN the mini player ends above the system bar`() {
+        composeRule.setContent { InsetsHome(miniPlayerHeightDp = 80) }
+        dispatchInsets(navBottomDp = THREE_BUTTON_NAV_DP)
+
+        approx(bounds(HomeTags.TAG_HOME_MINI_PLAYER).bottom.value, windowBottomDp() - THREE_BUTTON_NAV_DP) shouldBeEqualTo true
+    }
+
+    @Test
+    fun `GIVEN portrait bar and a bottom navigation inset WHEN displayed THEN the mini player stays flush with the content bottom`() {
+        composeRule.setContent { InsetsHome(miniPlayerHeightDp = 80) }
+        dispatchInsets(navBottomDp = THREE_BUTTON_NAV_DP)
+
+        approx(bounds(HomeTags.TAG_HOME_MINI_PLAYER).bottom.value, bounds(HomeTags.TAG_HOME_CONTENT).bottom.value) shouldBeEqualTo true
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun `GIVEN rail and a bottom navigation inset WHEN displayed THEN the bottom overlay padding is only the player height`() {
+        composeRule.setContent { InsetsHome(miniPlayerHeightDp = 80) }
+        dispatchInsets(navBottomDp = THREE_BUTTON_NAV_DP)
+
+        approx(probe(OVERLAY_KEY), 80f) shouldBeEqualTo true
+    }
+
+    @Test
+    fun `GIVEN portrait bar and the keyboard open WHEN displayed THEN the mini player stays at the content bottom behind the keyboard`() {
+        composeRule.setContent { InsetsHome(miniPlayerHeightDp = 80) }
+        dispatchInsets(imeBottomDp = IME_HEIGHT_DP, navBottomDp = THREE_BUTTON_NAV_DP)
+
+        approx(bounds(HomeTags.TAG_HOME_MINI_PLAYER).bottom.value, bounds(HomeTags.TAG_HOME_CONTENT).bottom.value) shouldBeEqualTo true
+    }
+
     private fun dispatchInsets(
         imeBottomDp: Int = 0,
         navBottomDp: Int = 0,
