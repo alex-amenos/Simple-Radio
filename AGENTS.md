@@ -5,7 +5,6 @@ Simple Radio: multi-module Android internet radio app using Kotlin, Jetpack Comp
 **Tech Stack:** Kotlin 2.4.20 | Compose BOM 2026.05.01 | Koin 4.2.2 | Arrow-kt 2.2.3 | Retrofit | JUnit 5 | Roborazzi
 
 ## Git & Commit Rules
-- **DO NOT commit without review:** Never execute `git commit`, `git push`, or amend commits automatically. Commits are strictly forbidden unless the user has reviewed the changes and explicitly ordered a commit.
 - **Conventional Commits:** All commit messages must follow the [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) specification:
   - **Structure:** `<type>[optional scope]: <description>`
   - **Types:**
