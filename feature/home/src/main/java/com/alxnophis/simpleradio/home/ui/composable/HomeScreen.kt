@@ -2,7 +2,9 @@ package com.alxnophis.simpleradio.home.ui.composable
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
@@ -34,6 +36,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.alxnophis.simpleradio.core.ui.adaptive.LocalBottomOverlayPadding
+import com.alxnophis.simpleradio.core.ui.adaptive.consumeInsetsOutsideBounds
 import com.alxnophis.simpleradio.core.ui.adaptive.rememberShouldUseSideLayout
 import com.alxnophis.simpleradio.core.ui.preview.FormFactorPreviews
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
@@ -88,14 +91,17 @@ internal fun HomeScreen(
         ) {
             val density = LocalDensity.current
             var overlayHeight by remember { mutableStateOf(0.dp) }
+            // The mini player sits behind the keyboard, so content must not reserve space for it while the keyboard is open.
+            val imeVisible = WindowInsets.ime.getBottom(density) > 0
             Box(
                 modifier =
                     Modifier
                         .fillMaxSize()
+                        .consumeInsetsOutsideBounds()
                         .testTag(HomeTags.TAG_HOME_CONTENT),
             ) {
                 val tabStateHolder = rememberSaveableStateHolder()
-                CompositionLocalProvider(LocalBottomOverlayPadding provides overlayHeight) {
+                CompositionLocalProvider(LocalBottomOverlayPadding provides if (imeVisible) 0.dp else overlayHeight) {
                     tabStateHolder.SaveableStateProvider(key = uiState.selectedTab.name) {
                         when (uiState.selectedTab) {
                             HomeTab.Favorites -> favoritesContent()
