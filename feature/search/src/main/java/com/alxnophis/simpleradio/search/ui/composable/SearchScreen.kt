@@ -3,6 +3,7 @@ package com.alxnophis.simpleradio.search.ui.composable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,7 +18,9 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -87,9 +90,11 @@ internal fun SearchScreen(
             Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
+        val listState = rememberLazyListState()
         if (useSideLayout) {
             SearchSideBySideLayout(
                 uiState = uiState,
+                listState = listState,
                 onStationSelected = onStationSelected,
                 onSelectCountry = onSelectCountry,
                 handleEvent = handleEvent,
@@ -98,6 +103,7 @@ internal fun SearchScreen(
         } else {
             SearchStackedLayout(
                 uiState = uiState,
+                listState = listState,
                 onStationSelected = onStationSelected,
                 onSelectCountry = onSelectCountry,
                 handleEvent = handleEvent,
@@ -110,6 +116,7 @@ internal fun SearchScreen(
 @Composable
 private fun SearchStackedLayout(
     uiState: SearchUiState,
+    listState: LazyListState,
     onStationSelected: (stations: List<FavoriteStation>, index: Int) -> Unit,
     onSelectCountry: () -> Unit,
     handleEvent: (SearchEvent) -> Unit,
@@ -130,7 +137,7 @@ private fun SearchStackedLayout(
                     .fillMaxWidth()
                     .testTag(SearchTags.RESULTS),
         ) {
-            SearchResults(uiState = uiState, onStationSelected = onStationSelected, handleEvent = handleEvent)
+            SearchResults(uiState = uiState, listState = listState, onStationSelected = onStationSelected, handleEvent = handleEvent)
         }
     }
 }
@@ -138,32 +145,37 @@ private fun SearchStackedLayout(
 @Composable
 private fun SearchSideBySideLayout(
     uiState: SearchUiState,
+    listState: LazyListState,
     onStationSelected: (stations: List<FavoriteStation>, index: Int) -> Unit,
     onSelectCountry: () -> Unit,
     handleEvent: (SearchEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier = modifier) {
-        SearchFilters(
-            query = uiState.query,
-            selectedCountry = uiState.selectedCountry,
-            onSelectCountry = onSelectCountry,
-            handleEvent = handleEvent,
-            modifier =
-                Modifier
-                    .width(SearchFiltersPaneWidth)
-                    .fillMaxHeight()
-                    .verticalScroll(rememberScrollState())
-                    .testTag(SearchTags.FILTERS),
-        )
-        Box(
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .testTag(SearchTags.RESULTS),
-        ) {
-            SearchResults(uiState = uiState, onStationSelected = onStationSelected, handleEvent = handleEvent)
+    val filtersScrollState = rememberScrollState()
+    BoxWithConstraints(modifier = modifier) {
+        val filtersWidth = (maxWidth * SEARCH_FILTERS_WIDTH_FRACTION).coerceIn(SearchFiltersMinWidth, SearchFiltersMaxWidth)
+        Row(modifier = Modifier.fillMaxSize()) {
+            SearchFilters(
+                query = uiState.query,
+                selectedCountry = uiState.selectedCountry,
+                onSelectCountry = onSelectCountry,
+                handleEvent = handleEvent,
+                modifier =
+                    Modifier
+                        .width(filtersWidth)
+                        .fillMaxHeight()
+                        .verticalScroll(filtersScrollState)
+                        .testTag(SearchTags.FILTERS),
+            )
+            Box(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .testTag(SearchTags.RESULTS),
+            ) {
+                SearchResults(uiState = uiState, listState = listState, onStationSelected = onStationSelected, handleEvent = handleEvent)
+            }
         }
     }
 }
@@ -231,6 +243,7 @@ private fun SearchFilters(
 @Composable
 private fun SearchResults(
     uiState: SearchUiState,
+    listState: LazyListState,
     onStationSelected: (stations: List<FavoriteStation>, index: Int) -> Unit,
     handleEvent: (SearchEvent) -> Unit,
 ) {
@@ -269,6 +282,7 @@ private fun SearchResults(
         SearchStatus.Content -> {
             val currentStations by rememberUpdatedState(uiState.stations)
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(mediumPadding),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -386,4 +400,6 @@ private fun SearchScreenPreview(
 }
 
 private val SearchFieldShape = RoundedCornerShape(16.dp)
-private val SearchFiltersPaneWidth = 340.dp
+private const val SEARCH_FILTERS_WIDTH_FRACTION = 0.36f
+private val SearchFiltersMinWidth = 200.dp
+private val SearchFiltersMaxWidth = 340.dp

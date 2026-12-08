@@ -1,5 +1,11 @@
 package com.alxnophis.simpleradio.search.ui.composable
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
@@ -11,10 +17,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.DpRect
+import androidx.compose.ui.unit.dp
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.search.ui.contract.SearchStatus
 import com.alxnophis.simpleradio.search.ui.contract.SearchUiState
 import org.amshove.kluent.shouldBeEqualTo
+import org.amshove.kluent.shouldBeGreaterOrEqualTo
 import org.amshove.kluent.shouldBeLessOrEqualTo
 import org.junit.Rule
 import org.junit.Test
@@ -106,6 +114,34 @@ internal class SearchLayoutTest {
         countryField().performClick()
 
         clicks shouldBeEqualTo 1
+    }
+
+    @Test
+    @Config(qualifiers = "w600dp-h960dp-port")
+    fun `GIVEN 600dp wide window with an 80dp rail WHEN shown THEN results pane is at least 300dp wide`() {
+        composeRule.setContent {
+            AppTheme {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    Spacer(modifier = Modifier.width(80.dp))
+                    Box(modifier = Modifier.weight(1f)) {
+                        SearchScreen(uiState = contentState(), onStationSelected = { _, _ -> }, handleEvent = {})
+                    }
+                }
+            }
+        }
+
+        assertFiltersLeftOfResults()
+        val results = resultsBounds()
+        (results.right - results.left).value shouldBeGreaterOrEqualTo 300f
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land")
+    fun `GIVEN tablet landscape WHEN shown THEN filters pane is at most 340dp wide`() {
+        show(contentState())
+
+        val filters = filtersBounds()
+        (filters.right - filters.left).value shouldBeLessOrEqualTo 340f
     }
 
     private fun show(

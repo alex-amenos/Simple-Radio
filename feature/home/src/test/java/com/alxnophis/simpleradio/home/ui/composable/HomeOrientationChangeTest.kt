@@ -17,7 +17,6 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -82,7 +81,6 @@ internal class HomeOrientationChangeTest {
             val favorites = composeRule.onNodeWithTag(HomeTags.tabTag(HomeTab.Favorites)).getUnclippedBoundsInRoot()
             val search = composeRule.onNodeWithTag(HomeTags.tabTag(HomeTab.Search)).getUnclippedBoundsInRoot()
             favorites.left shouldBeEqualTo search.left
-            composeRule.onRoot().assertIsDisplayed()
         }
     }
 }

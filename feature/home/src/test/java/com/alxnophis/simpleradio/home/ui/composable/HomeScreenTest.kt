@@ -26,6 +26,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @RunWith(RobolectricTestRunner::class)
@@ -63,6 +64,8 @@ internal class HomeScreenTest {
         favorites.top shouldBeEqualTo search.top
         (favorites.left == search.left) shouldBeEqualTo false
         (favorites.top >= miniPlayer.bottom) shouldBeEqualTo true
+        val root = composeRule.onRoot().getUnclippedBoundsInRoot()
+        (abs(search.bottom.value - root.bottom.value) <= 1f) shouldBeEqualTo true
     }
 
     @Test
@@ -158,6 +161,12 @@ internal class HomeScreenTest {
         (favorites.top == search.top) shouldBeEqualTo false
         favorites.left shouldBeLessThan (root.right - root.left) / 2
         (favorites.right <= content.left) shouldBeEqualTo true
+
+        val miniPlayer = bounds(HomeTags.TAG_HOME_MINI_PLAYER)
+        val railRight = HomeTab.entries.maxOf { bounds(HomeTags.tabTag(it)).right.value }
+        (miniPlayer.left.value >= railRight) shouldBeEqualTo true
+        (miniPlayer.top.value >= content.bottom.value) shouldBeEqualTo true
+        (abs(miniPlayer.bottom.value - root.bottom.value) <= 1f) shouldBeEqualTo true
     }
 
     private fun bounds(tag: String): DpRect = composeRule.onNodeWithTag(tag).getUnclippedBoundsInRoot()

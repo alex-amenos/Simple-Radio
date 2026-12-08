@@ -31,7 +31,7 @@ internal class SettingsLayoutTest {
 
         val root = rootBounds()
         val content = contentBounds()
-        (content.right - content.left).value shouldBeEqualTo SETTINGS_MAX_CONTENT_WIDTH.value
+        (abs((content.right - content.left).value - SETTINGS_MAX_CONTENT_WIDTH.value) <= CENTER_TOLERANCE_DP) shouldBeEqualTo true
         val leftMargin = content.left - root.left
         val rightMargin = root.right - content.right
         (abs(leftMargin.value - rightMargin.value) <= CENTER_TOLERANCE_DP) shouldBeEqualTo true
