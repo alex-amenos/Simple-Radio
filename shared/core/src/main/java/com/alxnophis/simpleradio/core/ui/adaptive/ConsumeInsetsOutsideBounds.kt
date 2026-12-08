@@ -61,11 +61,13 @@ internal fun WindowEdgeOffsets.toPaddingValues(
 fun Modifier.consumeInsetsOutsideBounds(): Modifier =
     composed {
         var offsets by remember { mutableStateOf(WindowEdgeOffsets()) }
-        val windowSize = LocalWindowInfo.current.containerSize
+        val windowInfo = LocalWindowInfo.current
         val density = LocalDensity.current
         val layoutDirection = LocalLayoutDirection.current
         this
             .onGloballyPositioned { coordinates ->
+                // Read the size at measure time so a window resize is never applied with a stale container size.
+                val windowSize = windowInfo.containerSize
                 val bounds = coordinates.boundsInWindow()
                 offsets = windowEdgeOffsets(bounds.left, bounds.top, bounds.right, bounds.bottom, windowSize.width, windowSize.height)
             }.consumeWindowInsets(offsets.toPaddingValues(density, layoutDirection))

@@ -21,6 +21,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -92,7 +93,8 @@ internal fun HomeScreen(
             val density = LocalDensity.current
             var overlayHeight by remember { mutableStateOf(0.dp) }
             // The mini player sits behind the keyboard, so content must not reserve space for it while the keyboard is open.
-            val imeVisible = WindowInsets.ime.getBottom(density) > 0
+            val ime = WindowInsets.ime
+            val imeVisible by remember(density, ime) { derivedStateOf { ime.getBottom(density) > 0 } }
             Box(
                 modifier =
                     Modifier

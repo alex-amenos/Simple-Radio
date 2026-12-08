@@ -145,7 +145,12 @@ private fun InsetsHome(
 ) {
     val tabContent: @Composable () -> Unit = {
         val overlay = LocalBottomOverlayPadding.current.value
-        Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing),
+        ) {
             Box(
                 modifier =
                     Modifier
@@ -172,7 +177,16 @@ private fun InsetsHome(
         favoritesContent = { tabContent() },
         searchContent = { tabContent() },
         settingsContent = { tabContent() },
-        miniPlayerContent = { if (miniPlayerHeightDp > 0) Box(modifier = Modifier.height(miniPlayerHeightDp.dp).fillMaxWidth()) },
+        miniPlayerContent = {
+            if (miniPlayerHeightDp > 0) {
+                Box(
+                    modifier =
+                        Modifier
+                            .height(miniPlayerHeightDp.dp)
+                            .fillMaxWidth(),
+                )
+            }
+        },
         onBack = {},
     )
 }
