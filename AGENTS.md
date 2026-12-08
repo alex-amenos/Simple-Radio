@@ -62,6 +62,12 @@ Simple Radio: multi-module Android internet radio app using Kotlin, Jetpack Comp
   - Use BDD naming conventions for test methods: ``@Test fun `GIVEN ... WHEN ... THEN ...`()``.
   - Use the Object Mother pattern (e.g., `RadioStationMother`) for creating test fixtures.
 
+### Adaptive UI (landscape, tablets, Chromebooks)
+- **Side layout rule:** use `rememberShouldUseSideLayout()` from `:shared:core` (`width > height || width >= 600.dp`) to choose between the portrait layout and the side layout. Home uses it to pick the bottom bar or the left navigation rail, and Search uses it to pick the stacked layout or the two-pane layout. Do not duplicate the rule or compare orientation directly.
+- **Floating mini player:** `HomeScreen` draws the mini player over the tab content and publishes its height through `LocalBottomOverlayPadding` (`:shared:core`), which is 0.dp when there is no player or when the keyboard is open. Scrollable lists must add it to their bottom padding.
+- **Insets:** the `NavigationSuiteScaffold` content slot consumes only part of the navigation insets, so `HomeScreen` consumes the rest with `consumeInsetsOutsideBounds()`. Screens inside `Home` keep using `Scaffold(contentWindowInsets = WindowInsets.safeDrawing)`.
+- **Previews and tests:** annotate screen previews with `@FormFactorPreviews` (Phone, Phone landscape, Tablet, Desktop). Layout tests assert real node bounds, not only that something is displayed. Record portrait screenshot baselines before changing a layout and check that they stay byte-identical.
+
 ### Project Structure (Module Types)
 The application is structured into three main types of modules to enforce separation of concerns:
 - **`:app`**: The application shell. Wires everything together and initializes DI (Koin). The root navigation graph lives in `:feature:root`. Should contain minimal business logic.

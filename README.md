@@ -42,7 +42,7 @@ Simple Radio is a lightweight internet radio app for Android. Search thousands o
 <table>
   <tr>
     <td align="center"><img src="docs/images/player.png" width="260" alt="Full-screen radio player"><br><sub>Full-screen player</sub></td>
-    <td align="center"><img src="docs/images/mini-player.png" width="260" alt="Mini player bar above the navigation bar"><br><sub>Mini player bar</sub></td>
+    <td align="center"><img src="docs/images/mini-player.png" width="260" alt="Floating mini player over the search results"><br><sub>Floating mini player</sub></td>
     <td align="center"><img src="docs/images/media-notification.png" width="260" alt="Media notification playing LOS40 Classic with its controls"><br><sub>Media notification while playing</sub></td>
   </tr>
   <tr>
@@ -58,6 +58,25 @@ Simple Radio is a lightweight internet radio app for Android. Search thousands o
   <tr>
     <td align="center"><img src="docs/images/settings-dark.png" width="260" alt="Settings screen in dark theme"><br><sub>Settings (dark theme)</sub></td>
     <td align="center"><img src="docs/images/settings-light.png" width="260" alt="Settings screen in light theme"><br><sub>Settings (light theme)</sub></td>
+    <td></td>
+  </tr>
+</table>
+
+### Adaptive layouts
+
+The navigation bar becomes a rail on the left in landscape and on tablets or Chromebooks, and Search shows the form and the results side by side.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/landscape-favorites.png" width="420" alt="Favorites in landscape with the navigation rail on the left"><br><sub>Favorites in landscape</sub></td>
+    <td align="center"><img src="docs/images/landscape-search.png" width="420" alt="Search in landscape with the form on the left and the results on the right"><br><sub>Search in landscape</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/landscape-player.png" width="420" alt="Full-screen player in landscape"><br><sub>Player in landscape</sub></td>
+    <td align="center"><img src="docs/images/tablet-favorites.png" width="420" alt="Favorites on a tablet"><br><sub>Favorites on a tablet</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/tablet-search.png" width="420" alt="Search on a tablet with a floating mini player"><br><sub>Search on a tablet</sub></td>
     <td></td>
   </tr>
 </table>
