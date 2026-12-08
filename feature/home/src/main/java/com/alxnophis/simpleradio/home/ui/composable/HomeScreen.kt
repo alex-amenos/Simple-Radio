@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Search
@@ -25,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.alxnophis.simpleradio.core.ui.adaptive.rememberShouldUseSideLayout
 import com.alxnophis.simpleradio.core.ui.preview.FormFactorPreviews
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
@@ -32,6 +34,9 @@ import com.alxnophis.simpleradio.home.R
 import com.alxnophis.simpleradio.home.ui.contract.HomeEvent
 import com.alxnophis.simpleradio.home.ui.contract.HomeTab
 import com.alxnophis.simpleradio.home.ui.contract.HomeUiState
+
+// The classic NavigationRail ignores NavigationSuiteScaffold's item arrangement spacing, so rail items get extra padding instead.
+private val RAIL_ITEM_VERTICAL_PADDING = 8.dp
 
 @Composable
 internal fun HomeScreen(
@@ -66,7 +71,10 @@ internal fun HomeScreen(
                         icon = { Icon(imageVector = tab.icon(), contentDescription = null) },
                         label = { Text(text = labels.getValue(tab)) },
                         colors = itemColors,
-                        modifier = Modifier.testTag(HomeTags.tabTag(tab)),
+                        modifier =
+                            Modifier
+                                .then(if (useSideLayout) Modifier.padding(vertical = RAIL_ITEM_VERTICAL_PADDING) else Modifier)
+                                .testTag(HomeTags.tabTag(tab)),
                     )
                 }
             },

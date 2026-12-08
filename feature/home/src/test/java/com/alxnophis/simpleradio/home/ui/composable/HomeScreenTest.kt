@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpRect
+import androidx.compose.ui.unit.dp
 import com.alxnophis.simpleradio.home.ui.contract.HomeEvent
 import com.alxnophis.simpleradio.home.ui.contract.HomeTab
 import com.alxnophis.simpleradio.home.ui.contract.HomeUiState
@@ -152,6 +153,44 @@ internal class HomeScreenTest {
         events shouldBeEqualTo emptyList()
     }
 
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun `GIVEN landscape phone WHEN HomeScreen is displayed THEN rail items are separated by the rail spacing`() {
+        composeRule.setContent { TestHome() }
+
+        assertRailSpacing()
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land")
+    fun `GIVEN tablet landscape WHEN HomeScreen is displayed THEN rail items are separated by the rail spacing`() {
+        composeRule.setContent { TestHome() }
+
+        assertRailSpacing()
+    }
+
+    @Test
+    @Config(qualifiers = "w640dp-h320dp-land")
+    fun `GIVEN 640x320 landscape with mini player WHEN displayed THEN all three tabs stay within the root bounds`() {
+        composeRule.setContent { TestHome() }
+
+        val root = composeRule.onRoot().getUnclippedBoundsInRoot()
+        HomeTab.entries.forEach {
+            val tab = bounds(HomeTags.tabTag(it))
+            (tab.top >= root.top) shouldBeEqualTo true
+            (tab.bottom <= root.bottom) shouldBeEqualTo true
+        }
+        val miniPlayer = bounds(HomeTags.TAG_HOME_MINI_PLAYER)
+        (miniPlayer.bottom <= root.bottom) shouldBeEqualTo true
+    }
+
+    private fun assertRailSpacing() {
+        val tabs = HomeTab.entries.map { bounds(HomeTags.tabTag(it)) }
+        tabs.zipWithNext().forEach { (previous, next) ->
+            ((next.top - previous.bottom) >= RAIL_ITEM_SPACING - 1.dp) shouldBeEqualTo true
+        }
+    }
+
     private fun assertVerticalRail() {
         val favorites = bounds(HomeTags.tabTag(HomeTab.Favorites))
         val search = bounds(HomeTags.tabTag(HomeTab.Search))
@@ -170,6 +209,10 @@ internal class HomeScreenTest {
     }
 
     private fun bounds(tag: String): DpRect = composeRule.onNodeWithTag(tag).getUnclippedBoundsInRoot()
+
+    private companion object {
+        val RAIL_ITEM_SPACING = 16.dp
+    }
 }
 
 @Composable
