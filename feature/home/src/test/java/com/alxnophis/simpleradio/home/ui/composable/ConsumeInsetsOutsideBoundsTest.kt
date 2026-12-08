@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.alxnophis.simpleradio.core.ui.adaptive.consumeInsetsOutsideBounds
+import com.alxnophis.simpleradio.core.ui.adaptive.ConsumeInsetsOutsideBounds
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.Rule
@@ -126,11 +126,8 @@ internal class ConsumeInsetsOutsideBoundsTest {
 
 @Composable
 private fun ConsumingBox(modifier: Modifier) {
-    Box(
-        modifier =
-            modifier
-                .consumeInsetsOutsideBounds()
-                .testTag("consuming_box"),
+    ConsumeInsetsOutsideBounds(
+        modifier = modifier.testTag("consuming_box"),
     ) {
         Box(
             modifier =

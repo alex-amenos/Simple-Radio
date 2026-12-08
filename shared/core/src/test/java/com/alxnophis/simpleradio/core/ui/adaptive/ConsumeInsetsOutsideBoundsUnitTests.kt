@@ -2,7 +2,6 @@ package com.alxnophis.simpleradio.core.ui.adaptive
 
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.jupiter.api.Test
 
@@ -24,26 +23,12 @@ internal class ConsumeInsetsOutsideBoundsUnitTests {
     }
 
     @Test
-    fun `GIVEN a left offset WHEN converted in LTR THEN it becomes the start padding in dp`() {
-        val padding = WindowEdgeOffsets(left = 200f, bottom = 100f).toPaddingValues(density, LayoutDirection.Ltr)
+    fun `GIVEN offsets WHEN converted to window insets THEN each physical side keeps its pixel value`() {
+        val insets = WindowEdgeOffsets(left = 200f, top = 10f, right = 30f, bottom = 100f).toWindowInsets()
 
-        padding.calculateLeftPadding(LayoutDirection.Ltr) shouldBeEqualTo 100.dp
-        padding.calculateRightPadding(LayoutDirection.Ltr) shouldBeEqualTo 0.dp
-        padding.calculateBottomPadding() shouldBeEqualTo 50.dp
-    }
-
-    @Test
-    fun `GIVEN a left offset WHEN converted in RTL THEN it stays on the physical left side`() {
-        val padding = WindowEdgeOffsets(left = 200f).toPaddingValues(density, LayoutDirection.Rtl)
-
-        padding.calculateLeftPadding(LayoutDirection.Rtl) shouldBeEqualTo 100.dp
-        padding.calculateRightPadding(LayoutDirection.Rtl) shouldBeEqualTo 0.dp
-    }
-
-    @Test
-    fun `GIVEN offsets partly consumed by ancestors WHEN subtracted THEN only the remainder is left per side`() {
-        val remaining = WindowEdgeOffsets(left = 100f, bottom = 336f) - WindowEdgeOffsets(bottom = 126f, right = 40f)
-
-        remaining shouldBeEqualTo WindowEdgeOffsets(left = 100f, bottom = 210f)
+        insets.getLeft(density, LayoutDirection.Rtl) shouldBeEqualTo 200
+        insets.getTop(density) shouldBeEqualTo 10
+        insets.getRight(density, LayoutDirection.Rtl) shouldBeEqualTo 30
+        insets.getBottom(density) shouldBeEqualTo 100
     }
 }

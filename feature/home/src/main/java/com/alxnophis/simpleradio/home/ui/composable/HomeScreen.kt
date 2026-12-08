@@ -40,8 +40,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.alxnophis.simpleradio.core.ui.adaptive.ConsumeInsetsOutsideBounds
 import com.alxnophis.simpleradio.core.ui.adaptive.LocalBottomOverlayPadding
-import com.alxnophis.simpleradio.core.ui.adaptive.consumeInsetsOutsideBounds
 import com.alxnophis.simpleradio.core.ui.adaptive.rememberShouldUseSideLayout
 import com.alxnophis.simpleradio.core.ui.preview.FormFactorPreviews
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
@@ -115,11 +115,10 @@ internal fun HomeScreen(
                 derivedStateOf { ime.getBottom(density) > 0 }
             }
             var overlayHeight by remember { mutableStateOf(0.dp) }
-            Box(
+            ConsumeInsetsOutsideBounds(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .consumeInsetsOutsideBounds()
                         .testTag(HomeTags.TAG_HOME_CONTENT),
             ) {
                 val tabStateHolder = rememberSaveableStateHolder()
