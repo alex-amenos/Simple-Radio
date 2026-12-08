@@ -58,7 +58,7 @@ slack-lint-compose = "1.5.1"
 structured-coroutines = "1.2.1"
 timber = "5.0.1"
 turbine = "1.2.1"
-version-catalog-update = "1.1.1"
+version-catalog-update = "1.1.2"
 
 [libraries]
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "android-gradle-plugin" }
