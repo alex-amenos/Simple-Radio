@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -22,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -39,7 +42,10 @@ import com.alxnophis.simpleradio.radioplayer.ui.contract.RadioPlayerBarEvent
 import com.alxnophis.simpleradio.radioplayer.ui.contract.RadioPlayerBarUiState
 import com.alxnophis.simpleradio.radioplayer.ui.viewmodel.RadioPlayerBarViewModel
 
+internal val MINI_PLAYER_MAX_WIDTH = 400.dp
 private val MINI_PLAYER_HEIGHT = 64.dp
+private val MINI_PLAYER_MARGIN = 8.dp
+private val MINI_PLAYER_SHAPE = RoundedCornerShape(16.dp)
 private val ICON_SIZE = 40.dp
 private val ACTION_BUTTON_SIZE = 48.dp
 private val PROGRESS_INDICATOR_SIZE = 24.dp
@@ -68,71 +74,93 @@ internal fun RadioPlayerBar(
     onPlayPauseClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    Box(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(MINI_PLAYER_HEIGHT)
-                .testTag(RadioPlayerBarTags.TAG_RADIO_PLAYER_BAR)
-                .clickable(
-                    onClickLabel = stringResource(R.string.radioplayer_now_playing),
-                    onClick = onOpenPlayer,
-                ),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 3.dp,
+                .padding(MINI_PLAYER_MARGIN),
+        contentAlignment = Alignment.Center,
     ) {
-        Row(
+        Surface(
             modifier =
                 Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    .widthIn(max = MINI_PLAYER_MAX_WIDTH)
+                    .fillMaxWidth()
+                    .height(MINI_PLAYER_HEIGHT)
+                    .testTag(RadioPlayerBarTags.TAG_RADIO_PLAYER_BAR)
+                    .clip(MINI_PLAYER_SHAPE)
+                    .clickable(
+                        onClickLabel = stringResource(R.string.radioplayer_now_playing),
+                        onClick = onOpenPlayer,
+                    ),
+            shape = MINI_PLAYER_SHAPE,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 3.dp,
         ) {
-            CoreStationIcon(
-                faviconUrl = uiState.artworkUri,
-                size = ICON_SIZE,
+            RadioPlayerBarContent(
+                uiState = uiState,
+                onPlayPauseClick = onPlayPauseClick,
             )
-            Text(
-                text = uiState.stationName.orEmpty(),
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Box(
-                modifier = Modifier.size(ACTION_BUTTON_SIZE),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (uiState.status == RadioPlaybackStatus.Buffering) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(PROGRESS_INDICATOR_SIZE),
-                        strokeWidth = 2.5.dp,
-                        color = MaterialTheme.colorScheme.primary,
+        }
+    }
+}
+
+@Composable
+private fun RadioPlayerBarContent(
+    uiState: RadioPlayerBarUiState,
+    onPlayPauseClick: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        CoreStationIcon(
+            faviconUrl = uiState.artworkUri,
+            size = ICON_SIZE,
+        )
+        Text(
+            text = uiState.stationName.orEmpty(),
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Box(
+            modifier = Modifier.size(ACTION_BUTTON_SIZE),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (uiState.status == RadioPlaybackStatus.Buffering) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(PROGRESS_INDICATOR_SIZE),
+                    strokeWidth = 2.5.dp,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            } else {
+                val isPlaying = uiState.status == RadioPlaybackStatus.Playing
+                val icon = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow
+                val contentDesc =
+                    stringResource(
+                        if (isPlaying) R.string.radioplayer_pause else R.string.radioplayer_play,
                     )
-                } else {
-                    val isPlaying = uiState.status == RadioPlaybackStatus.Playing
-                    val icon = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow
-                    val contentDesc =
-                        stringResource(
-                            if (isPlaying) R.string.radioplayer_pause else R.string.radioplayer_play,
-                        )
-                    val haptic = LocalHapticFeedback.current
-                    IconButton(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                            onPlayPauseClick()
-                        },
-                        modifier =
-                            Modifier
-                                .size(ACTION_BUTTON_SIZE)
-                                .testTag(RadioPlayerBarTags.TAG_RADIO_PLAYER_BAR_PLAY_PAUSE),
-                    ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = contentDesc,
-                        )
-                    }
+                val haptic = LocalHapticFeedback.current
+                IconButton(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        onPlayPauseClick()
+                    },
+                    modifier =
+                        Modifier
+                            .size(ACTION_BUTTON_SIZE)
+                            .testTag(RadioPlayerBarTags.TAG_RADIO_PLAYER_BAR_PLAY_PAUSE),
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = contentDesc,
+                    )
                 }
             }
         }
