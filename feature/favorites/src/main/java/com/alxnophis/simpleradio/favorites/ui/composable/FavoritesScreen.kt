@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -56,7 +57,9 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
+import com.alxnophis.simpleradio.core.ui.adaptive.LocalBottomOverlayPadding
 import com.alxnophis.simpleradio.core.ui.composable.CoreEmptyState
+import com.alxnophis.simpleradio.core.ui.preview.FormFactorPreviews
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.core.ui.theme.mediumPadding
 import com.alxnophis.simpleradio.favorites.R
@@ -73,6 +76,7 @@ internal fun FavoritesScreen(
     handleEvent: (FavoritesEvent) -> Unit,
 ) {
     var stationIdToConfirm by remember { mutableStateOf<String?>(null) }
+    val bottomOverlay = LocalBottomOverlayPadding.current
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -97,7 +101,14 @@ internal fun FavoritesScreen(
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 150.dp),
                     modifier = Modifier.padding(innerPadding).fillMaxSize(),
-                    contentPadding = PaddingValues(mediumPadding),
+                    contentPadding =
+                        PaddingValues(
+                            start = mediumPadding,
+                            top = mediumPadding,
+                            end = mediumPadding,
+                            bottom =
+                                mediumPadding + bottomOverlay,
+                        ),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -141,7 +152,10 @@ private fun FavoriteStationItem(
     modifier: Modifier = Modifier,
 ) {
     Card(
-        modifier = modifier.aspectRatio(1f),
+        modifier =
+            modifier
+                .testTag(FavoritesTags.TAG_FAVORITE_CARD)
+                .aspectRatio(1f),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         onClick = onClick,
@@ -308,6 +322,7 @@ private fun StationFallback(modifier: Modifier = Modifier) {
 }
 
 @PreviewLightDark
+@FormFactorPreviews
 @Composable
 private fun FavoritesScreenPreview(
     @PreviewParameter(FavoritesPreviewProvider::class) uiState: FavoritesUiState,

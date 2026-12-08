@@ -21,8 +21,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CloudOff
@@ -35,8 +37,8 @@ import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -114,48 +116,20 @@ internal fun RadioPlayerScreen(
     ) {
         val isLandscape = maxWidth > maxHeight
         val landscapeIconSize = (maxHeight * LANDSCAPE_ICON_HEIGHT_RATIO).coerceIn(MIN_LANDSCAPE_ICON_SIZE, MAX_LANDSCAPE_ICON_SIZE)
+        val onTimer = { showTimerSheet = true }
         if (isLandscape) {
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .statusBarsPadding()
-                        .padding(horizontal = 24.dp, vertical = 20.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(32.dp),
-            ) {
-                PlayerInfo(
-                    uiState = uiState,
-                    iconSize = landscapeIconSize,
-                    modifier = Modifier.weight(1f),
-                )
-                PlayerControls(
-                    uiState = uiState,
-                    handleEvent = handleEvent,
-                    onTimer = { showTimerSheet = true },
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            RadioPlayerLandscapeLayout(
+                uiState = uiState,
+                iconSize = landscapeIconSize,
+                handleEvent = handleEvent,
+                onTimer = onTimer,
+            )
         } else {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .statusBarsPadding()
-                        .padding(horizontal = 24.dp, vertical = 20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterVertically),
-            ) {
-                PlayerInfo(
-                    uiState = uiState,
-                    iconSize = 200.dp,
-                )
-                PlayerControls(
-                    uiState = uiState,
-                    handleEvent = handleEvent,
-                    onTimer = { showTimerSheet = true },
-                )
-            }
+            RadioPlayerPortraitLayout(
+                uiState = uiState,
+                handleEvent = handleEvent,
+                onTimer = onTimer,
+            )
         }
 
         BackButton(
@@ -194,6 +168,63 @@ internal fun RadioPlayerScreen(
                 handleEvent(RadioPlayerEvent.SetSleepTimer(minutes))
                 showTimerSheet = false
             },
+        )
+    }
+}
+
+@Composable
+private fun RadioPlayerPortraitLayout(
+    uiState: RadioPlayerUiState,
+    handleEvent: (RadioPlayerEvent) -> Unit,
+    onTimer: () -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterVertically),
+    ) {
+        PlayerInfo(
+            uiState = uiState,
+            iconSize = 200.dp,
+        )
+        PlayerControls(
+            uiState = uiState,
+            handleEvent = handleEvent,
+            onTimer = onTimer,
+        )
+    }
+}
+
+@Composable
+private fun RadioPlayerLandscapeLayout(
+    uiState: RadioPlayerUiState,
+    iconSize: Dp,
+    handleEvent: (RadioPlayerEvent) -> Unit,
+    onTimer: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(32.dp),
+    ) {
+        PlayerInfo(
+            uiState = uiState,
+            iconSize = iconSize,
+            modifier = Modifier.weight(1f),
+        )
+        PlayerControls(
+            uiState = uiState,
+            handleEvent = handleEvent,
+            onTimer = onTimer,
+            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -278,14 +309,14 @@ private fun BackButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FilledTonalIconButton(
+    IconButton(
         onClick = onClick,
         modifier = modifier.size(48.dp),
-        shape = CircleShape,
     ) {
         Icon(
             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
             contentDescription = stringResource(R.string.radioplayer_back),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -535,12 +566,14 @@ private fun SleepTimerSheet(
     onDismiss: () -> Unit,
     onSelect: (Int?) -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState()
+    // In short windows (phone in landscape) the content does not fit, so the sheet opens fully expanded and its content scrolls.
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

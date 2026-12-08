@@ -1,5 +1,9 @@
 apply from: "$rootDir/buildSystem/gradle/common-android-feature.gradle"
 
+dependencies {
+    implementation libs.androidx.compose.material3.adaptive.navigation.suite
+}
+
 android {
     resourcePrefix = 'home'
     namespace = 'com.alxnophis.simpleradio.home'

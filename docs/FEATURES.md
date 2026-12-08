@@ -29,12 +29,12 @@ The full-screen player shows the current station and playback status. Play, paus
 <table>
   <tr>
     <td align="center"><img src="images/player.png" width="260" alt="Full-screen radio player"><br><sub>Full-screen player</sub></td>
-    <td align="center"><img src="images/mini-player.png" width="260" alt="Mini player bar above the navigation bar"><br><sub>Mini player bar</sub></td>
+    <td align="center"><img src="images/mini-player.png" width="260" alt="Floating mini player over the search results"><br><sub>Floating mini player</sub></td>
     <td align="center"><img src="images/media-notification.png" width="260" alt="Media notification with playback controls"><br><sub>Media notification while playing</sub></td>
   </tr>
 </table>
 
-Playback continues when you leave the player. The mini player shows the station and offers play/pause; tap the bar to reopen the full player. The media notification provides playback and previous/next controls outside the app.
+Playback continues when you leave the player. The mini player is a rounded bar that floats over the content, centered and limited in width on wide screens. It shows the station and offers play/pause; tap it to reopen the full player. Lists leave enough space at the end, so the last item can always be scrolled above the mini player. The media notification provides playback and previous/next controls outside the app.
 
 ### Sleep timer
 
@@ -44,6 +44,25 @@ In the player, set a timer for **15, 30, or 60 minutes** to stop playback automa
   <tr>
     <td align="center"><img src="images/sleep-timer-menu.png" width="260" alt="Sleep timer options"><br><sub>Sleep timer options</sub></td>
     <td align="center"><img src="images/sleep-timer-active.png" width="260" alt="Player with an active sleep timer"><br><sub>Active sleep timer</sub></td>
+  </tr>
+</table>
+
+### Adaptive layouts
+
+The app adapts to the window size. On a phone in portrait, navigation is a bottom bar. In landscape, on tablets, and on Chromebooks (any window wider than it is tall, or at least 600 dp wide), it becomes a navigation rail on the left edge, so the content keeps the full height. **Search** then shows the name and country fields in a pane on the left and the results on the right. On large screens **Settings** keeps its content centered with a maximum width, and the player has its own landscape layout. Favorite cards stay square at every size.
+
+<table>
+  <tr>
+    <td align="center"><img src="images/landscape-favorites.png" width="420" alt="Favorites in landscape with the navigation rail on the left"><br><sub>Favorites in landscape</sub></td>
+    <td align="center"><img src="images/landscape-search.png" width="420" alt="Search in landscape with the form on the left and the results on the right"><br><sub>Search in landscape</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="images/landscape-player.png" width="420" alt="Full-screen player in landscape"><br><sub>Player in landscape</sub></td>
+    <td align="center"><img src="images/tablet-favorites.png" width="420" alt="Favorites on a tablet"><br><sub>Favorites on a tablet</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="images/tablet-search.png" width="420" alt="Search on a tablet with a floating mini player"><br><sub>Search on a tablet</sub></td>
+    <td></td>
   </tr>
 </table>
 
@@ -69,6 +88,7 @@ An offline banner warns when there is no internet connection. Search and country
 - **Build a personal list:** Tap hearts in search results, then open **Favorites** to play saved stations. Use a card's trash icon and confirm to remove one.
 - **Sort your favorites:** In **Settings**, choose **Name**, **Votes**, or **Most recently added**, then set **Sort order**. Open **Favorites** to see the list in that order.
 - **Keep listening while doing something else:** Start a station and leave the player to browse. Use the mini player or media notification to control playback.
+- **Use the app on a tablet or in landscape:** Rotate the phone or open the app on a tablet or Chromebook. Switch sections with the rail on the left, and use the Search form on the left to filter the results on the right.
 - **Fall asleep to the radio:** Open the player and select a 15-, 30-, or 60-minute sleep timer. Choose **Off** to cancel it.
 - **Personalize the app:** In **Settings**, choose a theme and default search country so the app matches your preferences.
 - **Use the app in another language:** On Android 13 or later, open the system settings, go to **System → Languages → App languages**, select Simple Radio, and choose English, Español, or Català.

@@ -29,6 +29,7 @@ internal class RadioPlayerScreenHapticsTest {
 
     private val haptic = RecordingHapticFeedback()
     private val events = mutableListOf<RadioPlayerEvent>()
+    private var backClicks = 0
 
     @Test
     fun `GIVEN playing screen WHEN previous is clicked THEN a context click haptic is performed and Previous is dispatched`() {
@@ -89,6 +90,15 @@ internal class RadioPlayerScreenHapticsTest {
         haptic.performed shouldBeEqualTo emptyList()
     }
 
+    @Test
+    fun `GIVEN playing screen WHEN back is clicked THEN onBack is invoked`() {
+        setScreen(RadioPlaybackStatus.Playing)
+
+        clickButton(R.string.radioplayer_back)
+
+        backClicks shouldBeEqualTo 1
+    }
+
     private fun setScreen(
         status: RadioPlaybackStatus,
         canPrevious: Boolean = true,
@@ -106,7 +116,7 @@ internal class RadioPlayerScreenHapticsTest {
                                 canNext = true,
                                 sleepTimerRemainingMillis = null,
                             ),
-                        onBack = {},
+                        onBack = { backClicks++ },
                         handleEvent = { events += it },
                     )
                 }

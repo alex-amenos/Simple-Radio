@@ -3,20 +3,27 @@ package com.alxnophis.simpleradio.search.ui.composable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Clear
@@ -37,6 +44,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -44,14 +52,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.alxnophis.simpleradio.core.ui.adaptive.LocalBottomOverlayPadding
+import com.alxnophis.simpleradio.core.ui.adaptive.rememberShouldUseSideLayout
 import com.alxnophis.simpleradio.core.ui.composable.CoreEmptyState
 import com.alxnophis.simpleradio.core.ui.composable.CoreStationIcon
+import com.alxnophis.simpleradio.core.ui.preview.FormFactorPreviews
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.core.ui.theme.mediumPadding
 import com.alxnophis.simpleradio.core.ui.theme.smallPadding
@@ -72,29 +84,101 @@ internal fun SearchScreen(
     onSelectCountry: () -> Unit = {},
     handleEvent: (SearchEvent) -> Unit,
 ) {
+    val useSideLayout = rememberShouldUseSideLayout()
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { innerPadding ->
-        Column(
+        val contentModifier =
+            Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+        val listState = rememberLazyListState()
+        if (useSideLayout) {
+            SearchSideBySideLayout(
+                uiState = uiState,
+                listState = listState,
+                onStationSelected = onStationSelected,
+                onSelectCountry = onSelectCountry,
+                handleEvent = handleEvent,
+                modifier = contentModifier,
+            )
+        } else {
+            SearchStackedLayout(
+                uiState = uiState,
+                listState = listState,
+                onStationSelected = onStationSelected,
+                onSelectCountry = onSelectCountry,
+                handleEvent = handleEvent,
+                modifier = contentModifier,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SearchStackedLayout(
+    uiState: SearchUiState,
+    listState: LazyListState,
+    onStationSelected: (stations: List<FavoriteStation>, index: Int) -> Unit,
+    onSelectCountry: () -> Unit,
+    handleEvent: (SearchEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        SearchFilters(
+            query = uiState.query,
+            selectedCountry = uiState.selectedCountry,
+            onSelectCountry = onSelectCountry,
+            handleEvent = handleEvent,
+            modifier = Modifier.testTag(SearchTags.FILTERS),
+        )
+        Box(
             modifier =
                 Modifier
-                    .padding(innerPadding)
-                    .fillMaxSize(),
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .testTag(SearchTags.RESULTS),
         ) {
+            SearchResults(uiState = uiState, listState = listState, onStationSelected = onStationSelected, handleEvent = handleEvent)
+        }
+    }
+}
+
+@Composable
+private fun SearchSideBySideLayout(
+    uiState: SearchUiState,
+    listState: LazyListState,
+    onStationSelected: (stations: List<FavoriteStation>, index: Int) -> Unit,
+    onSelectCountry: () -> Unit,
+    handleEvent: (SearchEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val filtersScrollState = rememberScrollState()
+    BoxWithConstraints(modifier = modifier) {
+        val filtersWidth = (maxWidth * SEARCH_FILTERS_WIDTH_FRACTION).coerceIn(SearchFiltersMinWidth, SearchFiltersMaxWidth)
+        Row(modifier = Modifier.fillMaxSize()) {
             SearchFilters(
                 query = uiState.query,
                 selectedCountry = uiState.selectedCountry,
                 onSelectCountry = onSelectCountry,
                 handleEvent = handleEvent,
+                modifier =
+                    Modifier
+                        .width(filtersWidth)
+                        .fillMaxHeight()
+                        .verticalScroll(filtersScrollState)
+                        .testTag(SearchTags.FILTERS),
+                bottomPadding = LocalBottomOverlayPadding.current,
             )
             Box(
                 modifier =
                     Modifier
                         .weight(1f)
-                        .fillMaxWidth(),
+                        .fillMaxHeight()
+                        .testTag(SearchTags.RESULTS),
             ) {
-                SearchResults(uiState = uiState, onStationSelected = onStationSelected, handleEvent = handleEvent)
+                SearchResults(uiState = uiState, listState = listState, onStationSelected = onStationSelected, handleEvent = handleEvent)
             }
         }
     }
@@ -106,8 +190,15 @@ private fun SearchFilters(
     selectedCountry: Country?,
     onSelectCountry: () -> Unit,
     handleEvent: (SearchEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    bottomPadding: Dp = 0.dp,
 ) {
-    Column(modifier = Modifier.padding(horizontal = mediumPadding, vertical = smallPadding)) {
+    Column(
+        modifier =
+            modifier
+                .padding(horizontal = mediumPadding)
+                .padding(top = smallPadding, bottom = smallPadding + bottomPadding),
+    ) {
         OutlinedTextField(
             value = query,
             onValueChange = { handleEvent(SearchEvent.QueryChanged(it)) },
@@ -162,11 +253,15 @@ private fun SearchFilters(
 @Composable
 private fun SearchResults(
     uiState: SearchUiState,
+    listState: LazyListState,
     onStationSelected: (stations: List<FavoriteStation>, index: Int) -> Unit,
     handleEvent: (SearchEvent) -> Unit,
 ) {
     when (uiState.status) {
         SearchStatus.Loading -> {
+            // The list state is hoisted to survive orientation changes, so it outlives the LazyColumn.
+            // A new search goes through Loading, which means its results must start at the top.
+            LaunchedEffect(listState) { listState.scrollToItem(0) }
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
@@ -193,15 +288,22 @@ private fun SearchResults(
                 Button(onClick = { handleEvent(SearchEvent.Retry) }) {
                     Text(text = stringResource(R.string.search_retry))
                 }
-                Spacer(modifier = Modifier.height(mediumPadding))
+                Spacer(modifier = Modifier.height(mediumPadding + LocalBottomOverlayPadding.current))
             }
         }
 
         SearchStatus.Content -> {
             val currentStations by rememberUpdatedState(uiState.stations)
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(mediumPadding),
+                contentPadding =
+                    PaddingValues(
+                        start = mediumPadding,
+                        top = mediumPadding,
+                        end = mediumPadding,
+                        bottom = mediumPadding + LocalBottomOverlayPadding.current,
+                    ),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 itemsIndexed(
@@ -301,7 +403,7 @@ private fun rememberTechnicalInfo(
     }
 }
 
-@PreviewLightDark
+@FormFactorPreviews
 @Composable
 private fun SearchScreenPreview(
     @PreviewParameter(SearchPreviewProvider::class) uiState: SearchUiState,
@@ -317,3 +419,6 @@ private fun SearchScreenPreview(
 }
 
 private val SearchFieldShape = RoundedCornerShape(16.dp)
+private const val SEARCH_FILTERS_WIDTH_FRACTION = 0.36f
+private val SearchFiltersMinWidth = 200.dp
+private val SearchFiltersMaxWidth = 340.dp

@@ -116,4 +116,29 @@ internal class RadioPlayerBarScreenshotTest {
             .onRoot()
             .captureScreenshot(screenName = "RadioPlayerBar", stateIndex = 2)
     }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land")
+    fun radioPlayerBarTablet() {
+        val uiState =
+            RadioPlayerBarUiState(
+                isVisible = true,
+                stationName = "BBC Radio 1",
+                artworkUri = null,
+                status = RadioPlaybackStatus.Playing,
+            )
+        composeRule.setContent {
+            AppTheme {
+                RadioPlayerBar(
+                    uiState = uiState,
+                    onOpenPlayer = {},
+                    onPlayPauseClick = {},
+                )
+            }
+        }
+
+        composeRule
+            .onRoot()
+            .captureScreenshot(screenName = "RadioPlayerBarTablet", stateIndex = 0)
+    }
 }
