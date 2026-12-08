@@ -8,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -49,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -96,39 +96,35 @@ internal fun FavoritesScreen(
             }
 
             FavoritesStatus.Content -> {
-                BoxWithConstraints(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
-                    val aspectRatio = favoriteCardAspectRatio(width = maxWidth, height = maxHeight)
-                    LazyVerticalGrid(
-                        columns = GridCells.Adaptive(minSize = 150.dp),
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(mediumPadding),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        itemsIndexed(items = uiState.stations, key = { _, station -> station.id }) { index, station ->
-                            FavoriteStationItem(
-                                station = station,
-                                isConfirmingRemove = stationIdToConfirm == station.id,
-                                aspectRatio = aspectRatio,
-                                onClick = {
-                                    if (stationIdToConfirm == station.id) {
-                                        stationIdToConfirm = null
-                                    } else {
-                                        onStationSelected(uiState.stations, index)
-                                    }
-                                },
-                                onRequestRemove = {
-                                    stationIdToConfirm = station.id
-                                },
-                                onConfirmRemove = {
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(minSize = 150.dp),
+                    modifier = Modifier.padding(innerPadding).fillMaxSize(),
+                    contentPadding = PaddingValues(mediumPadding),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    itemsIndexed(items = uiState.stations, key = { _, station -> station.id }) { index, station ->
+                        FavoriteStationItem(
+                            station = station,
+                            isConfirmingRemove = stationIdToConfirm == station.id,
+                            onClick = {
+                                if (stationIdToConfirm == station.id) {
                                     stationIdToConfirm = null
-                                    handleEvent(FavoritesEvent.Remove(station.id))
-                                },
-                                onCancelRemove = {
-                                    stationIdToConfirm = null
-                                },
-                            )
-                        }
+                                } else {
+                                    onStationSelected(uiState.stations, index)
+                                }
+                            },
+                            onRequestRemove = {
+                                stationIdToConfirm = station.id
+                            },
+                            onConfirmRemove = {
+                                stationIdToConfirm = null
+                                handleEvent(FavoritesEvent.Remove(station.id))
+                            },
+                            onCancelRemove = {
+                                stationIdToConfirm = null
+                            },
+                        )
                     }
                 }
             }
@@ -140,7 +136,6 @@ internal fun FavoritesScreen(
 private fun FavoriteStationItem(
     station: FavoriteStation,
     isConfirmingRemove: Boolean,
-    aspectRatio: Float,
     onClick: () -> Unit,
     onRequestRemove: () -> Unit,
     onConfirmRemove: () -> Unit,
@@ -148,7 +143,10 @@ private fun FavoriteStationItem(
     modifier: Modifier = Modifier,
 ) {
     Card(
-        modifier = modifier.aspectRatio(aspectRatio),
+        modifier =
+            modifier
+                .testTag(FavoritesTags.TAG_FAVORITE_CARD)
+                .aspectRatio(1f),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         onClick = onClick,
