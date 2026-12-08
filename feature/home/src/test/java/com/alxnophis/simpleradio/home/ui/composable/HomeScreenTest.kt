@@ -1,12 +1,17 @@
 package com.alxnophis.simpleradio.home.ui.composable
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -15,6 +20,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
+import com.alxnophis.simpleradio.core.ui.adaptive.LocalBottomOverlayPadding
 import com.alxnophis.simpleradio.home.ui.contract.HomeEvent
 import com.alxnophis.simpleradio.home.ui.contract.HomeTab
 import com.alxnophis.simpleradio.home.ui.contract.HomeUiState
@@ -64,9 +70,27 @@ internal class HomeScreenTest {
         val miniPlayer = bounds(HomeTags.TAG_HOME_MINI_PLAYER)
         favorites.top shouldBeEqualTo search.top
         (favorites.left == search.left) shouldBeEqualTo false
-        (favorites.top >= miniPlayer.bottom) shouldBeEqualTo true
+        val content = bounds(HomeTags.TAG_HOME_CONTENT)
+        (miniPlayer.top < content.bottom) shouldBeEqualTo true
+        (abs(miniPlayer.bottom.value - favorites.top.value) <= 1f) shouldBeEqualTo true
+        (abs(miniPlayer.bottom.value - content.bottom.value) <= 1f) shouldBeEqualTo true
         val root = composeRule.onRoot().getUnclippedBoundsInRoot()
         (abs(search.bottom.value - root.bottom.value) <= 1f) shouldBeEqualTo true
+    }
+
+    @Test
+    fun `GIVEN a mini player of 80dp WHEN HomeScreen is displayed THEN tab content receives 80dp bottom overlay padding`() {
+        composeRule.setContent { TestHome(miniPlayerContent = { Box(modifier = Modifier.height(80.dp).fillMaxWidth()) }, probe = true) }
+
+        val padding = composeRule.onNodeWithTag(PROBE_TAG).fetchSemanticsNode().config[ProbeKey]
+        (abs(padding - 80f) <= 1f) shouldBeEqualTo true
+    }
+
+    @Test
+    fun `GIVEN no mini player WHEN HomeScreen is displayed THEN tab content receives no bottom overlay padding`() {
+        composeRule.setContent { TestHome(miniPlayerContent = {}, probe = true) }
+
+        composeRule.onNodeWithTag(PROBE_TAG).fetchSemanticsNode().config[ProbeKey] shouldBeEqualTo 0f
     }
 
     @Test
@@ -204,7 +228,7 @@ internal class HomeScreenTest {
         val miniPlayer = bounds(HomeTags.TAG_HOME_MINI_PLAYER)
         val railRight = HomeTab.entries.maxOf { bounds(HomeTags.tabTag(it)).right.value }
         (miniPlayer.left.value >= railRight) shouldBeEqualTo true
-        (miniPlayer.top.value >= content.bottom.value) shouldBeEqualTo true
+        (miniPlayer.top.value < content.bottom.value) shouldBeEqualTo true
         (abs(miniPlayer.bottom.value - root.bottom.value) <= 1f) shouldBeEqualTo true
     }
 
@@ -220,14 +244,27 @@ private fun TestHome(
     selectedTab: HomeTab = HomeTab.Favorites,
     handleEvent: (HomeEvent) -> Unit = {},
     onBack: () -> Unit = {},
+    miniPlayerContent: @Composable () -> Unit = { Text(text = "Mini Player") },
+    probe: Boolean = false,
 ) {
+    val tabContent: @Composable (String) -> Unit = { label ->
+        if (probe) {
+            val padding = LocalBottomOverlayPadding.current.value
+            Box(modifier = Modifier.testTag(PROBE_TAG).semantics { this[ProbeKey] = padding })
+        } else {
+            Text(text = label)
+        }
+    }
     HomeScreen(
         uiState = HomeUiState(selectedTab = selectedTab),
         handleEvent = handleEvent,
-        favoritesContent = { Text(text = "Favorites") },
-        searchContent = { Text(text = "Search") },
-        settingsContent = { Text(text = "Settings") },
-        miniPlayerContent = { Text(text = "Mini Player") },
+        favoritesContent = { tabContent("Favorites") },
+        searchContent = { tabContent("Search") },
+        settingsContent = { tabContent("Settings") },
+        miniPlayerContent = miniPlayerContent,
         onBack = onBack,
     )
 }
+
+private const val PROBE_TAG = "bottom_overlay_probe"
+private val ProbeKey = SemanticsPropertyKey<Float>("BottomOverlayPaddingDp")

@@ -56,7 +56,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.alxnophis.simpleradio.core.ui.adaptive.LocalBottomOverlayPadding
 import com.alxnophis.simpleradio.core.ui.adaptive.rememberShouldUseSideLayout
 import com.alxnophis.simpleradio.core.ui.composable.CoreEmptyState
 import com.alxnophis.simpleradio.core.ui.composable.CoreStationIcon
@@ -166,6 +168,7 @@ private fun SearchSideBySideLayout(
                         .fillMaxHeight()
                         .verticalScroll(filtersScrollState)
                         .testTag(SearchTags.FILTERS),
+                bottomPadding = LocalBottomOverlayPadding.current,
             )
             Box(
                 modifier =
@@ -187,8 +190,14 @@ private fun SearchFilters(
     onSelectCountry: () -> Unit,
     handleEvent: (SearchEvent) -> Unit,
     modifier: Modifier = Modifier,
+    bottomPadding: Dp = 0.dp,
 ) {
-    Column(modifier = modifier.padding(horizontal = mediumPadding, vertical = smallPadding)) {
+    Column(
+        modifier =
+            modifier
+                .padding(horizontal = mediumPadding)
+                .padding(top = smallPadding, bottom = smallPadding + bottomPadding),
+    ) {
         OutlinedTextField(
             value = query,
             onValueChange = { handleEvent(SearchEvent.QueryChanged(it)) },
@@ -284,7 +293,13 @@ private fun SearchResults(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(mediumPadding),
+                contentPadding =
+                    PaddingValues(
+                        start = mediumPadding,
+                        top = mediumPadding,
+                        end = mediumPadding,
+                        bottom = mediumPadding + LocalBottomOverlayPadding.current,
+                    ),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 itemsIndexed(

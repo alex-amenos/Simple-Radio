@@ -57,6 +57,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
+import com.alxnophis.simpleradio.core.ui.adaptive.LocalBottomOverlayPadding
 import com.alxnophis.simpleradio.core.ui.composable.CoreEmptyState
 import com.alxnophis.simpleradio.core.ui.preview.FormFactorPreviews
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
@@ -75,6 +76,7 @@ internal fun FavoritesScreen(
     handleEvent: (FavoritesEvent) -> Unit,
 ) {
     var stationIdToConfirm by remember { mutableStateOf<String?>(null) }
+    val bottomOverlay = LocalBottomOverlayPadding.current
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -99,7 +101,14 @@ internal fun FavoritesScreen(
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 150.dp),
                     modifier = Modifier.padding(innerPadding).fillMaxSize(),
-                    contentPadding = PaddingValues(mediumPadding),
+                    contentPadding =
+                        PaddingValues(
+                            start = mediumPadding,
+                            top = mediumPadding,
+                            end = mediumPadding,
+                            bottom =
+                                mediumPadding + bottomOverlay,
+                        ),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {

@@ -6,18 +6,26 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
+import com.alxnophis.simpleradio.core.ui.adaptive.LocalBottomOverlayPadding
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.search.ui.contract.SearchStatus
 import com.alxnophis.simpleradio.search.ui.contract.SearchUiState
@@ -144,18 +152,73 @@ internal class SearchLayoutTest {
         (filters.right - filters.left).value shouldBeLessOrEqualTo 340f
     }
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp")
+    fun `GIVEN portrait and a bottom overlay WHEN scrolled to the last station THEN it is fully above the overlay`() {
+        show(manyStationsState(), bottomOverlay = OVERLAY)
+
+        assertLastStationAboveOverlay()
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun `GIVEN landscape and a bottom overlay WHEN scrolled to the last station THEN it is fully above the overlay`() {
+        show(manyStationsState(), bottomOverlay = OVERLAY)
+
+        assertLastStationAboveOverlay()
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp")
+    fun `GIVEN portrait and no bottom overlay WHEN scrolled to the last station THEN it stays within the root bounds`() {
+        show(manyStationsState())
+
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(39)
+
+        val root = composeRule.onRoot().getUnclippedBoundsInRoot()
+        composeRule
+            .onNodeWithText("Station 39")
+            .getUnclippedBoundsInRoot()
+            .bottom.value shouldBeLessOrEqualTo root.bottom.value
+    }
+
+    @Test
+    @Config(qualifiers = "w640dp-h180dp-land")
+    fun `GIVEN very short landscape and a bottom overlay WHEN the filters pane is scrolled to the end THEN the country field is above the overlay`() {
+        show(manyStationsState(), bottomOverlay = OVERLAY)
+
+        composeRule.onNodeWithTag(SearchTags.FILTERS).performTouchInput {
+            swipeUp()
+            swipeUp()
+        }
+
+        val root = composeRule.onRoot().getUnclippedBoundsInRoot()
+        countryField().getUnclippedBoundsInRoot().bottom.value shouldBeLessOrEqualTo root.bottom.value - OVERLAY.value + 1f
+    }
+
+    private fun assertLastStationAboveOverlay() {
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(39)
+
+        val root = composeRule.onRoot().getUnclippedBoundsInRoot()
+        val last = composeRule.onNodeWithText("Station 39").getUnclippedBoundsInRoot()
+        last.bottom.value shouldBeLessOrEqualTo root.bottom.value - OVERLAY.value + 1f
+    }
+
     private fun show(
         uiState: SearchUiState,
         onSelectCountry: () -> Unit = {},
+        bottomOverlay: Dp = 0.dp,
     ) {
         composeRule.setContent {
             AppTheme {
-                SearchScreen(
-                    uiState = uiState,
-                    onStationSelected = { _, _ -> },
-                    onSelectCountry = onSelectCountry,
-                    handleEvent = {},
-                )
+                CompositionLocalProvider(LocalBottomOverlayPadding provides bottomOverlay) {
+                    SearchScreen(
+                        uiState = uiState,
+                        onStationSelected = { _, _ -> },
+                        onSelectCountry = onSelectCountry,
+                        handleEvent = {},
+                    )
+                }
             }
         }
     }
@@ -170,6 +233,10 @@ internal class SearchLayoutTest {
         composeRule.onNodeWithTag(SearchTags.FILTERS).assertIsDisplayed()
         composeRule.onNodeWithTag(SearchTags.RESULTS).assertIsDisplayed()
         filtersBounds().right.value shouldBeLessOrEqualTo resultsBounds().left.value
+    }
+
+    private companion object {
+        val OVERLAY = 80.dp
     }
 
     private fun assertInsideResults(text: String) {
