@@ -44,6 +44,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -258,6 +259,9 @@ private fun SearchResults(
 ) {
     when (uiState.status) {
         SearchStatus.Loading -> {
+            // The list state is hoisted to survive orientation changes, so it outlives the LazyColumn.
+            // A new search goes through Loading, which means its results must start at the top.
+            LaunchedEffect(listState) { listState.scrollToItem(0) }
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
@@ -284,7 +288,7 @@ private fun SearchResults(
                 Button(onClick = { handleEvent(SearchEvent.Retry) }) {
                     Text(text = stringResource(R.string.search_retry))
                 }
-                Spacer(modifier = Modifier.height(mediumPadding))
+                Spacer(modifier = Modifier.height(mediumPadding + LocalBottomOverlayPadding.current))
             }
         }
 

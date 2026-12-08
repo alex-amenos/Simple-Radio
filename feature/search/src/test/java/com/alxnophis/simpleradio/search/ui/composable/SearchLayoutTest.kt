@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
@@ -194,6 +195,48 @@ internal class SearchLayoutTest {
 
         val root = composeRule.onRoot().getUnclippedBoundsInRoot()
         countryField().getUnclippedBoundsInRoot().bottom.value shouldBeLessOrEqualTo root.bottom.value - OVERLAY.value + 1f
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp")
+    fun `GIVEN portrait and status Error and a bottom overlay WHEN shown THEN the retry button is above the overlay`() {
+        show(stateWithStatus(SearchStatus.Error), bottomOverlay = OVERLAY)
+
+        assertRetryAboveOverlay()
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun `GIVEN landscape and status Error and a bottom overlay WHEN shown THEN the retry button is above the overlay`() {
+        show(stateWithStatus(SearchStatus.Error), bottomOverlay = OVERLAY)
+
+        assertRetryAboveOverlay()
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp")
+    fun `GIVEN results scrolled down WHEN a new search goes through Loading THEN the new results start at the top`() {
+        val uiState = mutableStateOf(manyStationsState())
+        composeRule.setContent {
+            AppTheme {
+                SearchScreen(uiState = uiState.value, onStationSelected = { _, _ -> }, handleEvent = {})
+            }
+        }
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(30)
+        composeRule.onNodeWithText("Station 30").assertIsDisplayed()
+
+        uiState.value = stateWithStatus(SearchStatus.Loading)
+        composeRule.waitForIdle()
+        uiState.value = manyStationsState()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Station 0").assertIsDisplayed()
+    }
+
+    private fun assertRetryAboveOverlay() {
+        val root = composeRule.onRoot().getUnclippedBoundsInRoot()
+        val retry = composeRule.onNodeWithText("Retry").getUnclippedBoundsInRoot()
+        retry.bottom.value shouldBeLessOrEqualTo root.bottom.value - OVERLAY.value + 1f
     }
 
     private fun assertLastStationAboveOverlay() {
