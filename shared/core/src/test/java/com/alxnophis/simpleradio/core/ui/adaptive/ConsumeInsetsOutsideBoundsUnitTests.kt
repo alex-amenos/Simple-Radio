@@ -39,4 +39,11 @@ internal class ConsumeInsetsOutsideBoundsUnitTests {
         padding.calculateLeftPadding(LayoutDirection.Rtl) shouldBeEqualTo 100.dp
         padding.calculateRightPadding(LayoutDirection.Rtl) shouldBeEqualTo 0.dp
     }
+
+    @Test
+    fun `GIVEN offsets partly consumed by ancestors WHEN subtracted THEN only the remainder is left per side`() {
+        val remaining = WindowEdgeOffsets(left = 100f, bottom = 336f) - WindowEdgeOffsets(bottom = 126f, right = 40f)
+
+        remaining shouldBeEqualTo WindowEdgeOffsets(left = 100f, bottom = 210f)
+    }
 }

@@ -95,9 +95,48 @@ internal class HomeInsetsTest {
         approx(seen, maxOf(0f, START_INSET_DP - contentLeft)) shouldBeEqualTo true
     }
 
+    @Test
+    fun `GIVEN 3-button navigation and keyboard WHEN content is a safeDrawing Scaffold THEN it ends exactly at the keyboard top`() {
+        composeRule.setContent { InsetsHome(scaffoldContent = true) }
+        dispatchInsets(imeBottomDp = IME_HEIGHT_DP, navBottomDp = THREE_BUTTON_NAV_DP)
+
+        approx(bounds(SCAFFOLD_BOX_TAG).bottom.value, windowBottomDp() - IME_HEIGHT_DP) shouldBeEqualTo true
+    }
+
+    @Test
+    fun `GIVEN gesture navigation and keyboard WHEN content is a safeDrawing Scaffold THEN it ends exactly at the keyboard top`() {
+        composeRule.setContent { InsetsHome(scaffoldContent = true) }
+        dispatchInsets(imeBottomDp = IME_HEIGHT_DP, navBottomDp = GESTURE_NAV_DP)
+
+        approx(bounds(SCAFFOLD_BOX_TAG).bottom.value, windowBottomDp() - IME_HEIGHT_DP) shouldBeEqualTo true
+    }
+
+    @Test
+    fun `GIVEN 3-button navigation and no keyboard WHEN content is a safeDrawing Scaffold THEN it adds no extra bottom padding`() {
+        composeRule.setContent { InsetsHome(scaffoldContent = true) }
+        dispatchInsets(navBottomDp = THREE_BUTTON_NAV_DP)
+
+        approx(bounds(SCAFFOLD_BOX_TAG).bottom.value, bounds(HomeTags.TAG_HOME_CONTENT).bottom.value) shouldBeEqualTo true
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun `GIVEN landscape rail with a left cutout and a right navigation inset WHEN content is a Scaffold THEN only uncovered insets remain`() {
+        composeRule.setContent { InsetsHome(scaffoldContent = true) }
+        dispatchInsets(navEndDp = THREE_BUTTON_NAV_DP, cutoutLeftDp = CUTOUT_LEFT_DP)
+
+        val content = bounds(HomeTags.TAG_HOME_CONTENT)
+        val box = bounds(SCAFFOLD_BOX_TAG)
+        approx(box.left.value - content.left.value, maxOf(0f, CUTOUT_LEFT_DP - content.left.value)) shouldBeEqualTo true
+        approx(content.right.value - box.right.value, THREE_BUTTON_NAV_DP.toFloat()) shouldBeEqualTo true
+    }
+
     private fun dispatchInsets(
         imeBottomDp: Int = 0,
+        navBottomDp: Int = 0,
         navStartDp: Int = 0,
+        navEndDp: Int = 0,
+        cutoutLeftDp: Int = 0,
     ) {
         val density = composeRule.activity.resources.displayMetrics.density
 
@@ -107,7 +146,8 @@ internal class HomeInsetsTest {
                 .Builder()
                 .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, px(imeBottomDp)))
                 .setVisible(WindowInsetsCompat.Type.ime(), imeBottomDp > 0)
-                .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(px(navStartDp), 0, 0, 0))
+                .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(px(navStartDp), 0, px(navEndDp), px(navBottomDp)))
+                .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(px(cutoutLeftDp), 0, 0, 0))
                 .build()
         composeRule.runOnUiThread {
             ViewCompat.dispatchApplyWindowInsets(composeRule.activity.window.decorView, insets)
@@ -134,6 +174,9 @@ internal class HomeInsetsTest {
     private companion object {
         const val IME_HEIGHT_DP = 400
         const val START_INSET_DP = 200
+        const val THREE_BUTTON_NAV_DP = 48
+        const val GESTURE_NAV_DP = 24
+        const val CUTOUT_LEFT_DP = 100
         const val SCAFFOLD_BOX_TAG = "scaffold_box"
     }
 }
