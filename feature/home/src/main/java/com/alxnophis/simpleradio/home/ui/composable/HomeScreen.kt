@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
@@ -108,8 +107,8 @@ internal fun HomeScreen(
                 }
             },
         ) {
-            val density = LocalDensity.current
-            // The mini player sits behind the keyboard, so content must not reserve space for it while the keyboard is open.
+            val density =
+                LocalDensity.current // The mini player sits behind the keyboard, so content must not reserve space for it while the keyboard is open.
             val ime = WindowInsets.ime
             val imeVisible by remember(density, ime) {
                 derivedStateOf { ime.getBottom(density) > 0 }
@@ -132,22 +131,17 @@ internal fun HomeScreen(
                     }
                 }
                 // Clears the system bar when the content slot reaches the window bottom (rail mode); a no-op above the bottom bar, where the
-                // inset is already consumed. It wraps the measured box so LocalBottomOverlayPadding stays the player's own height, because the
-                // tab Scaffolds already pad the system inset themselves.
+                // inset is already consumed. The padding comes before onSizeChanged, so the measured height is the player's own and
+                // LocalBottomOverlayPadding does not include the inset, because the tab Scaffolds already pad the system inset themselves.
                 Box(
                     modifier =
                         Modifier
                             .align(Alignment.BottomCenter)
-                            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
+                            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+                            .onSizeChanged { size -> overlayHeight = with(density) { size.height.toDp() } }
+                            .testTag(HomeTags.TAG_HOME_MINI_PLAYER),
                 ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .onSizeChanged { size -> overlayHeight = with(density) { size.height.toDp() } }
-                                .testTag(HomeTags.TAG_HOME_MINI_PLAYER),
-                    ) {
-                        miniPlayerContent()
-                    }
+                    miniPlayerContent()
                 }
             }
         }
