@@ -8,15 +8,19 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Clear
@@ -44,14 +48,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import com.alxnophis.simpleradio.core.ui.adaptive.rememberShouldUseSideLayout
 import com.alxnophis.simpleradio.core.ui.composable.CoreEmptyState
 import com.alxnophis.simpleradio.core.ui.composable.CoreStationIcon
+import com.alxnophis.simpleradio.core.ui.preview.FormFactorPreviews
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.core.ui.theme.mediumPadding
 import com.alxnophis.simpleradio.core.ui.theme.smallPadding
@@ -72,30 +78,92 @@ internal fun SearchScreen(
     onSelectCountry: () -> Unit = {},
     handleEvent: (SearchEvent) -> Unit,
 ) {
+    val useSideLayout = rememberShouldUseSideLayout()
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { innerPadding ->
-        Column(
-            modifier =
-                Modifier
-                    .padding(innerPadding)
-                    .fillMaxSize(),
-        ) {
-            SearchFilters(
-                query = uiState.query,
-                selectedCountry = uiState.selectedCountry,
+        val contentModifier =
+            Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+        if (useSideLayout) {
+            SearchSideBySideLayout(
+                uiState = uiState,
+                onStationSelected = onStationSelected,
                 onSelectCountry = onSelectCountry,
                 handleEvent = handleEvent,
+                modifier = contentModifier,
             )
-            Box(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-            ) {
-                SearchResults(uiState = uiState, onStationSelected = onStationSelected, handleEvent = handleEvent)
-            }
+        } else {
+            SearchStackedLayout(
+                uiState = uiState,
+                onStationSelected = onStationSelected,
+                onSelectCountry = onSelectCountry,
+                handleEvent = handleEvent,
+                modifier = contentModifier,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SearchStackedLayout(
+    uiState: SearchUiState,
+    onStationSelected: (stations: List<FavoriteStation>, index: Int) -> Unit,
+    onSelectCountry: () -> Unit,
+    handleEvent: (SearchEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        SearchFilters(
+            query = uiState.query,
+            selectedCountry = uiState.selectedCountry,
+            onSelectCountry = onSelectCountry,
+            handleEvent = handleEvent,
+            modifier = Modifier.testTag(SearchTags.FILTERS),
+        )
+        Box(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .testTag(SearchTags.RESULTS),
+        ) {
+            SearchResults(uiState = uiState, onStationSelected = onStationSelected, handleEvent = handleEvent)
+        }
+    }
+}
+
+@Composable
+private fun SearchSideBySideLayout(
+    uiState: SearchUiState,
+    onStationSelected: (stations: List<FavoriteStation>, index: Int) -> Unit,
+    onSelectCountry: () -> Unit,
+    handleEvent: (SearchEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier) {
+        SearchFilters(
+            query = uiState.query,
+            selectedCountry = uiState.selectedCountry,
+            onSelectCountry = onSelectCountry,
+            handleEvent = handleEvent,
+            modifier =
+                Modifier
+                    .width(SearchFiltersPaneWidth)
+                    .fillMaxHeight()
+                    .verticalScroll(rememberScrollState())
+                    .testTag(SearchTags.FILTERS),
+        )
+        Box(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .testTag(SearchTags.RESULTS),
+        ) {
+            SearchResults(uiState = uiState, onStationSelected = onStationSelected, handleEvent = handleEvent)
         }
     }
 }
@@ -106,8 +174,9 @@ private fun SearchFilters(
     selectedCountry: Country?,
     onSelectCountry: () -> Unit,
     handleEvent: (SearchEvent) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(modifier = Modifier.padding(horizontal = mediumPadding, vertical = smallPadding)) {
+    Column(modifier = modifier.padding(horizontal = mediumPadding, vertical = smallPadding)) {
         OutlinedTextField(
             value = query,
             onValueChange = { handleEvent(SearchEvent.QueryChanged(it)) },
@@ -301,7 +370,7 @@ private fun rememberTechnicalInfo(
     }
 }
 
-@PreviewLightDark
+@FormFactorPreviews
 @Composable
 private fun SearchScreenPreview(
     @PreviewParameter(SearchPreviewProvider::class) uiState: SearchUiState,
@@ -317,3 +386,4 @@ private fun SearchScreenPreview(
 }
 
 private val SearchFieldShape = RoundedCornerShape(16.dp)
+private val SearchFiltersPaneWidth = 340.dp

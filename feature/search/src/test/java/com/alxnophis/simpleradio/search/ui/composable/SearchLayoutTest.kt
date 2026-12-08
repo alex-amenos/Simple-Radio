@@ -1,0 +1,147 @@
+package com.alxnophis.simpleradio.search.ui.composable
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.DpRect
+import com.alxnophis.simpleradio.core.ui.theme.AppTheme
+import com.alxnophis.simpleradio.search.ui.contract.SearchStatus
+import com.alxnophis.simpleradio.search.ui.contract.SearchUiState
+import org.amshove.kluent.shouldBeEqualTo
+import org.amshove.kluent.shouldBeLessOrEqualTo
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@RunWith(RobolectricTestRunner::class)
+internal class SearchLayoutTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun `GIVEN landscape phone WHEN Content state is shown THEN filters pane is left of results pane and both are displayed`() {
+        show(contentState())
+
+        assertFiltersLeftOfResults()
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp")
+    fun `GIVEN portrait phone WHEN Content state is shown THEN filters are above results`() {
+        show(contentState())
+
+        composeRule.onNodeWithTag(SearchTags.FILTERS).assertIsDisplayed()
+        composeRule.onNodeWithTag(SearchTags.RESULTS).assertIsDisplayed()
+        filtersBounds().bottom.value shouldBeLessOrEqualTo resultsBounds().top.value
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h1280dp")
+    fun `GIVEN tablet portrait WHEN Content state is shown THEN filters are left of results`() {
+        show(contentState())
+
+        assertFiltersLeftOfResults()
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun `GIVEN landscape and status Loading WHEN shown THEN the name field is displayed and results pane is present`() {
+        show(stateWithStatus(SearchStatus.Loading))
+
+        composeRule.onNodeWithText("Station name").assertIsDisplayed()
+        composeRule.onNodeWithTag(SearchTags.RESULTS).assertIsDisplayed()
+        assertFiltersLeftOfResults()
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun `GIVEN landscape and status Empty WHEN shown THEN the name field is displayed and the empty message is inside the results pane`() {
+        show(stateWithStatus(SearchStatus.Empty))
+
+        composeRule.onNodeWithText("Station name").assertIsDisplayed()
+        assertInsideResults("No stations found. Try another name or country.")
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun `GIVEN landscape and status Error WHEN shown THEN the name field is displayed and the error content is inside the results pane`() {
+        show(stateWithStatus(SearchStatus.Error))
+
+        composeRule.onNodeWithText("Station name").assertIsDisplayed()
+        assertInsideResults("Could not load the stations. Check your connection.")
+        assertInsideResults("Retry")
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun `GIVEN landscape WHEN the country field is clicked THEN onSelectCountry is invoked`() {
+        var clicks = 0
+        show(contentState(), onSelectCountry = { clicks++ })
+
+        countryField().performClick()
+
+        clicks shouldBeEqualTo 1
+    }
+
+    @Test
+    @Config(qualifiers = "w640dp-h320dp-land")
+    fun `GIVEN short landscape WHEN shown THEN name and country fields are reachable inside the scrollable filters pane`() {
+        var clicks = 0
+        show(contentState(), onSelectCountry = { clicks++ })
+
+        composeRule.onNodeWithText("Station name").performScrollTo().assertIsDisplayed()
+        countryField().performScrollTo().assertIsDisplayed()
+        countryField().performClick()
+
+        clicks shouldBeEqualTo 1
+    }
+
+    private fun show(
+        uiState: SearchUiState,
+        onSelectCountry: () -> Unit = {},
+    ) {
+        composeRule.setContent {
+            AppTheme {
+                SearchScreen(
+                    uiState = uiState,
+                    onStationSelected = { _, _ -> },
+                    onSelectCountry = onSelectCountry,
+                    handleEvent = {},
+                )
+            }
+        }
+    }
+
+    private fun countryField() = composeRule.onNode(hasText("Spain") and hasAnyAncestor(hasTestTag(SearchTags.FILTERS)))
+
+    private fun filtersBounds(): DpRect = composeRule.onNodeWithTag(SearchTags.FILTERS).getUnclippedBoundsInRoot()
+
+    private fun resultsBounds(): DpRect = composeRule.onNodeWithTag(SearchTags.RESULTS).getUnclippedBoundsInRoot()
+
+    private fun assertFiltersLeftOfResults() {
+        composeRule.onNodeWithTag(SearchTags.FILTERS).assertIsDisplayed()
+        composeRule.onNodeWithTag(SearchTags.RESULTS).assertIsDisplayed()
+        filtersBounds().right.value shouldBeLessOrEqualTo resultsBounds().left.value
+    }
+
+    private fun assertInsideResults(text: String) {
+        val results = resultsBounds()
+        val node = composeRule.onNodeWithText(text)
+        node.assertIsDisplayed()
+        val bounds = node.getUnclippedBoundsInRoot()
+        (bounds.left.value >= results.left.value && bounds.right.value <= results.right.value) shouldBeEqualTo true
+        (bounds.top.value >= results.top.value && bounds.bottom.value <= results.bottom.value) shouldBeEqualTo true
+    }
+}
