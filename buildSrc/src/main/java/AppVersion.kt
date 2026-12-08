@@ -3,7 +3,7 @@ object AppVersion {
     private const val MAJOR = 1
     private const val MINOR = 0
     private const val BUILD = 0
-    private const val PRE_RELEASE = "beta03"
+    private const val PRE_RELEASE = "beta04"
 
     const val NAME: String = "$MAJOR.$MINOR.$BUILD-$PRE_RELEASE"
     val CODE = "${MAJOR}${MINOR.format()}${BUILD.format()}".toInt()
