@@ -1,6 +1,5 @@
 package com.alxnophis.simpleradio.root.ui.composable
 
-import android.app.Activity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -15,18 +14,14 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.core.ui.theme.LocalDarkTheme
 import com.alxnophis.simpleradio.root.R
@@ -40,35 +35,7 @@ internal fun OfflineIndicator(
     isOnline: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val view = LocalView.current
     val isDarkTheme = LocalDarkTheme.current ?: isSystemInDarkTheme()
-    if (!view.isInEditMode) {
-        DisposableEffect(isOnline, isDarkTheme) {
-            val window = (view.context as? Activity)?.window
-            if (window != null) {
-                val insetsController = WindowCompat.getInsetsController(window, view)
-                if (!isOnline) {
-                    insetsController.isAppearanceLightStatusBars = false
-                } else {
-                    insetsController.isAppearanceLightStatusBars = !isDarkTheme
-                }
-            }
-            onDispose {
-                (view.context as? Activity)?.window?.let { window ->
-                    WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !isDarkTheme
-                }
-            }
-        }
-
-        if (!isOnline) {
-            SideEffect {
-                (view.context as? Activity)?.window?.let { window ->
-                    WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
-                }
-            }
-        }
-    }
-
     AnimatedVisibility(
         visible = !isOnline,
         enter = expandVertically() + fadeIn(),

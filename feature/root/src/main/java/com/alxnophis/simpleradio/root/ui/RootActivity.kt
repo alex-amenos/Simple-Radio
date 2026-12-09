@@ -26,6 +26,7 @@ import com.alxnophis.simpleradio.core.extensions.testTagsAsResourceIdInDebug
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.radioplayer.playback.RadioPlayerIntent
 import com.alxnophis.simpleradio.root.ui.composable.OfflineIndicator
+import com.alxnophis.simpleradio.root.ui.composable.SystemBarsAppearance
 import com.alxnophis.simpleradio.root.ui.navigation.Navigation
 import com.alxnophis.simpleradio.root.ui.viewmodel.RootViewModel
 import com.alxnophis.simpleradio.settings.data.model.SettingsPreferences.ThemeOptions
@@ -50,6 +51,7 @@ class RootActivity : ComponentActivity() {
                     ThemeOptions.LIGHT -> false
                     ThemeOptions.DARK -> true
                 }
+            SystemBarsAppearance(isDarkTheme = isDarkTheme, isOnline = state.isOnline)
             AppTheme(darkTheme = isDarkTheme) {
                 Column(
                     modifier =
