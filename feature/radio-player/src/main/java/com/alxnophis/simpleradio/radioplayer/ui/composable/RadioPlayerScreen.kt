@@ -100,6 +100,7 @@ private val BANNER_MAX_WIDTH = 420.dp
 @Composable
 fun RadioPlayerFeature(onBack: () -> Unit) {
     val viewModel = koinViewModel<RadioPlayerViewModel>()
+    NotificationPermissionRequest()
     RadioPlayerScreen(
         uiState = viewModel.uiState.collectAsStateWithLifecycle().value,
         onBack = onBack,

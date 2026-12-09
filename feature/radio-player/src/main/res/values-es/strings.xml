@@ -20,4 +20,8 @@
     <string name="radioplayer_sleep_remaining_under_minute">menos de 1 minuto</string>
     <string name="radioplayer_now_playing">Reproduciendo ahora</string>
     <string name="radioplayer_sleep_title">Temporizador:</string>
+    <string name="radioplayer_notification_permission_title">Controles de reproducción</string>
+    <string name="radioplayer_notification_permission_message">Permite las notificaciones para controlar la radio desde la pantalla de bloqueo y el panel de notificaciones.</string>
+    <string name="radioplayer_notification_permission_allow">Permitir</string>
+    <string name="radioplayer_notification_permission_later">Ahora no</string>
 </resources>

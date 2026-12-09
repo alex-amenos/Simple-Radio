@@ -20,4 +20,8 @@
     <string name="radioplayer_sleep_remaining_under_minute">menys d\'1 minut</string>
     <string name="radioplayer_now_playing">S\'està reproduint</string>
     <string name="radioplayer_sleep_title">Temporitzador:</string>
+    <string name="radioplayer_notification_permission_title">Controls de reproducció</string>
+    <string name="radioplayer_notification_permission_message">Permet les notificacions per controlar la ràdio des de la pantalla de bloqueig i el tauler de notificacions.</string>
+    <string name="radioplayer_notification_permission_allow">Permet</string>
+    <string name="radioplayer_notification_permission_later">Ara no</string>
 </resources>

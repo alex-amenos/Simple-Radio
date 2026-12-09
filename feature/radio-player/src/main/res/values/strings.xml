@@ -20,4 +20,8 @@
     <string name="radioplayer_sleep_remaining_under_minute">less than 1 minute</string>
     <string name="radioplayer_now_playing">Now playing</string>
     <string name="radioplayer_sleep_title">Sleep timer:</string>
+    <string name="radioplayer_notification_permission_title">Playback controls</string>
+    <string name="radioplayer_notification_permission_message">Allow notifications to control the radio from the lock screen and the notification shade.</string>
+    <string name="radioplayer_notification_permission_allow">Allow</string>
+    <string name="radioplayer_notification_permission_later">Not now</string>
 </resources>
