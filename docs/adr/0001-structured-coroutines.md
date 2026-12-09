@@ -39,7 +39,7 @@ The [`santimattius/structured-coroutines`](https://github.com/santimattius/struc
    - **Detekt Rules:** Skipped because the project standardizes on `ktlint`.
 
 4. **Handling Legitimate Global / Application Scopes:**
-   - For legitimate application-lifetime scopes created for dependency injection (e.g. `single(named("applicationScope"))` in `CoreModule.kt`), use `@Suppress("InlineCoroutineScope")`.
+   - For legitimate application-lifetime scopes created for dependency injection (e.g. a `single` that builds `CoroutineScope(SupervisorJob() + Dispatchers.IO)` in a Koin module), use `@Suppress("InlineCoroutineScope")`.
 
 ---
 
