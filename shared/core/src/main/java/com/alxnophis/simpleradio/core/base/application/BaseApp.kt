@@ -1,5 +1,6 @@
 package com.alxnophis.simpleradio.core.base.application
 
+import android.annotation.SuppressLint
 import android.app.Application
 import android.app.NotificationManager
 import android.os.StrictMode
@@ -54,6 +55,8 @@ open class BaseApp(
         }
     }
 
+    // Fire-and-forget work owned by the Application, which lives as long as the process.
+    @SuppressLint("InlineCoroutineScope")
     protected open fun initNotificationChannels() {
         CoroutineScope(SupervisorJob() + ioDispatcher).launch {
             createNotificationChannels()
