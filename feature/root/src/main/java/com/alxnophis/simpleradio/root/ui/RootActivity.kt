@@ -40,7 +40,8 @@ class RootActivity : ComponentActivity() {
         splashScreen.setKeepOnScreenCondition { !rootViewModel.uiState.value.isReady }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        handleIntent(intent)
+        // On recreation (theme, font scale...) getIntent() still holds the launch intent, so it must not be handled twice.
+        if (savedInstanceState == null) handleIntent(intent)
         setContent {
             val state by rootViewModel.uiState.collectAsStateWithLifecycle()
             val isDarkTheme =
