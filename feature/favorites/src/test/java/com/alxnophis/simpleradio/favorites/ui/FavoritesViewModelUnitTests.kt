@@ -107,7 +107,7 @@ internal class FavoritesViewModelUnitTests : BaseViewModelUnitTest() {
 
     private fun viewModelMother() =
         FavoritesViewModel(
-            observeFavoriteStations = ObserveFavoriteStationsUseCase(repository, sortPreferences),
+            observeFavoriteStations = ObserveFavoriteStationsUseCase(repository, sortPreferences, testDispatcher),
             removeFavoriteStation = RemoveFavoriteStationUseCase(repository),
         )
 

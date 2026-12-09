@@ -61,7 +61,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import coil.compose.SubcomposeAsyncImage
+import coil.compose.AsyncImage
 import com.alxnophis.simpleradio.core.ui.adaptive.LocalBottomOverlayPadding
 import com.alxnophis.simpleradio.core.ui.composable.CoreEmptyState
 import com.alxnophis.simpleradio.core.ui.preview.FormFactorPreviews
@@ -169,13 +169,20 @@ private fun FavoriteStationItem(
             if (station.faviconUrl.isNullOrBlank()) {
                 StationFallback(modifier = Modifier.fillMaxSize())
             } else {
-                SubcomposeAsyncImage(
+                // A plain AsyncImage is much cheaper than SubcomposeAsyncImage in a lazy grid: the fallback sits below it
+                // and is dropped once the image has loaded.
+                var imageLoaded by remember(station.faviconUrl) { mutableStateOf(false) }
+                if (!imageLoaded) {
+                    StationFallback(modifier = Modifier.fillMaxSize())
+                }
+                AsyncImage(
                     model = station.faviconUrl,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
+                    onLoading = { imageLoaded = false },
+                    onSuccess = { imageLoaded = true },
+                    onError = { imageLoaded = false },
                     modifier = Modifier.fillMaxSize(),
-                    loading = { StationFallback(modifier = Modifier.fillMaxSize()) },
-                    error = { StationFallback(modifier = Modifier.fillMaxSize()) },
                 )
             }
 
