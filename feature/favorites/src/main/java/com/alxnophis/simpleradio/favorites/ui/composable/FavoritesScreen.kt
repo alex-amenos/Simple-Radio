@@ -33,6 +33,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -50,6 +51,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -213,15 +218,14 @@ private fun FavoriteStationItem(
             }
 
             if (!isConfirmingRemove) {
-                Box(
+                // IconButton keeps the 48dp touch target and the button role; a miss would otherwise start the station.
+                IconButton(
+                    onClick = onRequestRemove,
                     modifier =
                         Modifier
                             .align(Alignment.TopStart)
                             .clip(RoundedCornerShape(bottomEnd = 12.dp))
-                            .background(Color.Black.copy(alpha = 0.5f))
-                            .clickable(onClick = onRequestRemove)
-                            .size(36.dp),
-                    contentAlignment = Alignment.Center,
+                            .background(Color.Black.copy(alpha = 0.5f)),
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Delete,
@@ -243,9 +247,13 @@ private fun FavoriteStationItem(
                         Modifier
                             .fillMaxSize()
                             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f))
+                            // The prompt is announced when the confirmation appears.
+                            .semantics { liveRegion = LiveRegionMode.Polite }
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null,
+                                onClickLabel = stringResource(R.string.favorites_remove_cancel),
+                                role = Role.Button,
                                 onClick = onCancelRemove,
                             ).padding(8.dp),
                     contentAlignment = Alignment.Center,
