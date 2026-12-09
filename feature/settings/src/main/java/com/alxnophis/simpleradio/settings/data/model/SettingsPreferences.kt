@@ -1,10 +1,8 @@
 package com.alxnophis.simpleradio.settings.data.model
 
-import androidx.annotation.StringRes
 import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.Serializer
 import com.alxnophis.simpleradio.core.base.crypto.Crypto
-import com.alxnophis.simpleradio.settings.R
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -22,12 +20,10 @@ data class SettingsPreferences(
     val defaultCountryName: String? = null,
 ) {
     @Serializable
-    enum class ThemeOptions(
-        @StringRes val label: Int,
-    ) {
-        LIGHT(R.string.settings_light),
-        DARK(R.string.settings_dark),
-        SYSTEM(R.string.settings_system),
+    enum class ThemeOptions {
+        LIGHT,
+        DARK,
+        SYSTEM,
     }
 
     companion object {
