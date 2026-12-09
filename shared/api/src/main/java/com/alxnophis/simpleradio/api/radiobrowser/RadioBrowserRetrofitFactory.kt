@@ -3,6 +3,7 @@ package com.alxnophis.simpleradio.api.radiobrowser
 import android.content.Context
 import arrow.retrofit.adapter.either.EitherCallAdapterFactory
 import com.alxnophis.simpleradio.api.interceptor.CountryCacheInterceptor
+import com.alxnophis.simpleradio.api.interceptor.MirrorFallbackInterceptor
 import com.alxnophis.simpleradio.api.interceptor.NetworkStatusInterceptor
 import com.chuckerteam.chucker.api.ChuckerInterceptor
 import kotlinx.serialization.json.Json
@@ -42,6 +43,7 @@ internal class RadioBrowserRetrofitFactory(
             .readTimeout(TIMEOUT_READ, TimeUnit.SECONDS)
             .writeTimeout(TIMEOUT_WRITE, TimeUnit.SECONDS)
             .addInterceptor(NetworkStatusInterceptor(context))
+            .addInterceptor(MirrorFallbackInterceptor(FALLBACK_HOSTS))
             .addInterceptor(countryCacheInterceptor)
             .addNetworkInterceptor(countryCacheInterceptor)
             .addInterceptor(userAgentInterceptor)
@@ -62,6 +64,9 @@ internal class RadioBrowserRetrofitFactory(
 
     private companion object {
         const val BASE_URL = "https://de1.api.radio-browser.info/"
+
+        // Other mirrors listed in the Radio Browser API docs, tried in order when the primary one fails.
+        val FALLBACK_HOSTS = listOf("nl1.api.radio-browser.info", "at1.api.radio-browser.info")
         const val USER_AGENT = "SimpleRadio/1.0"
         const val TIMEOUT_CALL = 15L
         const val TIMEOUT_CONNECT = 5L
