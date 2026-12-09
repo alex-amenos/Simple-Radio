@@ -152,9 +152,9 @@ internal fun HomeScreen(
 private fun navigationBarItemColors() =
     NavigationBarItemDefaults.colors(
         selectedIconColor = MaterialTheme.colorScheme.primary,
-        unselectedIconColor = MaterialTheme.colorScheme.primaryContainer,
+        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
         selectedTextColor = MaterialTheme.colorScheme.primary,
-        unselectedTextColor = MaterialTheme.colorScheme.primaryContainer,
+        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
         indicatorColor = Color.Transparent,
     )
 
@@ -162,9 +162,9 @@ private fun navigationBarItemColors() =
 private fun navigationRailItemColors() =
     NavigationRailItemDefaults.colors(
         selectedIconColor = MaterialTheme.colorScheme.primary,
-        unselectedIconColor = MaterialTheme.colorScheme.primaryContainer,
+        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
         selectedTextColor = MaterialTheme.colorScheme.primary,
-        unselectedTextColor = MaterialTheme.colorScheme.primaryContainer,
+        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
         indicatorColor = Color.Transparent,
     )
 
