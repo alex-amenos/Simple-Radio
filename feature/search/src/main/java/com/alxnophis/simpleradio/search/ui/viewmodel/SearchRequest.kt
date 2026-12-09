@@ -1,7 +1,7 @@
 package com.alxnophis.simpleradio.search.ui.viewmodel
 
 import android.os.Parcelable
-import com.alxnophis.simpleradio.search.data.model.Country
+import com.alxnophis.simpleradio.core.model.Country
 import kotlinx.parcelize.Parcelize
 
 /**

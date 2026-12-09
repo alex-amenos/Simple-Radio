@@ -23,7 +23,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.alxnophis.simpleradio.countryselector.data.model.Country
+import com.alxnophis.simpleradio.core.model.Country
 import com.alxnophis.simpleradio.countryselector.ui.composable.CountrySelectorFeature
 import com.alxnophis.simpleradio.favorites.ui.composable.FavoritesFeature
 import com.alxnophis.simpleradio.home.ui.composable.HomeFeature

@@ -3,7 +3,7 @@ package com.alxnophis.simpleradio.search.ui.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.alxnophis.simpleradio.search.data.model.Country
+import com.alxnophis.simpleradio.core.model.DefaultCountryRepository
 import com.alxnophis.simpleradio.search.domain.usecase.ObserveFavoriteIdsUseCase
 import com.alxnophis.simpleradio.search.domain.usecase.SearchStationsUseCase
 import com.alxnophis.simpleradio.search.domain.usecase.SetStationFavoriteUseCase
@@ -11,7 +11,6 @@ import com.alxnophis.simpleradio.search.ui.contract.SearchEvent
 import com.alxnophis.simpleradio.search.ui.contract.SearchStatus
 import com.alxnophis.simpleradio.search.ui.contract.SearchUiState
 import com.alxnophis.simpleradio.search.ui.model.SearchStationUiModel
-import com.alxnophis.simpleradio.settings.data.repository.SettingsRepository
 import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -38,7 +37,7 @@ internal class SearchViewModel(
     private val searchStations: SearchStationsUseCase,
     observeFavoriteIds: ObserveFavoriteIdsUseCase,
     private val setStationFavorite: SetStationFavoriteUseCase,
-    private val settingsRepository: SettingsRepository? = null,
+    private val defaultCountryRepository: DefaultCountryRepository,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     private val isInitialLaunch: Boolean = !savedStateHandle.contains(KEY_SEARCH_REQUEST)
@@ -50,14 +49,9 @@ internal class SearchViewModel(
     init {
         if (isInitialLaunch) {
             viewModelScope.launch {
-                val preferences =
-                    settingsRepository
-                        ?.getSettingsFlow()
-                        ?.firstOrNull()
-                val code = preferences?.defaultCountryCode
-                if (code != null && request.value.country == null) {
-                    val name = preferences.defaultCountryName ?: code
-                    updateRequest { copy(country = Country(code = code, name = name)) }
+                val defaultCountry = defaultCountryRepository.observeDefaultCountry().firstOrNull()
+                if (defaultCountry != null && request.value.country == null) {
+                    updateRequest { copy(country = defaultCountry) }
                 }
             }
         }

@@ -2,7 +2,7 @@ package com.alxnophis.simpleradio.countryselector.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.alxnophis.simpleradio.countryselector.data.model.Country
+import com.alxnophis.simpleradio.core.model.Country
 import com.alxnophis.simpleradio.countryselector.data.repository.CountrySelectorRepository
 import com.alxnophis.simpleradio.countryselector.ui.contract.CountrySelectorEvent
 import com.alxnophis.simpleradio.countryselector.ui.contract.CountrySelectorStatus

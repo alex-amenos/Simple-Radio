@@ -68,7 +68,7 @@ import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.core.ui.theme.mediumPadding
 import com.alxnophis.simpleradio.core.ui.theme.smallPadding
 import com.alxnophis.simpleradio.search.R
-import com.alxnophis.simpleradio.search.data.model.Country
+import com.alxnophis.simpleradio.core.model.Country
 import com.alxnophis.simpleradio.search.ui.composable.provider.SearchPreviewProvider
 import com.alxnophis.simpleradio.search.ui.contract.SearchEvent
 import com.alxnophis.simpleradio.search.ui.contract.SearchStatus

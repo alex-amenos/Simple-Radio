@@ -3,7 +3,7 @@ package com.alxnophis.simpleradio.countryselector.ui.viewmodel
 import arrow.core.left
 import arrow.core.right
 import arrow.retrofit.adapter.either.networkhandling.UnexpectedCallError
-import com.alxnophis.simpleradio.countryselector.data.model.Country
+import com.alxnophis.simpleradio.core.model.Country
 import com.alxnophis.simpleradio.countryselector.data.repository.CountrySelectorRepository
 import com.alxnophis.simpleradio.countryselector.ui.contract.CountrySelectorEvent
 import com.alxnophis.simpleradio.countryselector.ui.contract.CountrySelectorStatus

@@ -1,4 +1,4 @@
-package com.alxnophis.simpleradio.countryselector.data.model
+package com.alxnophis.simpleradio.core.model
 
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize

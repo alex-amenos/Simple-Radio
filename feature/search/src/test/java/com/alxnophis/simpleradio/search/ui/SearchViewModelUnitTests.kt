@@ -5,7 +5,8 @@ import app.cash.turbine.test
 import arrow.core.Either
 import arrow.core.left
 import arrow.core.right
-import com.alxnophis.simpleradio.search.data.model.Country
+import com.alxnophis.simpleradio.core.model.Country
+import com.alxnophis.simpleradio.core.model.DefaultCountryRepository
 import com.alxnophis.simpleradio.search.data.model.SearchError
 import com.alxnophis.simpleradio.search.data.repository.SearchStationsRepository
 import com.alxnophis.simpleradio.search.domain.usecase.ObserveFavoriteIdsUseCase
@@ -17,8 +18,6 @@ import com.alxnophis.simpleradio.search.ui.viewmodel.KEY_SEARCH_REQUEST
 import com.alxnophis.simpleradio.search.ui.viewmodel.SEARCH_DEBOUNCE_MILLIS
 import com.alxnophis.simpleradio.search.ui.viewmodel.SearchRequest
 import com.alxnophis.simpleradio.search.ui.viewmodel.SearchViewModel
-import com.alxnophis.simpleradio.settings.data.model.SettingsPreferences
-import com.alxnophis.simpleradio.settings.data.repository.SettingsRepository
 import com.alxnophis.simpleradio.search.ui.contract.SearchUiState
 import com.alxnophis.simpleradio.search.ui.model.SearchStationUiModel
 import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
@@ -38,8 +37,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.jupiter.api.Test
-import org.mockito.Mockito.mock
-import org.mockito.kotlin.whenever
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
@@ -218,20 +215,12 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
     @Test
     fun `GIVEN default country set in preferences and fresh launch WHEN view model is initialized THEN country is selected from preferences`() =
         runTest {
-            val settingsRepository = mock<SettingsRepository>()
-            whenever(settingsRepository.getSettingsFlow()).thenReturn(
-                flowOf(
-                    SettingsPreferences(
-                        themeOption = SettingsPreferences.ThemeOptions.SYSTEM,
-                        defaultCountryCode = "ES",
-                        defaultCountryName = "Spain",
-                    ),
-                ),
-            )
+            val defaultCountryRepository = defaultCountryRepository(Country(code = "ES", name = "Spain"))
             val station = station("1")
             searchRepository.stations = listOf(station).right()
 
-            val viewModel = viewModelMother(savedStateHandle = SavedStateHandle(), settingsRepository = settingsRepository).subscribed(this)
+            val viewModel =
+                viewModelMother(savedStateHandle = SavedStateHandle(), defaultCountryRepository = defaultCountryRepository).subscribed(this)
             testScheduler.advanceUntilIdle()
 
             viewModel.uiState.value shouldBeEqualTo contentState(station, selectedCountry = Country("ES", "Spain"), country = null)
@@ -239,14 +228,19 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
 
     private fun viewModelMother(
         savedStateHandle: SavedStateHandle = SavedStateHandle(),
-        settingsRepository: SettingsRepository? = null,
+        defaultCountryRepository: DefaultCountryRepository = defaultCountryRepository(null),
     ) = SearchViewModel(
         searchStations = SearchStationsUseCase(searchRepository),
         observeFavoriteIds = ObserveFavoriteIdsUseCase(favoritesRepository),
         setStationFavorite = SetStationFavoriteUseCase(favoritesRepository),
-        settingsRepository = settingsRepository,
+        defaultCountryRepository = defaultCountryRepository,
         savedStateHandle = savedStateHandle,
     )
+
+    private fun defaultCountryRepository(country: Country?) =
+        object : DefaultCountryRepository {
+            override fun observeDefaultCountry(): Flow<Country?> = flowOf(country)
+        }
 
     private fun SearchViewModel.subscribed(testScope: TestScope): SearchViewModel =
         apply { testScope.backgroundScope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { uiState.collect {} } }

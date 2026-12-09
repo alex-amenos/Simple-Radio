@@ -47,7 +47,7 @@ import com.alxnophis.simpleradio.core.ui.composable.CoreEmptyState
 import com.alxnophis.simpleradio.core.ui.theme.mediumPadding
 import com.alxnophis.simpleradio.core.ui.theme.smallPadding
 import com.alxnophis.simpleradio.countryselector.R
-import com.alxnophis.simpleradio.countryselector.data.model.Country
+import com.alxnophis.simpleradio.core.model.Country
 import com.alxnophis.simpleradio.countryselector.ui.contract.CountrySelectorEvent
 import com.alxnophis.simpleradio.countryselector.ui.contract.CountrySelectorStatus
 import com.alxnophis.simpleradio.countryselector.ui.contract.CountrySelectorUiState

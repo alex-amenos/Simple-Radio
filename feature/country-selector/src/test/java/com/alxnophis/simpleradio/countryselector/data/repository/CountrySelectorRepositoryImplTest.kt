@@ -3,7 +3,7 @@ package com.alxnophis.simpleradio.countryselector.data.repository
 import arrow.core.Either
 import com.alxnophis.simpleradio.api.radiobrowser.RadioBrowserSearchService
 import com.alxnophis.simpleradio.api.radiobrowser.model.CountryApiModel
-import com.alxnophis.simpleradio.countryselector.data.model.Country
+import com.alxnophis.simpleradio.core.model.Country
 import kotlinx.coroutines.test.runTest
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.jupiter.api.Test

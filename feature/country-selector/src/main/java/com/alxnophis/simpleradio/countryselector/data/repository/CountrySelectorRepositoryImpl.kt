@@ -4,7 +4,7 @@ import arrow.core.Either
 import arrow.retrofit.adapter.either.networkhandling.CallError
 import com.alxnophis.simpleradio.api.radiobrowser.RadioBrowserSearchService
 import com.alxnophis.simpleradio.api.radiobrowser.model.CountryApiModel
-import com.alxnophis.simpleradio.countryselector.data.model.Country
+import com.alxnophis.simpleradio.core.model.Country
 
 internal class CountrySelectorRepositoryImpl(
     private val service: RadioBrowserSearchService,

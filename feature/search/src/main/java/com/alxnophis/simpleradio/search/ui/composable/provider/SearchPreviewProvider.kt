@@ -1,7 +1,7 @@
 package com.alxnophis.simpleradio.search.ui.composable.provider
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import com.alxnophis.simpleradio.search.data.model.Country
+import com.alxnophis.simpleradio.core.model.Country
 import com.alxnophis.simpleradio.search.ui.contract.SearchStatus
 import com.alxnophis.simpleradio.search.ui.contract.SearchUiState
 import com.alxnophis.simpleradio.search.ui.model.SearchStationUiModel
