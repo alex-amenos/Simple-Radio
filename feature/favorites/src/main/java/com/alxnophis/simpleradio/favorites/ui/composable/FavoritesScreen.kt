@@ -42,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,7 +81,7 @@ internal fun FavoritesScreen(
     onStationSelected: (stations: List<FavoriteStation>, index: Int) -> Unit,
     handleEvent: (FavoritesEvent) -> Unit,
 ) {
-    var stationIdToConfirm by remember { mutableStateOf<String?>(null) }
+    var stationIdToConfirm by rememberSaveable { mutableStateOf<String?>(null) }
     val bottomOverlay = LocalBottomOverlayPadding.current
 
     Scaffold(

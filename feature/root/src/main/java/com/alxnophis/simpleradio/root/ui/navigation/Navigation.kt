@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -57,10 +57,12 @@ fun Navigation(
     val customDirective = calculatePaneScaffoldDirective(adaptiveInfo).copy(horizontalPartitionSpacerSize = 0.dp)
     val listDetailStrategy = rememberListDetailSceneStrategy<Any>(directive = customDirective)
 
-    var searchCountryResult by remember { mutableStateOf<Country?>(null) }
-    var hasNewSearchCountry by remember { mutableStateOf(false) }
-    var settingsCountryResult by remember { mutableStateOf<Pair<String?, String?>?>(null) }
-    var hasNewSettingsCountry by remember { mutableStateOf(false) }
+    // Saveable, like the back stack: after recreation or process death a selection that was not consumed yet must survive.
+    // Country is Parcelable and Pair is Serializable, so no custom Saver is needed.
+    var searchCountryResult by rememberSaveable { mutableStateOf<Country?>(null) }
+    var hasNewSearchCountry by rememberSaveable { mutableStateOf(false) }
+    var settingsCountryResult by rememberSaveable { mutableStateOf<Pair<String?, String?>?>(null) }
+    var hasNewSettingsCountry by rememberSaveable { mutableStateOf(false) }
 
     fun showRadioPlayer() {
         if (backStack.last() is Route.RadioPlayer) return
