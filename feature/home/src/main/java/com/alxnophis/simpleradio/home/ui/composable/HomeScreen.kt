@@ -76,7 +76,6 @@ internal fun HomeScreen(
             navigationBarItemColors = navigationBarItemColors(),
             navigationRailItemColors = navigationRailItemColors(),
         )
-    val labels = HomeTab.entries.associateWith { stringResource(it.labelRes()) }
     NavigationSuiteScaffold(
         modifier = Modifier.fillMaxSize(),
         layoutType =
@@ -91,7 +90,7 @@ internal fun HomeScreen(
                     selected = uiState.selectedTab == tab,
                     onClick = { handleEvent(HomeEvent.SelectTab(tab)) },
                     icon = { Icon(imageVector = tab.icon(), contentDescription = null) },
-                    label = { Text(text = labels.getValue(tab)) },
+                    label = { Text(text = stringResource(tab.labelRes())) },
                     colors = itemColors,
                     modifier =
                         Modifier

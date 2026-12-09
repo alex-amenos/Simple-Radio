@@ -1,5 +1,6 @@
 package com.alxnophis.simpleradio.countryselector.ui.viewmodel
 
+import arrow.core.Either
 import arrow.core.left
 import arrow.core.right
 import com.alxnophis.simpleradio.core.model.Country
@@ -9,6 +10,7 @@ import com.alxnophis.simpleradio.countryselector.ui.contract.CountrySelectorEven
 import com.alxnophis.simpleradio.countryselector.ui.contract.CountrySelectorStatus
 import com.alxnophis.simpleradio.testing.base.BaseViewModelUnitTest
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.jupiter.api.Test
@@ -72,6 +74,36 @@ internal class CountrySelectorViewModelTest : BaseViewModelUnitTest() {
 
             viewModel.uiState.value.countries shouldBeEqualTo emptyList()
             viewModel.uiState.value.status shouldBeEqualTo CountrySelectorStatus.Empty
+        }
+
+    @Test
+    fun `GIVEN a load in flight WHEN retry THEN the first load is cancelled and only the new one updates the state`() =
+        runTest {
+            var calls = 0
+            var firstLoadCancelled = false
+            val repository =
+                object : CountrySelectorRepository {
+                    override suspend fun getCountries(): Either<CountrySelectorError, List<Country>> {
+                        calls++
+                        if (calls == 1) {
+                            try {
+                                awaitCancellation()
+                            } finally {
+                                firstLoadCancelled = true
+                            }
+                        }
+                        return countries.right()
+                    }
+                }
+            val viewModel = CountrySelectorViewModel(repository)
+            testScheduler.advanceUntilIdle()
+
+            viewModel.handleEvent(CountrySelectorEvent.Retry)
+            testScheduler.advanceUntilIdle()
+
+            firstLoadCancelled shouldBeEqualTo true
+            viewModel.uiState.value.status shouldBeEqualTo CountrySelectorStatus.Content
+            viewModel.uiState.value.countries shouldBeEqualTo countries
         }
 
     @Test

@@ -37,7 +37,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.koin.androidx.compose.koinViewModel
 import com.alxnophis.simpleradio.core.ui.composable.CoreStationIcon
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.radioplayer.R
@@ -45,6 +44,7 @@ import com.alxnophis.simpleradio.radioplayer.playback.RadioPlaybackStatus
 import com.alxnophis.simpleradio.radioplayer.ui.contract.RadioPlayerBarEvent
 import com.alxnophis.simpleradio.radioplayer.ui.contract.RadioPlayerBarUiState
 import com.alxnophis.simpleradio.radioplayer.ui.viewmodel.RadioPlayerBarViewModel
+import org.koin.androidx.compose.koinViewModel
 
 internal val MINI_PLAYER_MAX_WIDTH = 400.dp
 private val MINI_PLAYER_HEIGHT = 64.dp

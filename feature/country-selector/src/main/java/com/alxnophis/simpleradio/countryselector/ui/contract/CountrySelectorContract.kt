@@ -2,9 +2,9 @@ package com.alxnophis.simpleradio.countryselector.ui.contract
 
 import androidx.compose.runtime.Immutable
 import arrow.optics.optics
+import com.alxnophis.simpleradio.core.model.Country
 import com.alxnophis.simpleradio.core.ui.viewmodel.UiEvent
 import com.alxnophis.simpleradio.core.ui.viewmodel.UiState
-import com.alxnophis.simpleradio.core.model.Country
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 

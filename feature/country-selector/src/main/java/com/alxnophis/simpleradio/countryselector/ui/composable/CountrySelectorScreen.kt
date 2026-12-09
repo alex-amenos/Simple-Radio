@@ -125,7 +125,12 @@ internal fun CountrySelectorScreen(
                 HorizontalDivider()
             }
 
-            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            Box(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+            ) {
                 when (uiState.status) {
                     CountrySelectorStatus.Loading -> {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import com.alxnophis.simpleradio.kotlin.constants.EMPTY
 import com.alxnophis.simpleradio.kotlin.constants.ZERO_INT
+import timber.log.Timber
 
 fun Context.getVersionName(): String =
     try {
@@ -17,7 +18,7 @@ fun Context.getVersionName(): String =
             }
         packageInfo.versionName ?: EMPTY
     } catch (e: PackageManager.NameNotFoundException) {
-        e.printStackTrace()
+        Timber.w(e, "Package info not found for $packageName")
         EMPTY
     }
 

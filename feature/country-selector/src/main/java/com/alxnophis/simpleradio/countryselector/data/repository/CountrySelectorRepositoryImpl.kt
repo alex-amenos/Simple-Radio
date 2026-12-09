@@ -10,10 +10,16 @@ import com.alxnophis.simpleradio.api.radiobrowser.RadioBrowserSearchService
 import com.alxnophis.simpleradio.api.radiobrowser.model.CountryApiModel
 import com.alxnophis.simpleradio.core.model.Country
 import com.alxnophis.simpleradio.countryselector.data.model.CountrySelectorError
+import java.text.Collator
+import java.util.Locale
 
 internal class CountrySelectorRepositoryImpl(
     private val service: RadioBrowserSearchService,
 ) : CountrySelectorRepository {
+    // Same collation the Favorites screen uses, so accented names sort the same way on both screens.
+    private val collator: Collator
+        get() = Collator.getInstance(Locale.getDefault()).apply { strength = Collator.PRIMARY }
+
     override suspend fun getCountries(): Either<CountrySelectorError, List<Country>> =
         service
             .getCountries()
@@ -21,7 +27,7 @@ internal class CountrySelectorRepositoryImpl(
                 countries
                     .mapNotNull { it.toCountryOrNull() }
                     .distinctBy { it.code }
-                    .sortedBy { it.name.lowercase() }
+                    .sortedWith { first, second -> collator.compare(first.name, second.name) }
             }.mapLeft { error -> error.toCountrySelectorError() }
 
     private fun CallError.toCountrySelectorError(): CountrySelectorError =

@@ -36,6 +36,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 internal const val SEARCH_DEBOUNCE_MILLIS = 400L
 internal const val KEY_SEARCH_REQUEST = "search_request"
+private const val STOP_TIMEOUT_MILLIS = 5_000L
 
 /** Longest the very first search waits for the default country before it goes out without one. */
 internal const val DEFAULT_COUNTRY_TIMEOUT_MILLIS = 2_000L
@@ -107,7 +108,7 @@ internal class SearchViewModel(
             )
         }.stateIn(
             scope = viewModelScope,
-            started = SharingStarted.Lazily,
+            started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
             initialValue = SearchUiState.initialState.copy(query = request.value.query, selectedCountry = request.value.country),
         )
 

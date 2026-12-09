@@ -88,6 +88,7 @@ import com.alxnophis.simpleradio.radioplayer.ui.contract.RadioPlayerUiState
 import com.alxnophis.simpleradio.radioplayer.ui.viewmodel.RadioPlayerViewModel
 import org.koin.androidx.compose.koinViewModel
 
+private val SLEEP_TIMER_OPTIONS_MINUTES = listOf(15, 30, 60)
 private const val ICON_RATIO = 0.6f
 private const val TITLE_MAX_LINES = 2
 private const val LANDSCAPE_ICON_HEIGHT_RATIO = 0.4f
@@ -605,7 +606,7 @@ private fun SleepTimerSheet(
                 style = MaterialTheme.typography.titleLarge,
             )
             Spacer(modifier = Modifier.height(8.dp))
-            listOf(15, 30, 60).forEach { minutes ->
+            SLEEP_TIMER_OPTIONS_MINUTES.forEach { minutes ->
                 OutlinedButton(
                     onClick = { onSelect(minutes) },
                     modifier = Modifier.fillMaxWidth(),

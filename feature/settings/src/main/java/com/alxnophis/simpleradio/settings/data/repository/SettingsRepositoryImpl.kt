@@ -64,7 +64,17 @@ internal class SettingsRepositoryImpl(
                 if (cause !is IOException) throw cause
                 Timber.e(cause, "Failed to read settings preferences, using defaults")
                 emit(SettingsPreferences.default)
-            }.onEach { AppNightModeManager.save(context, it.themeOption.toAppNightMode()) }
+            }.onEach { saveNightModeIfChanged(it.themeOption.toAppNightMode()) }
+
+    @Volatile
+    private var lastSavedNightMode: AppNightMode? = null
+
+    /** Every collector of the settings flow passes through here, so only the first emission of a new mode touches SharedPreferences. */
+    private fun saveNightModeIfChanged(nightMode: AppNightMode) {
+        if (nightMode == lastSavedNightMode) return
+        AppNightModeManager.save(context, nightMode)
+        lastSavedNightMode = nightMode
+    }
 
     private suspend inline fun updatePreference(
         crossinline update: (SettingsPreferences) -> SettingsPreferences,
@@ -84,7 +94,7 @@ internal class SettingsRepositoryImpl(
             it.copy(themeOption = themeOption)
         }.onRight {
             val nightMode = themeOption.toAppNightMode()
-            AppNightModeManager.save(context, nightMode)
+            saveNightModeIfChanged(nightMode)
             AppNightModeManager.apply(context, nightMode)
         }
 

@@ -14,6 +14,7 @@ import org.amshove.kluent.shouldBeEqualTo
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import java.util.Locale
 
 internal class CountrySelectorRepositoryImplTest {
     @Test
@@ -43,6 +44,39 @@ internal class CountrySelectorRepositoryImplTest {
                         Country(code = "ES", name = "Spain"),
                     ),
                 )
+        }
+
+    @Test
+    fun `GIVEN accented names WHEN getCountries THEN they sort by their base letters like the favorites screen`() =
+        runTest {
+            val service =
+                mock<RadioBrowserSearchService> {
+                    onBlocking { getCountries() } doReturn
+                        Either.Right(
+                            listOf(
+                                CountryApiModel(name = "Zimbabwe", isoCode = "ZW", stationCount = 1),
+                                CountryApiModel(name = "Albania", isoCode = "AL", stationCount = 1),
+                                CountryApiModel(name = "Åland", isoCode = "AX", stationCount = 1),
+                            ),
+                        )
+                }
+            val previousLocale = Locale.getDefault()
+            Locale.setDefault(Locale.US)
+
+            try {
+                val result = CountrySelectorRepositoryImpl(service).getCountries()
+
+                result shouldBeEqualTo
+                    Either.Right(
+                        listOf(
+                            Country(code = "AX", name = "Åland"),
+                            Country(code = "AL", name = "Albania"),
+                            Country(code = "ZW", name = "Zimbabwe"),
+                        ),
+                    )
+            } finally {
+                Locale.setDefault(previousLocale)
+            }
         }
 
     @Test

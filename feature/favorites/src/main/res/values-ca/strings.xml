@@ -5,4 +5,5 @@
     <string name="favorites_remove_prompt">Voleu eliminar l\'emissora?</string>
     <string name="favorites_remove_confirm">Eliminar</string>
     <string name="favorites_remove_cancel">Cancel·lar</string>
+    <string name="favorites_bitrate_kbps">%1$d kbps</string>
 </resources>

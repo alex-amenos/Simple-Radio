@@ -90,7 +90,13 @@ internal fun FavoritesScreen(
     ) { innerPadding ->
         when (uiState.status) {
             FavoritesStatus.Loading -> {
-                Box(Modifier.padding(innerPadding).fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier =
+                        Modifier
+                            .padding(innerPadding)
+                            .fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
                     CircularProgressIndicator()
                 }
             }
@@ -106,7 +112,10 @@ internal fun FavoritesScreen(
             FavoritesStatus.Content -> {
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 150.dp),
-                    modifier = Modifier.padding(innerPadding).fillMaxSize(),
+                    modifier =
+                        Modifier
+                            .padding(innerPadding)
+                            .fillMaxSize(),
                     contentPadding =
                         PaddingValues(
                             start = mediumPadding,
@@ -212,7 +221,11 @@ private fun FavoriteStationItem(
                         overflow = TextOverflow.Ellipsis,
                         color = Color.White,
                     )
-                    val details = listOfNotNull(station.country, station.codec, station.bitrate?.let { "$it kbps" }).joinToString(" · ")
+                    val bitrateText = station.bitrate?.let { stringResource(R.string.favorites_bitrate_kbps, it) }
+                    val details =
+                        remember(station.country, station.codec, bitrateText) {
+                            listOfNotNull(station.country, station.codec, bitrateText).joinToString(" · ")
+                        }
                     if (details.isNotEmpty()) {
                         Text(
                             text = details,
@@ -281,7 +294,10 @@ private fun FavoriteStationItem(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Column(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
