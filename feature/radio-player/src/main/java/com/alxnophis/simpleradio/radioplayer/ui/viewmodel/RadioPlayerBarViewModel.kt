@@ -49,6 +49,12 @@ internal class RadioPlayerBarViewModel(
         }
     }
 
+    // Playback keeps running in PlaybackService; the controller reconnects on the next command or connect().
+    override fun onCleared() {
+        player.release()
+        super.onCleared()
+    }
+
     private fun RadioPlayerSnapshot.toUiState(): RadioPlayerBarUiState {
         val hasStation = stationId != null || !stationName.isNullOrBlank()
         val isVisible = hasStation && status != RadioPlaybackStatus.Idle
