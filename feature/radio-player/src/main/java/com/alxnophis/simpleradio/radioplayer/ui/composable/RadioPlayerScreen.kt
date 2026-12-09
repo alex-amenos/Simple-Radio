@@ -64,8 +64,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -380,7 +384,8 @@ private fun ErrorBanner(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier,
+        // A polite live region makes screen readers announce the banner when it appears.
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.errorContainer,
     ) {
@@ -475,8 +480,12 @@ private fun PlayPauseButton(
     ) {
         when {
             uiState.status == RadioPlaybackStatus.Buffering -> {
+                val connecting = stringResource(R.string.radioplayer_status_connecting)
                 CircularProgressIndicator(
-                    modifier = Modifier.size(44.dp),
+                    modifier =
+                        Modifier
+                            .size(44.dp)
+                            .semantics { contentDescription = connecting },
                     color = MaterialTheme.colorScheme.primary,
                 )
             }

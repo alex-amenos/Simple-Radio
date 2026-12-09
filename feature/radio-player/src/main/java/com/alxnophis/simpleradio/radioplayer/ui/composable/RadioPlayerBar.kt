@@ -14,9 +14,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,6 +31,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -134,17 +138,32 @@ private fun RadioPlayerBarContent(
             contentAlignment = Alignment.Center,
         ) {
             if (uiState.status == RadioPlaybackStatus.Buffering) {
+                val connecting = stringResource(R.string.radioplayer_status_connecting)
                 CircularProgressIndicator(
-                    modifier = Modifier.size(PROGRESS_INDICATOR_SIZE),
+                    modifier =
+                        Modifier
+                            .size(PROGRESS_INDICATOR_SIZE)
+                            .semantics { contentDescription = connecting },
                     strokeWidth = 2.5.dp,
                     color = MaterialTheme.colorScheme.primary,
                 )
             } else {
                 val isPlaying = uiState.status == RadioPlaybackStatus.Playing
-                val icon = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow
+                // A failed stream must not look like a paused one: tapping it retries, so it shows a retry icon in the error colour.
+                val isError = uiState.status == RadioPlaybackStatus.Error
+                val icon =
+                    when {
+                        isError -> Icons.Rounded.Refresh
+                        isPlaying -> Icons.Rounded.Pause
+                        else -> Icons.Rounded.PlayArrow
+                    }
                 val contentDesc =
                     stringResource(
-                        if (isPlaying) R.string.radioplayer_pause else R.string.radioplayer_play,
+                        when {
+                            isError -> R.string.radioplayer_retry
+                            isPlaying -> R.string.radioplayer_pause
+                            else -> R.string.radioplayer_play
+                        },
                     )
                 val haptic = LocalHapticFeedback.current
                 IconButton(
@@ -160,6 +179,7 @@ private fun RadioPlayerBarContent(
                     Icon(
                         imageVector = icon,
                         contentDescription = contentDesc,
+                        tint = if (isError) MaterialTheme.colorScheme.error else LocalContentColor.current,
                     )
                 }
             }
