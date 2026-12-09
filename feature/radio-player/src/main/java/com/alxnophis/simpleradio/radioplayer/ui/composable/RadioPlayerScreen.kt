@@ -55,9 +55,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -330,13 +330,6 @@ private fun PlaybackStatusChip(status: RadioPlaybackStatus) {
             RadioPlaybackStatus.Paused -> stringResource(R.string.radioplayer_status_paused)
             else -> stringResource(R.string.radioplayer_status_connecting)
         }
-    val pulseAlpha by rememberInfiniteTransition(label = "livePulse").animateFloat(
-        initialValue = 1f,
-        targetValue = 0.25f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 700), RepeatMode.Reverse),
-        label = "livePulseAlpha",
-    )
-    val dotAlpha = if (status == RadioPlaybackStatus.Playing) pulseAlpha else 1f
     Surface(
         shape = RoundedCornerShape(50),
         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -346,19 +339,39 @@ private fun PlaybackStatusChip(status: RadioPlaybackStatus) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(8.dp)
-                        .alpha(dotAlpha)
-                        .background(MaterialTheme.colorScheme.primary, CircleShape),
-            )
+            StatusDot(pulsing = status == RadioPlaybackStatus.Playing)
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
         }
+    }
+}
+
+/**
+ * The infinite transition only exists while [pulsing], and its value is read in a graphics layer, so the dot animates without
+ * recomposing the chip on every frame.
+ */
+@Composable
+private fun StatusDot(pulsing: Boolean) {
+    val dotModifier = Modifier.size(8.dp)
+    if (pulsing) {
+        val pulseAlpha =
+            rememberInfiniteTransition(label = "livePulse").animateFloat(
+                initialValue = 1f,
+                targetValue = 0.25f,
+                animationSpec = infiniteRepeatable(tween(durationMillis = 700), RepeatMode.Reverse),
+                label = "livePulseAlpha",
+            )
+        Box(
+            modifier =
+                dotModifier
+                    .graphicsLayer { alpha = pulseAlpha.value }
+                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+        )
+    } else {
+        Box(modifier = dotModifier.background(MaterialTheme.colorScheme.primary, CircleShape))
     }
 }
 
