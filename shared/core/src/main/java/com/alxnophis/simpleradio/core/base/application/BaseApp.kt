@@ -26,11 +26,12 @@ open class BaseApp(
 ) : Application() {
     override fun onCreate() {
         super.onCreate()
+        // StrictMode comes first so the synchronous SharedPreferences read in applySaved is visible in debug builds.
+        initStrictMode()
         AppNightModeManager.applySaved(this)
         initKoin()
         initLogger()
         initNotificationChannels()
-        initStrictMode()
     }
 
     protected open fun getFeatureModules(): List<Module> = emptyList()

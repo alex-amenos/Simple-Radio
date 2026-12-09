@@ -33,6 +33,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        PlaybackServiceState.isRunning = true
         val audioAttributes =
             AudioAttributes
                 .Builder()
@@ -63,6 +64,7 @@ class PlaybackService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
 
     override fun onDestroy() {
+        PlaybackServiceState.isRunning = false
         sleepTimer.cancel()
         serviceScope.cancel()
         mediaSession?.run {
