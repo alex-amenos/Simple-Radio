@@ -6,7 +6,6 @@ android {
 }
 
 dependencies {
-    implementation project(Modules.SHARED_API)
     implementation libs.androidx.annotations
     implementation libs.androidx.activity
     implementation libs.androidx.appcompat
@@ -14,8 +13,6 @@ dependencies {
     implementation libs.androidx.arch.core.runtime
     implementation libs.androidx.core.ktx
     implementation libs.androidx.core.splashscreen
-    implementation libs.androidx.lifecycle.extension
-    implementation libs.androidx.lifecycle.common
     implementation libs.androidx.lifecycle.runtime
     implementation libs.androidx.lifecycle.viewmodel
     implementation libs.coil
