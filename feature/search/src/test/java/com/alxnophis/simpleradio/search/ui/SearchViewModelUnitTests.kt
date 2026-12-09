@@ -14,6 +14,7 @@ import com.alxnophis.simpleradio.search.domain.usecase.SearchStationsUseCase
 import com.alxnophis.simpleradio.search.domain.usecase.SetStationFavoriteUseCase
 import com.alxnophis.simpleradio.search.ui.contract.SearchEvent
 import com.alxnophis.simpleradio.search.ui.contract.SearchStatus
+import com.alxnophis.simpleradio.search.ui.viewmodel.DEFAULT_COUNTRY_TIMEOUT_MILLIS
 import com.alxnophis.simpleradio.search.ui.viewmodel.KEY_SEARCH_REQUEST
 import com.alxnophis.simpleradio.search.ui.viewmodel.SEARCH_DEBOUNCE_MILLIS
 import com.alxnophis.simpleradio.search.ui.viewmodel.SearchRequest
@@ -29,6 +30,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -113,6 +115,17 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
             testScheduler.advanceUntilIdle()
 
             viewModel.uiState.value shouldBeEqualTo contentState(station)
+        }
+
+    @Test
+    fun `GIVEN no connection WHEN searching THEN offline status is shown`() =
+        runTest {
+            searchRepository.stations = SearchError.NetworkUnavailable.left()
+
+            val viewModel = viewModelMother().subscribed(this)
+            testScheduler.advanceUntilIdle()
+
+            viewModel.uiState.value shouldBeEqualTo SearchUiState.initialState.copy(status = SearchStatus.Offline)
         }
 
     @Test
@@ -224,6 +237,51 @@ internal class SearchViewModelUnitTests : BaseViewModelUnitTest() {
             testScheduler.advanceUntilIdle()
 
             viewModel.uiState.value shouldBeEqualTo contentState(station, selectedCountry = Country("ES", "Spain"), country = null)
+        }
+
+    @Test
+    fun `GIVEN a default country WHEN the first search runs THEN it is filtered by that country and no worldwide request is sent`() =
+        runTest {
+            val defaultCountryRepository = defaultCountryRepository(Country(code = "ES", name = "Spain"))
+
+            viewModelMother(defaultCountryRepository = defaultCountryRepository).subscribed(this)
+            testScheduler.advanceUntilIdle()
+
+            searchRepository.queries shouldBeEqualTo listOf("" to "ES")
+        }
+
+    @Test
+    fun `GIVEN a default country that is slow to load WHEN the first search is requested THEN it waits for it`() =
+        runTest {
+            val defaultCountryFlow = MutableSharedFlow<Country?>()
+            val defaultCountryRepository =
+                object : DefaultCountryRepository {
+                    override fun observeDefaultCountry(): Flow<Country?> = defaultCountryFlow
+                }
+
+            viewModelMother(defaultCountryRepository = defaultCountryRepository).subscribed(this)
+            testScheduler.advanceTimeBy(DEFAULT_COUNTRY_TIMEOUT_MILLIS / 2)
+            searchRepository.queries shouldBeEqualTo emptyList<Pair<String, String?>>()
+
+            defaultCountryFlow.emit(Country(code = "FR", name = "France"))
+            testScheduler.advanceUntilIdle()
+
+            searchRepository.queries shouldBeEqualTo listOf("" to "FR")
+        }
+
+    @Test
+    fun `GIVEN a default country that never loads WHEN the timeout passes THEN the search goes out without a country`() =
+        runTest {
+            val defaultCountryRepository =
+                object : DefaultCountryRepository {
+                    override fun observeDefaultCountry(): Flow<Country?> = MutableSharedFlow()
+                }
+
+            viewModelMother(defaultCountryRepository = defaultCountryRepository).subscribed(this)
+            testScheduler.advanceTimeBy(DEFAULT_COUNTRY_TIMEOUT_MILLIS + 1)
+            testScheduler.advanceUntilIdle()
+
+            searchRepository.queries shouldBeEqualTo listOf("" to null)
         }
 
     private fun viewModelMother(

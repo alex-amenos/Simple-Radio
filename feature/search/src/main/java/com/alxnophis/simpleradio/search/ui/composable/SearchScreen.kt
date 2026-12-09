@@ -269,6 +269,28 @@ private fun SearchFilters(
 }
 
 @Composable
+private fun SearchErrorState(
+    message: String,
+    onRetry: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        CoreEmptyState(
+            icon = Icons.Filled.CloudOff,
+            message = message,
+            modifier = Modifier.weight(1f),
+        )
+        Button(onClick = onRetry) {
+            Text(text = stringResource(R.string.search_retry))
+        }
+        Spacer(modifier = Modifier.height(mediumPadding + LocalBottomOverlayPadding.current))
+    }
+}
+
+@Composable
 private fun SearchResults(
     uiState: SearchUiState,
     listState: LazyListState,
@@ -292,22 +314,12 @@ private fun SearchResults(
             )
         }
 
+        SearchStatus.Offline -> {
+            SearchErrorState(message = stringResource(R.string.search_error), onRetry = { handleEvent(SearchEvent.Retry) })
+        }
+
         SearchStatus.Error -> {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                CoreEmptyState(
-                    icon = Icons.Filled.CloudOff,
-                    message = stringResource(R.string.search_error),
-                    modifier = Modifier.weight(1f),
-                )
-                Button(onClick = { handleEvent(SearchEvent.Retry) }) {
-                    Text(text = stringResource(R.string.search_retry))
-                }
-                Spacer(modifier = Modifier.height(mediumPadding + LocalBottomOverlayPadding.current))
-            }
+            SearchErrorState(message = stringResource(R.string.search_error_server), onRetry = { handleEvent(SearchEvent.Retry) })
         }
 
         SearchStatus.Content -> {

@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alxnophis.simpleradio.core.model.DefaultCountryRepository
+import com.alxnophis.simpleradio.search.data.model.SearchError
 import com.alxnophis.simpleradio.search.domain.usecase.ObserveFavoriteIdsUseCase
 import com.alxnophis.simpleradio.search.domain.usecase.SearchStationsUseCase
 import com.alxnophis.simpleradio.search.domain.usecase.SetStationFavoriteUseCase
@@ -19,18 +20,25 @@ import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 internal const val SEARCH_DEBOUNCE_MILLIS = 400L
 internal const val KEY_SEARCH_REQUEST = "search_request"
+
+/** Longest the very first search waits for the default country before it goes out without one. */
+internal const val DEFAULT_COUNTRY_TIMEOUT_MILLIS = 2_000L
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class SearchViewModel(
@@ -42,16 +50,33 @@ internal class SearchViewModel(
 ) : ViewModel() {
     private val isInitialLaunch: Boolean = !savedStateHandle.contains(KEY_SEARCH_REQUEST)
 
+    /**
+     * False only on a fresh launch, until the default country from the settings has been applied (or given up on). The first search waits
+     * for it, so a worldwide request is never sent just to be cancelled when the default country arrives.
+     */
+    private val defaultCountryResolved = MutableStateFlow(!isInitialLaunch)
+
     private val request: StateFlow<SearchRequest> = savedStateHandle.getStateFlow(KEY_SEARCH_REQUEST, SearchRequest())
 
-    private val results: Flow<SearchResults> = request.flatMapLatest { current -> search(current) }
+    private val results: Flow<SearchResults> =
+        flow {
+            defaultCountryResolved.first { it }
+            emitAll(request.flatMapLatest { current -> search(current) })
+        }
 
     init {
         if (isInitialLaunch) {
             viewModelScope.launch {
-                val defaultCountry = defaultCountryRepository.observeDefaultCountry().firstOrNull()
-                if (defaultCountry != null && request.value.country == null) {
-                    updateRequest { copy(country = defaultCountry) }
+                try {
+                    val defaultCountry =
+                        withTimeoutOrNull(DEFAULT_COUNTRY_TIMEOUT_MILLIS) {
+                            defaultCountryRepository.observeDefaultCountry().firstOrNull()
+                        }
+                    if (defaultCountry != null && request.value.country == null) {
+                        updateRequest { copy(country = defaultCountry) }
+                    }
+                } finally {
+                    defaultCountryResolved.value = true
                 }
             }
         }
@@ -113,10 +138,16 @@ internal class SearchViewModel(
             emit(SearchResults(SearchStatus.Loading))
             emit(
                 searchStations(name = searchRequest.query, countryCode = searchRequest.country?.code).fold(
-                    { SearchResults(SearchStatus.Error) },
+                    { error -> SearchResults(error.toStatus()) },
                     { stations -> stations.toSearchResults(filteredByCountry = searchRequest.country != null) },
                 ),
             )
+        }
+
+    private fun SearchError.toStatus(): SearchStatus =
+        when (this) {
+            SearchError.NetworkUnavailable -> SearchStatus.Offline
+            SearchError.ServerError -> SearchStatus.Error
         }
 
     private fun updateRequest(reduce: SearchRequest.() -> SearchRequest) {
