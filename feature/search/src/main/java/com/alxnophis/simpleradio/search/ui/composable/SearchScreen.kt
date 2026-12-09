@@ -54,6 +54,11 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -216,21 +221,34 @@ private fun SearchFilters(
             singleLine = true,
         )
         Spacer(modifier = Modifier.height(smallPadding))
+        val countryLabel = stringResource(R.string.search_country_label)
+        val countryValue = selectedCountry?.name ?: stringResource(R.string.search_country_all)
         Box(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onSelectCountry),
+                    .clickable(
+                        onClickLabel = stringResource(R.string.search_cd_select_country),
+                        role = Role.Button,
+                        onClick = onSelectCountry,
+                    ),
         ) {
             OutlinedTextField(
-                value = selectedCountry?.name ?: stringResource(R.string.search_country_all),
+                value = countryValue,
                 onValueChange = {},
-                modifier = Modifier.fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clearAndSetSemantics {
+                            // The Box merges its children into one button node ("Country, Spain, button"), not a disabled edit field.
+                            contentDescription = countryLabel
+                            text = AnnotatedString(countryValue)
+                        },
                 enabled = false,
                 readOnly = true,
                 singleLine = true,
                 shape = SearchFieldShape,
-                label = { Text(text = stringResource(R.string.search_country_label)) },
+                label = { Text(text = countryLabel) },
                 trailingIcon = {
                     Icon(
                         imageVector = Icons.Filled.ArrowDropDown,
