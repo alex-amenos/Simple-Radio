@@ -15,7 +15,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.io.File
 import java.util.concurrent.TimeUnit
 
-class RadioBrowserRetrofitFactory(
+internal class RadioBrowserRetrofitFactory(
     context: Context,
 ) {
     private val userAgentInterceptor =

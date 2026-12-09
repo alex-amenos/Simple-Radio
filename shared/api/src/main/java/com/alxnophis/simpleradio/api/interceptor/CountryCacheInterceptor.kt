@@ -3,7 +3,7 @@ package com.alxnophis.simpleradio.api.interceptor
 import okhttp3.Interceptor
 import okhttp3.Response
 
-class CountryCacheInterceptor : Interceptor {
+internal class CountryCacheInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val response = chain.proceed(request)

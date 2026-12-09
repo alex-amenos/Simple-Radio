@@ -1,9 +1,14 @@
 package com.alxnophis.simpleradio.countryselector.data.repository
 
 import arrow.core.Either
+import arrow.core.left
+import arrow.retrofit.adapter.either.networkhandling.IOError
+import arrow.retrofit.adapter.either.networkhandling.UnexpectedCallError
+import com.alxnophis.simpleradio.api.exception.NoConnectivityException
 import com.alxnophis.simpleradio.api.radiobrowser.RadioBrowserSearchService
 import com.alxnophis.simpleradio.api.radiobrowser.model.CountryApiModel
 import com.alxnophis.simpleradio.core.model.Country
+import com.alxnophis.simpleradio.countryselector.data.model.CountrySelectorError
 import kotlinx.coroutines.test.runTest
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.jupiter.api.Test
@@ -38,5 +43,27 @@ internal class CountrySelectorRepositoryImplTest {
                         Country(code = "ES", name = "Spain"),
                     ),
                 )
+        }
+
+    @Test
+    fun `GIVEN api fails without connectivity WHEN getCountries THEN network unavailable is returned`() =
+        runTest {
+            val service =
+                mock<RadioBrowserSearchService> {
+                    onBlocking { getCountries() } doReturn IOError(NoConnectivityException()).left()
+                }
+
+            CountrySelectorRepositoryImpl(service).getCountries() shouldBeEqualTo CountrySelectorError.NetworkUnavailable.left()
+        }
+
+    @Test
+    fun `GIVEN api fails unexpectedly WHEN getCountries THEN server error is returned`() =
+        runTest {
+            val service =
+                mock<RadioBrowserSearchService> {
+                    onBlocking { getCountries() } doReturn UnexpectedCallError(RuntimeException()).left()
+                }
+
+            CountrySelectorRepositoryImpl(service).getCountries() shouldBeEqualTo CountrySelectorError.ServerError.left()
         }
 }
