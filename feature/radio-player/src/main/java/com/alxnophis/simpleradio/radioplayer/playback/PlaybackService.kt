@@ -45,6 +45,8 @@ class PlaybackService : MediaSessionService() {
                 .setAudioAttributes(audioAttributes, true)
                 .setLoadControl(RadioLoadControl.create())
                 .setHandleAudioBecomingNoisy(true)
+                // A radio stream plays with the screen off: hold the CPU and Wi-Fi awake only while it is playing.
+                .setWakeMode(C.WAKE_MODE_NETWORK)
                 .build()
         sleepTimer = RadioSleepTimer(serviceScope) { player.stop() }
         mediaSession =

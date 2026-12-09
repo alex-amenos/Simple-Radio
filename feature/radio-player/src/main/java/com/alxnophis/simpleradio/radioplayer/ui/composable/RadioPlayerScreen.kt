@@ -14,13 +14,15 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -113,7 +115,9 @@ internal fun RadioPlayerScreen(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surface),
+                .background(MaterialTheme.colorScheme.surface)
+                // The app draws edge to edge: keep every control clear of the system bars and the display cutout.
+                .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
         val useSideLayout = rememberShouldUseSideLayout()
         val landscapeIconSize = (maxHeight * LANDSCAPE_ICON_HEIGHT_RATIO).coerceIn(MIN_LANDSCAPE_ICON_SIZE, MAX_LANDSCAPE_ICON_SIZE)
@@ -138,7 +142,6 @@ internal fun RadioPlayerScreen(
             modifier =
                 Modifier
                     .align(Alignment.TopStart)
-                    .statusBarsPadding()
                     .padding(start = 16.dp, top = 8.dp),
         )
 
@@ -149,13 +152,11 @@ internal fun RadioPlayerScreen(
                     if (useSideLayout) {
                         Modifier
                             .align(Alignment.TopCenter)
-                            .statusBarsPadding()
                             .padding(top = 16.dp)
                             .widthIn(max = BANNER_MAX_WIDTH)
                     } else {
                         Modifier
                             .align(Alignment.TopCenter)
-                            .statusBarsPadding()
                             .padding(start = 80.dp, end = 24.dp, top = 16.dp)
                     },
             )
@@ -183,7 +184,6 @@ private fun RadioPlayerPortraitLayout(
         modifier =
             Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterVertically),
@@ -211,7 +211,6 @@ private fun RadioPlayerLandscapeLayout(
         modifier =
             Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(32.dp),
