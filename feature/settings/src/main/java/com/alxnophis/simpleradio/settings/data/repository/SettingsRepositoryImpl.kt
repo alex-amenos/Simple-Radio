@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.IOException
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStore
 import arrow.core.Either
 import arrow.core.Either.Companion.catch
@@ -13,9 +14,17 @@ import com.alxnophis.simpleradio.settings.data.model.SettingsPreferences
 import com.alxnophis.simpleradio.settings.data.model.SettingsPreferencesError
 import com.alxnophis.simpleradio.settings.data.model.SettingsPreferencesSerializer
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.onEach
+import timber.log.Timber
 
 internal typealias UpdatedSuccessfully = Unit
+
+internal val settingsCorruptionHandler =
+    ReplaceFileCorruptionHandler<SettingsPreferences> { cause ->
+        Timber.e(cause, "Settings preferences are corrupted, restoring defaults")
+        SettingsPreferences.default
+    }
 
 internal class SettingsRepositoryImpl(
     private val context: Context,
@@ -24,6 +33,7 @@ internal class SettingsRepositoryImpl(
     private val Context.dataStore: DataStore<SettingsPreferences> by dataStore(
         fileName = SETTINGS_PREFERENCES_FILE_NAME,
         serializer = serializer,
+        corruptionHandler = settingsCorruptionHandler,
         produceMigrations = {
             listOf(
                 object : DataMigration<SettingsPreferences> {
@@ -49,7 +59,12 @@ internal class SettingsRepositoryImpl(
         get() = context.dataStore.data
 
     override fun getSettingsFlow(): Flow<SettingsPreferences> =
-        settingsDataStoreData.onEach { AppNightModeManager.save(context, it.themeOption.toAppNightMode()) }
+        settingsDataStoreData
+            .catch { cause ->
+                if (cause !is IOException) throw cause
+                Timber.e(cause, "Failed to read settings preferences, using defaults")
+                emit(SettingsPreferences.default)
+            }.onEach { AppNightModeManager.save(context, it.themeOption.toAppNightMode()) }
 
     private suspend inline fun updatePreference(
         crossinline update: (SettingsPreferences) -> SettingsPreferences,

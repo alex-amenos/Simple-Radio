@@ -1,19 +1,27 @@
 package com.alxnophis.simpleradio.settings.data.model
 
 import androidx.datastore.core.CorruptionException
+import androidx.datastore.core.DataStoreFactory
 import com.alxnophis.simpleradio.core.base.crypto.Crypto
+import com.alxnophis.simpleradio.settings.data.repository.settingsCorruptionHandler
 import com.alxnophis.simpleradio.testing.base.BaseUnitTest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.util.Base64
 
 internal class SettingsPreferencesSerializerTest : BaseUnitTest() {
+    @TempDir
+    lateinit var tempDir: File
+
     private val serializer = SettingsPreferencesSerializer(ioDispatcher = testDispatcher)
 
     @AfterEach
@@ -121,5 +129,22 @@ internal class SettingsPreferencesSerializerTest : BaseUnitTest() {
             assertThrows<CorruptionException> {
                 serializer.readFrom(corruptInput)
             }
+        }
+
+    @Test
+    fun `GIVEN a corrupt settings file WHEN the data store is read THEN defaults are restored instead of failing`() =
+        runTest {
+            val settingsFile = File(tempDir, "settings_preferences")
+            settingsFile.writeText("not-valid-json-and-not-base64-payload!!!")
+            serializer.decryptPayload = { throw IllegalStateException("Decryption failed") }
+            val dataStore =
+                DataStoreFactory.create(
+                    serializer = serializer,
+                    corruptionHandler = settingsCorruptionHandler,
+                    scope = backgroundScope,
+                    produceFile = { settingsFile },
+                )
+
+            dataStore.data.first() shouldBeEqualTo SettingsPreferences.default
         }
 }
