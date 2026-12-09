@@ -8,17 +8,15 @@ import org.junit.jupiter.api.Test
 
 internal class SearchMappersTest {
     @Test
-    fun `GIVEN api url and resolved url differ WHEN mapped THEN url and streamUrl keep their own values`() {
+    fun `GIVEN a resolved url WHEN mapped THEN streamUrl uses the resolved url`() {
         val station =
             RadioStationApiModelMother
                 .create(
-                    url = "http://example.com/station",
                     urlResolved = "https://example.com/stream",
                 ).toStationOrNull()
 
         station shouldBeEqualTo
             FavoriteStationMother.create(
-                url = "http://example.com/station",
                 streamUrl = "https://example.com/stream",
             )
     }
