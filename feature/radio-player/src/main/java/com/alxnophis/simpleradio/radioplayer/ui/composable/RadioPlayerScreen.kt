@@ -72,6 +72,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.alxnophis.simpleradio.core.ui.adaptive.rememberShouldUseSideLayout
 import com.alxnophis.simpleradio.core.ui.composable.CoreStationIcon
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.radioplayer.R
@@ -114,10 +115,10 @@ internal fun RadioPlayerScreen(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.surface),
     ) {
-        val isLandscape = maxWidth > maxHeight
+        val useSideLayout = rememberShouldUseSideLayout()
         val landscapeIconSize = (maxHeight * LANDSCAPE_ICON_HEIGHT_RATIO).coerceIn(MIN_LANDSCAPE_ICON_SIZE, MAX_LANDSCAPE_ICON_SIZE)
         val onTimer = { showTimerSheet = true }
-        if (isLandscape) {
+        if (useSideLayout) {
             RadioPlayerLandscapeLayout(
                 uiState = uiState,
                 iconSize = landscapeIconSize,
@@ -145,7 +146,7 @@ internal fun RadioPlayerScreen(
             ErrorBanner(
                 onRetry = { handleEvent(RadioPlayerEvent.Retry) },
                 modifier =
-                    if (isLandscape) {
+                    if (useSideLayout) {
                         Modifier
                             .align(Alignment.TopCenter)
                             .statusBarsPadding()
