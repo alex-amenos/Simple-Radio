@@ -28,10 +28,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.CloudOff
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -401,7 +401,7 @@ private fun SearchStationItem(
             }
             IconButton(onClick = onToggleFavorite) {
                 Icon(
-                    imageVector = if (item.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                    imageVector = if (item.isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
                     contentDescription =
                         stringResource(
                             if (item.isFavorite) R.string.search_cd_remove_favorite else R.string.search_cd_add_favorite,

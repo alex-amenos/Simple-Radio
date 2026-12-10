@@ -11,9 +11,9 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -174,7 +174,7 @@ private fun HomeTab.labelRes(): Int =
 
 private fun HomeTab.icon(): ImageVector =
     when (this) {
-        HomeTab.Favorites -> Icons.Filled.Favorite
+        HomeTab.Favorites -> Icons.Filled.Star
         HomeTab.Search -> Icons.Filled.Search
         HomeTab.Settings -> Icons.Filled.Settings
     }

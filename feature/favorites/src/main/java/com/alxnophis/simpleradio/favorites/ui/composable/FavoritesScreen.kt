@@ -25,8 +25,8 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -102,7 +102,7 @@ internal fun FavoritesScreen(
 
             FavoritesStatus.Empty -> {
                 CoreEmptyState(
-                    icon = Icons.Filled.FavoriteBorder,
+                    icon = Icons.Filled.StarBorder,
                     message = stringResource(R.string.favorites_empty),
                     modifier = Modifier.padding(innerPadding),
                 )
@@ -265,7 +265,7 @@ private fun FavoriteStationItem(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)) // The prompt is announced when the confirmation appears.
+                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f))
                             .semantics { liveRegion = LiveRegionMode.Polite }
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
