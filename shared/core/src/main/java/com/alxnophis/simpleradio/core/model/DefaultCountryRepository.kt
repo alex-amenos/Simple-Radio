@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.Flow
  * Lives in `:shared:core` so features that only need to read it (Search) do not depend on the feature that owns the
  * preference (`:feature:settings`).
  */
-interface DefaultCountryRepository {
-    /** Emits the default country, or `null` when none is set. */
+fun interface DefaultCountryRepository {
     fun observeDefaultCountry(): Flow<Country?>
 }
