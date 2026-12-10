@@ -33,7 +33,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -121,8 +120,7 @@ internal fun FavoritesScreen(
                             start = mediumPadding,
                             top = mediumPadding,
                             end = mediumPadding,
-                            bottom =
-                                mediumPadding + bottomOverlay,
+                            bottom = mediumPadding + bottomOverlay,
                         ),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -178,8 +176,7 @@ private fun FavoriteStationItem(
         Box(modifier = Modifier.fillMaxSize()) {
             if (station.faviconUrl.isNullOrBlank()) {
                 StationFallback(modifier = Modifier.fillMaxSize())
-            } else {
-                // A plain AsyncImage is much cheaper than SubcomposeAsyncImage in a lazy grid: the fallback sits below it
+            } else { // A plain AsyncImage is much cheaper than SubcomposeAsyncImage in a lazy grid: the fallback sits below it
                 // and is dropped once the image has loaded.
                 var imageLoaded by remember(station.faviconUrl) { mutableStateOf(false) }
                 if (!imageLoaded) {
@@ -239,14 +236,15 @@ private fun FavoriteStationItem(
             }
 
             if (!isConfirmingRemove) {
-                // IconButton keeps the 48dp touch target and the button role; a miss would otherwise start the station.
-                IconButton(
-                    onClick = onRequestRemove,
+                Box(
                     modifier =
                         Modifier
                             .align(Alignment.TopStart)
                             .clip(RoundedCornerShape(bottomEnd = 12.dp))
-                            .background(Color.Black.copy(alpha = 0.5f)),
+                            .background(Color.Black.copy(alpha = 0.5f))
+                            .clickable(onClick = onRequestRemove)
+                            .size(48.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Delete,
@@ -267,8 +265,7 @@ private fun FavoriteStationItem(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f))
-                            // The prompt is announced when the confirmation appears.
+                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)) // The prompt is announced when the confirmation appears.
                             .semantics { liveRegion = LiveRegionMode.Polite }
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
