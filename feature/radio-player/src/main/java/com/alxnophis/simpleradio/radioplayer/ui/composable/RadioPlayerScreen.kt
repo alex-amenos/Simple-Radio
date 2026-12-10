@@ -122,7 +122,6 @@ internal fun RadioPlayerScreen(
             Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.surface)
-                // The app draws edge to edge: keep every control clear of the system bars and the display cutout.
                 .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
         val useSideLayout = rememberShouldUseSideLayout()
