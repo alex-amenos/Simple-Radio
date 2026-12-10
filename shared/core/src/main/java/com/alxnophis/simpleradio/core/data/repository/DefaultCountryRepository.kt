@@ -1,5 +1,6 @@
-package com.alxnophis.simpleradio.core.model
+package com.alxnophis.simpleradio.core.data.repository
 
+import com.alxnophis.simpleradio.core.model.Country
 import kotlinx.coroutines.flow.Flow
 
 /**

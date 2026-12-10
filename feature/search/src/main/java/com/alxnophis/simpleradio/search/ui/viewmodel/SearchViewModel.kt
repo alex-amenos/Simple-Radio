@@ -3,7 +3,7 @@ package com.alxnophis.simpleradio.search.ui.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.alxnophis.simpleradio.core.model.DefaultCountryRepository
+import com.alxnophis.simpleradio.core.data.repository.DefaultCountryRepository
 import com.alxnophis.simpleradio.search.data.model.SearchError
 import com.alxnophis.simpleradio.search.domain.usecase.ObserveFavoriteIdsUseCase
 import com.alxnophis.simpleradio.search.domain.usecase.SearchStationsUseCase

@@ -6,7 +6,7 @@ import arrow.core.Either
 import arrow.core.left
 import arrow.core.right
 import com.alxnophis.simpleradio.core.model.Country
-import com.alxnophis.simpleradio.core.model.DefaultCountryRepository
+import com.alxnophis.simpleradio.core.data.repository.DefaultCountryRepository
 import com.alxnophis.simpleradio.search.data.model.SearchError
 import com.alxnophis.simpleradio.search.data.repository.SearchStationsRepository
 import com.alxnophis.simpleradio.search.domain.usecase.ObserveFavoriteIdsUseCase

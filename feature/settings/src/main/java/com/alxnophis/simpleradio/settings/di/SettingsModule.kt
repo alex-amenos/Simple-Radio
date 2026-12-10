@@ -1,6 +1,6 @@
 package com.alxnophis.simpleradio.settings.di
 
-import com.alxnophis.simpleradio.core.model.DefaultCountryRepository
+import com.alxnophis.simpleradio.core.data.repository.DefaultCountryRepository
 import com.alxnophis.simpleradio.settings.data.model.SettingsPreferencesSerializer
 import com.alxnophis.simpleradio.settings.data.repository.DefaultCountryRepositoryImpl
 import com.alxnophis.simpleradio.settings.data.repository.SettingsRepository
