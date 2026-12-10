@@ -21,7 +21,15 @@ internal class MirrorFallbackInterceptor(
         var lastFailure: IOException? = null
         hosts.forEachIndexed { index, host ->
             val isLast = index == hosts.lastIndex
-            val request = original.newBuilder().url(original.url.newBuilder().host(host).build()).build()
+            val request =
+                original
+                    .newBuilder()
+                    .url(
+                        original.url
+                            .newBuilder()
+                            .host(host)
+                            .build(),
+                    ).build()
             try {
                 val response = chain.proceed(request)
                 if (response.code < SERVER_ERROR_MIN || isLast) return response
