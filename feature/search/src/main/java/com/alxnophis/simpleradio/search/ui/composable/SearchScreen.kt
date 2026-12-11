@@ -28,10 +28,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.CloudOff
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -54,6 +54,11 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -68,7 +73,7 @@ import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.core.ui.theme.mediumPadding
 import com.alxnophis.simpleradio.core.ui.theme.smallPadding
 import com.alxnophis.simpleradio.search.R
-import com.alxnophis.simpleradio.search.data.model.Country
+import com.alxnophis.simpleradio.core.model.Country
 import com.alxnophis.simpleradio.search.ui.composable.provider.SearchPreviewProvider
 import com.alxnophis.simpleradio.search.ui.contract.SearchEvent
 import com.alxnophis.simpleradio.search.ui.contract.SearchStatus
@@ -216,21 +221,34 @@ private fun SearchFilters(
             singleLine = true,
         )
         Spacer(modifier = Modifier.height(smallPadding))
+        val countryLabel = stringResource(R.string.search_country_label)
+        val countryValue = selectedCountry?.name ?: stringResource(R.string.search_country_all)
         Box(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onSelectCountry),
+                    .clickable(
+                        onClickLabel = stringResource(R.string.search_cd_select_country),
+                        role = Role.Button,
+                        onClick = onSelectCountry,
+                    ),
         ) {
             OutlinedTextField(
-                value = selectedCountry?.name ?: stringResource(R.string.search_country_all),
+                value = countryValue,
                 onValueChange = {},
-                modifier = Modifier.fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clearAndSetSemantics {
+                            // The Box merges its children into one button node ("Country, Spain, button"), not a disabled edit field.
+                            contentDescription = countryLabel
+                            text = AnnotatedString(countryValue)
+                        },
                 enabled = false,
                 readOnly = true,
                 singleLine = true,
                 shape = SearchFieldShape,
-                label = { Text(text = stringResource(R.string.search_country_label)) },
+                label = { Text(text = countryLabel) },
                 trailingIcon = {
                     Icon(
                         imageVector = Icons.Filled.ArrowDropDown,
@@ -247,6 +265,28 @@ private fun SearchFilters(
                     ),
             )
         }
+    }
+}
+
+@Composable
+private fun SearchErrorState(
+    message: String,
+    onRetry: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        CoreEmptyState(
+            icon = Icons.Filled.CloudOff,
+            message = message,
+            modifier = Modifier.weight(1f),
+        )
+        Button(onClick = onRetry) {
+            Text(text = stringResource(R.string.search_retry))
+        }
+        Spacer(modifier = Modifier.height(mediumPadding + LocalBottomOverlayPadding.current))
     }
 }
 
@@ -274,22 +314,12 @@ private fun SearchResults(
             )
         }
 
+        SearchStatus.Offline -> {
+            SearchErrorState(message = stringResource(R.string.search_error), onRetry = { handleEvent(SearchEvent.Retry) })
+        }
+
         SearchStatus.Error -> {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                CoreEmptyState(
-                    icon = Icons.Filled.CloudOff,
-                    message = stringResource(R.string.search_error),
-                    modifier = Modifier.weight(1f),
-                )
-                Button(onClick = { handleEvent(SearchEvent.Retry) }) {
-                    Text(text = stringResource(R.string.search_retry))
-                }
-                Spacer(modifier = Modifier.height(mediumPadding + LocalBottomOverlayPadding.current))
-            }
+            SearchErrorState(message = stringResource(R.string.search_error_server), onRetry = { handleEvent(SearchEvent.Retry) })
         }
 
         SearchStatus.Content -> {
@@ -371,7 +401,7 @@ private fun SearchStationItem(
             }
             IconButton(onClick = onToggleFavorite) {
                 Icon(
-                    imageVector = if (item.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                    imageVector = if (item.isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
                     contentDescription =
                         stringResource(
                             if (item.isFavorite) R.string.search_cd_remove_favorite else R.string.search_cd_add_favorite,

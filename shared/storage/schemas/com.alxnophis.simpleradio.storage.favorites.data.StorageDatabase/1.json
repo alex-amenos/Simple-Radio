@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "bd10de0c786d204c7088b45cc40798e7",
+    "identityHash": "56c0b69b49624f02bd1726cddd21a9bf",
     "entities": [
       {
         "tableName": "favorite_stations",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `stream_url` TEXT NOT NULL, `favicon_url` TEXT, `codec` TEXT, `bitrate` INTEGER, `country` TEXT, `changeuuid` TEXT, `serveruuid` TEXT, `url` TEXT, `homepage` TEXT, `tags` TEXT, `countrycode` TEXT, `iso_3166_2` TEXT, `state` TEXT, `language` TEXT, `languagecodes` TEXT, `votes` INTEGER, `lastchangetime_iso8601` TEXT, `hls` INTEGER, `lastcheckok` INTEGER, `lastchecktime_iso8601` TEXT, `lastcheckoktime_iso8601` TEXT, `lastlocalchecktime_iso8601` TEXT, `clicktimestamp_iso8601` TEXT, `clickcount` INTEGER, `clicktrend` INTEGER, `ssl_error` INTEGER, `geo_lat` REAL, `geo_long` REAL, `has_extended_info` INTEGER, `added_at` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `stream_url` TEXT NOT NULL, `favicon_url` TEXT, `codec` TEXT, `bitrate` INTEGER, `country` TEXT, `tags` TEXT, `countrycode` TEXT, `votes` INTEGER, `added_at` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -47,26 +47,6 @@
             "affinity": "TEXT"
           },
           {
-            "fieldPath": "changeUuid",
-            "columnName": "changeuuid",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "serverUuid",
-            "columnName": "serveruuid",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "url",
-            "columnName": "url",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "homepage",
-            "columnName": "homepage",
-            "affinity": "TEXT"
-          },
-          {
             "fieldPath": "tags",
             "columnName": "tags",
             "affinity": "TEXT"
@@ -77,93 +57,8 @@
             "affinity": "TEXT"
           },
           {
-            "fieldPath": "iso31662",
-            "columnName": "iso_3166_2",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "state",
-            "columnName": "state",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "language",
-            "columnName": "language",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "languageCodes",
-            "columnName": "languagecodes",
-            "affinity": "TEXT"
-          },
-          {
             "fieldPath": "votes",
             "columnName": "votes",
-            "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "lastChangeTime",
-            "columnName": "lastchangetime_iso8601",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "hls",
-            "columnName": "hls",
-            "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "lastCheckOk",
-            "columnName": "lastcheckok",
-            "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "lastCheckTime",
-            "columnName": "lastchecktime_iso8601",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "lastCheckOkTime",
-            "columnName": "lastcheckoktime_iso8601",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "lastLocalCheckTime",
-            "columnName": "lastlocalchecktime_iso8601",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "clickTimestamp",
-            "columnName": "clicktimestamp_iso8601",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "clickCount",
-            "columnName": "clickcount",
-            "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "clickTrend",
-            "columnName": "clicktrend",
-            "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "sslError",
-            "columnName": "ssl_error",
-            "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "geoLat",
-            "columnName": "geo_lat",
-            "affinity": "REAL"
-          },
-          {
-            "fieldPath": "geoLong",
-            "columnName": "geo_long",
-            "affinity": "REAL"
-          },
-          {
-            "fieldPath": "hasExtendedInfo",
-            "columnName": "has_extended_info",
             "affinity": "INTEGER"
           },
           {
@@ -183,7 +78,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'bd10de0c786d204c7088b45cc40798e7')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '56c0b69b49624f02bd1726cddd21a9bf')"
     ]
   }
 }

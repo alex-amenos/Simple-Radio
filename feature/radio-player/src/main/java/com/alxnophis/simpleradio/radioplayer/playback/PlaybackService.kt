@@ -33,6 +33,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        PlaybackServiceState.isRunning = true
         val audioAttributes =
             AudioAttributes
                 .Builder()
@@ -45,6 +46,8 @@ class PlaybackService : MediaSessionService() {
                 .setAudioAttributes(audioAttributes, true)
                 .setLoadControl(RadioLoadControl.create())
                 .setHandleAudioBecomingNoisy(true)
+                // A radio stream plays with the screen off: hold the CPU and Wi-Fi awake only while it is playing.
+                .setWakeMode(C.WAKE_MODE_NETWORK)
                 .build()
         sleepTimer = RadioSleepTimer(serviceScope) { player.stop() }
         mediaSession =
@@ -61,6 +64,7 @@ class PlaybackService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
 
     override fun onDestroy() {
+        PlaybackServiceState.isRunning = false
         sleepTimer.cancel()
         serviceScope.cancel()
         mediaSession?.run {

@@ -39,6 +39,8 @@ internal class RadioPlayerController(
     override fun connect() {
         if (connected) return
         connected = true
+        // A previous connection that failed may have left its scope behind: cancel it instead of overwriting it.
+        scope?.cancel()
         val connectionScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
         val deferred = CompletableDeferred<MediaController>()
         scope = connectionScope
@@ -62,7 +64,12 @@ internal class RadioPlayerController(
                 catch { future.get() }.fold(
                     { error ->
                         deferred.completeExceptionally(error)
-                        connected = false
+                        // Only the current connection may reset the state. A later command calls connect() again (see withController).
+                        if (scope === connectionScope) {
+                            connected = false
+                            scope = null
+                        }
+                        connectionScope.cancel()
                         publishError()
                     },
                     { controller ->
@@ -161,6 +168,8 @@ internal class RadioPlayerController(
     }
 
     private fun withController(action: (MediaController) -> Unit) {
+        // After a failed connection or a release there is no controller: reconnect so Retry and new commands can succeed.
+        if (!connected) connect()
         val currentScope = scope ?: return
         val deferred = controllerDeferred
         currentScope.launch {

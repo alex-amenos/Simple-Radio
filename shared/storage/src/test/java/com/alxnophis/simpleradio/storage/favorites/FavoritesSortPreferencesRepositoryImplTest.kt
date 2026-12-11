@@ -1,13 +1,12 @@
 package com.alxnophis.simpleradio.storage.favorites
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.core.DataStoreFactory
 import app.cash.turbine.test
 import com.alxnophis.simpleradio.storage.favorites.data.FavoritesSortPreferencesRepositoryImpl
+import com.alxnophis.simpleradio.storage.favorites.data.StoredFavoritesSort
 import com.alxnophis.simpleradio.storage.favorites.di.favoritesSortCorruptionHandler
+import com.alxnophis.simpleradio.storage.favorites.di.favoritesSortSerializer
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortCriterion
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortDirection
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortPreference
@@ -18,6 +17,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import com.alxnophis.simpleradio.testing.crypto.FakeDataCipher
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -28,10 +28,13 @@ internal class FavoritesSortPreferencesRepositoryImplTest {
     @TempDir
     lateinit var tempDir: File
 
-    private val preferencesFile by lazy { File(tempDir, "favorites_sort.preferences_pb") }
+    private val preferencesFile by lazy { File(tempDir, "favorites_sort_preferences") }
 
-    private val dataStore: DataStore<Preferences> by lazy {
-        PreferenceDataStoreFactory.create(
+    private val cipher = FakeDataCipher()
+
+    private val dataStore: DataStore<StoredFavoritesSort> by lazy {
+        DataStoreFactory.create(
+            serializer = favoritesSortSerializer(cipher),
             corruptionHandler = favoritesSortCorruptionHandler,
             produceFile = { preferencesFile },
         )
@@ -79,7 +82,7 @@ internal class FavoritesSortPreferencesRepositoryImplTest {
     @Test
     fun `GIVEN an unknown stored criterion WHEN observed THEN the default is emitted`() =
         runTest {
-            dataStore.edit { it[stringPreferencesKey("favorites_sort_criterion")] = "UNKNOWN" }
+            dataStore.updateData { StoredFavoritesSort(criterion = "UNKNOWN") }
 
             repository.observeSortPreference().test {
                 awaitItem() shouldBeEqualTo FavoritesSortPreference.default
@@ -125,13 +128,36 @@ internal class FavoritesSortPreferencesRepositoryImplTest {
             }
         }
 
-    private class FailingDataStore : DataStore<Preferences> {
-        override val data: Flow<Preferences> =
+    @Test
+    fun `GIVEN a stored preference WHEN the file is read THEN its bytes are encrypted`() =
+        runTest {
+            repository.updateCriterion(FavoritesSortCriterion.VOTES)
+
+            String(preferencesFile.readBytes(), Charsets.ISO_8859_1).contains("VOTES") shouldBeEqualTo false
+        }
+
+    @Test
+    fun `GIVEN a file written with a key that was replaced WHEN observed THEN the default is emitted and updates persist again`() =
+        runTest {
+            val stored = """{"criterion":"VOTES"}""".toByteArray(Charsets.UTF_8)
+            preferencesFile.writeBytes(cipher.encrypt(stored, "favorites_sort_preferences".toByteArray(Charsets.UTF_8)))
+            cipher.replaceKey()
+
+            repository.observeSortPreference().first() shouldBeEqualTo FavoritesSortPreference.default
+
+            repository.updateCriterion(FavoritesSortCriterion.NAME)
+
+            repository.observeSortPreference().first().criterion shouldBeEqualTo FavoritesSortCriterion.NAME
+        }
+
+    private class FailingDataStore : DataStore<StoredFavoritesSort> {
+        override val data: Flow<StoredFavoritesSort> =
             flow {
                 throw IOException("disk unavailable")
             }
 
-        override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences = throw IOException("disk full")
+        override suspend fun updateData(transform: suspend (t: StoredFavoritesSort) -> StoredFavoritesSort): StoredFavoritesSort =
+            throw IOException("disk full")
     }
 
     private companion object {

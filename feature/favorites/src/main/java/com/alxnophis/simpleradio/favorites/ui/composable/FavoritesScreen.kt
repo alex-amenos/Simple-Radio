@@ -25,8 +25,8 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,13 +51,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import coil.compose.SubcomposeAsyncImage
+import coil.compose.AsyncImage
 import com.alxnophis.simpleradio.core.ui.adaptive.LocalBottomOverlayPadding
 import com.alxnophis.simpleradio.core.ui.composable.CoreEmptyState
 import com.alxnophis.simpleradio.core.ui.preview.FormFactorPreviews
@@ -75,7 +80,7 @@ internal fun FavoritesScreen(
     onStationSelected: (stations: List<FavoriteStation>, index: Int) -> Unit,
     handleEvent: (FavoritesEvent) -> Unit,
 ) {
-    var stationIdToConfirm by remember { mutableStateOf<String?>(null) }
+    var stationIdToConfirm by rememberSaveable { mutableStateOf<String?>(null) }
     val bottomOverlay = LocalBottomOverlayPadding.current
 
     Scaffold(
@@ -84,14 +89,20 @@ internal fun FavoritesScreen(
     ) { innerPadding ->
         when (uiState.status) {
             FavoritesStatus.Loading -> {
-                Box(Modifier.padding(innerPadding).fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier =
+                        Modifier
+                            .padding(innerPadding)
+                            .fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
                     CircularProgressIndicator()
                 }
             }
 
             FavoritesStatus.Empty -> {
                 CoreEmptyState(
-                    icon = Icons.Filled.FavoriteBorder,
+                    icon = Icons.Filled.StarBorder,
                     message = stringResource(R.string.favorites_empty),
                     modifier = Modifier.padding(innerPadding),
                 )
@@ -100,14 +111,16 @@ internal fun FavoritesScreen(
             FavoritesStatus.Content -> {
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 150.dp),
-                    modifier = Modifier.padding(innerPadding).fillMaxSize(),
+                    modifier =
+                        Modifier
+                            .padding(innerPadding)
+                            .fillMaxSize(),
                     contentPadding =
                         PaddingValues(
                             start = mediumPadding,
                             top = mediumPadding,
                             end = mediumPadding,
-                            bottom =
-                                mediumPadding + bottomOverlay,
+                            bottom = mediumPadding + bottomOverlay,
                         ),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -164,13 +177,18 @@ private fun FavoriteStationItem(
             if (station.faviconUrl.isNullOrBlank()) {
                 StationFallback(modifier = Modifier.fillMaxSize())
             } else {
-                SubcomposeAsyncImage(
+                var imageLoaded by remember(station.faviconUrl) { mutableStateOf(false) }
+                if (!imageLoaded) {
+                    StationFallback(modifier = Modifier.fillMaxSize())
+                }
+                AsyncImage(
                     model = station.faviconUrl,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
+                    onLoading = { imageLoaded = false },
+                    onSuccess = { imageLoaded = true },
+                    onError = { imageLoaded = false },
                     modifier = Modifier.fillMaxSize(),
-                    loading = { StationFallback(modifier = Modifier.fillMaxSize()) },
-                    error = { StationFallback(modifier = Modifier.fillMaxSize()) },
                 )
             }
 
@@ -199,7 +217,11 @@ private fun FavoriteStationItem(
                         overflow = TextOverflow.Ellipsis,
                         color = Color.White,
                     )
-                    val details = listOfNotNull(station.country, station.codec, station.bitrate?.let { "$it kbps" }).joinToString(" · ")
+                    val bitrateText = station.bitrate?.let { stringResource(R.string.favorites_bitrate_kbps, it) }
+                    val details =
+                        remember(station.country, station.codec, bitrateText) {
+                            listOfNotNull(station.country, station.codec, bitrateText).joinToString(" · ")
+                        }
                     if (details.isNotEmpty()) {
                         Text(
                             text = details,
@@ -220,7 +242,7 @@ private fun FavoriteStationItem(
                             .clip(RoundedCornerShape(bottomEnd = 12.dp))
                             .background(Color.Black.copy(alpha = 0.5f))
                             .clickable(onClick = onRequestRemove)
-                            .size(36.dp),
+                            .size(48.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -243,9 +265,12 @@ private fun FavoriteStationItem(
                         Modifier
                             .fillMaxSize()
                             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f))
+                            .semantics { liveRegion = LiveRegionMode.Polite }
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null,
+                                onClickLabel = stringResource(R.string.favorites_remove_cancel),
+                                role = Role.Button,
                                 onClick = onCancelRemove,
                             ).padding(8.dp),
                     contentAlignment = Alignment.Center,
@@ -265,7 +290,10 @@ private fun FavoriteStationItem(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Column(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {

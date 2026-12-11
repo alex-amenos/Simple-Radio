@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.home.ui.contract.HomeEvent
 import com.alxnophis.simpleradio.home.ui.contract.HomeTab
 import com.alxnophis.simpleradio.home.ui.contract.HomeUiState
@@ -39,17 +40,19 @@ internal class HomeHostActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             var selectedTab by rememberSaveable { mutableStateOf(HomeTab.Favorites) }
-            HomeScreen(
-                uiState = HomeUiState(selectedTab = selectedTab),
-                handleEvent = { if (it is HomeEvent.SelectTab) selectedTab = it.tab },
-                favoritesContent = { Text(text = "Favorites") },
-                searchContent = {
-                    var count by rememberSaveable { mutableIntStateOf(0) }
-                    Text(text = "Search count $count", modifier = Modifier.clickable { count++ })
-                },
-                settingsContent = { Text(text = "Settings") },
-                onBack = {},
-            )
+            AppTheme {
+                HomeScreen(
+                    uiState = HomeUiState(selectedTab = selectedTab),
+                    handleEvent = { if (it is HomeEvent.SelectTab) selectedTab = it.tab },
+                    favoritesContent = { Text(text = "Favorites") },
+                    searchContent = {
+                        var count by rememberSaveable { mutableIntStateOf(0) }
+                        Text(text = "Search count $count", modifier = Modifier.clickable { count++ })
+                    },
+                    settingsContent = { Text(text = "Settings") },
+                    onBack = {},
+                )
+            }
         }
     }
 }

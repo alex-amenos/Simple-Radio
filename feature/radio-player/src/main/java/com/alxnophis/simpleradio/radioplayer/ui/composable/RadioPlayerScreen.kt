@@ -14,13 +14,15 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -55,15 +57,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -72,6 +78,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.alxnophis.simpleradio.core.ui.adaptive.rememberShouldUseSideLayout
 import com.alxnophis.simpleradio.core.ui.composable.CoreStationIcon
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.radioplayer.R
@@ -81,6 +88,7 @@ import com.alxnophis.simpleradio.radioplayer.ui.contract.RadioPlayerUiState
 import com.alxnophis.simpleradio.radioplayer.ui.viewmodel.RadioPlayerViewModel
 import org.koin.androidx.compose.koinViewModel
 
+private val SLEEP_TIMER_OPTIONS_MINUTES = listOf(15, 30, 60)
 private const val ICON_RATIO = 0.6f
 private const val TITLE_MAX_LINES = 2
 private const val LANDSCAPE_ICON_HEIGHT_RATIO = 0.4f
@@ -112,12 +120,13 @@ internal fun RadioPlayerScreen(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surface),
+                .background(MaterialTheme.colorScheme.surface)
+                .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        val isLandscape = maxWidth > maxHeight
+        val useSideLayout = rememberShouldUseSideLayout()
         val landscapeIconSize = (maxHeight * LANDSCAPE_ICON_HEIGHT_RATIO).coerceIn(MIN_LANDSCAPE_ICON_SIZE, MAX_LANDSCAPE_ICON_SIZE)
         val onTimer = { showTimerSheet = true }
-        if (isLandscape) {
+        if (useSideLayout) {
             RadioPlayerLandscapeLayout(
                 uiState = uiState,
                 iconSize = landscapeIconSize,
@@ -137,7 +146,6 @@ internal fun RadioPlayerScreen(
             modifier =
                 Modifier
                     .align(Alignment.TopStart)
-                    .statusBarsPadding()
                     .padding(start = 16.dp, top = 8.dp),
         )
 
@@ -145,16 +153,14 @@ internal fun RadioPlayerScreen(
             ErrorBanner(
                 onRetry = { handleEvent(RadioPlayerEvent.Retry) },
                 modifier =
-                    if (isLandscape) {
+                    if (useSideLayout) {
                         Modifier
                             .align(Alignment.TopCenter)
-                            .statusBarsPadding()
                             .padding(top = 16.dp)
                             .widthIn(max = BANNER_MAX_WIDTH)
                     } else {
                         Modifier
                             .align(Alignment.TopCenter)
-                            .statusBarsPadding()
                             .padding(start = 80.dp, end = 24.dp, top = 16.dp)
                     },
             )
@@ -182,7 +188,6 @@ private fun RadioPlayerPortraitLayout(
         modifier =
             Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterVertically),
@@ -210,7 +215,6 @@ private fun RadioPlayerLandscapeLayout(
         modifier =
             Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(32.dp),
@@ -329,13 +333,6 @@ private fun PlaybackStatusChip(status: RadioPlaybackStatus) {
             RadioPlaybackStatus.Paused -> stringResource(R.string.radioplayer_status_paused)
             else -> stringResource(R.string.radioplayer_status_connecting)
         }
-    val pulseAlpha by rememberInfiniteTransition(label = "livePulse").animateFloat(
-        initialValue = 1f,
-        targetValue = 0.25f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 700), RepeatMode.Reverse),
-        label = "livePulseAlpha",
-    )
-    val dotAlpha = if (status == RadioPlaybackStatus.Playing) pulseAlpha else 1f
     Surface(
         shape = RoundedCornerShape(50),
         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -345,13 +342,7 @@ private fun PlaybackStatusChip(status: RadioPlaybackStatus) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(8.dp)
-                        .alpha(dotAlpha)
-                        .background(MaterialTheme.colorScheme.primary, CircleShape),
-            )
+            StatusDot(pulsing = status == RadioPlaybackStatus.Playing)
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyLarge,
@@ -361,13 +352,39 @@ private fun PlaybackStatusChip(status: RadioPlaybackStatus) {
     }
 }
 
+/**
+ * The infinite transition only exists while [pulsing], and its value is read in a graphics layer, so the dot animates without
+ * recomposing the chip on every frame.
+ */
+@Composable
+private fun StatusDot(pulsing: Boolean) {
+    val dotModifier = Modifier.size(8.dp)
+    if (pulsing) {
+        val pulseAlpha =
+            rememberInfiniteTransition(label = "livePulse").animateFloat(
+                initialValue = 1f,
+                targetValue = 0.25f,
+                animationSpec = infiniteRepeatable(tween(durationMillis = 700), RepeatMode.Reverse),
+                label = "livePulseAlpha",
+            )
+        Box(
+            modifier =
+                dotModifier
+                    .graphicsLayer { alpha = pulseAlpha.value }
+                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+        )
+    } else {
+        Box(modifier = dotModifier.background(MaterialTheme.colorScheme.primary, CircleShape))
+    }
+}
+
 @Composable
 private fun ErrorBanner(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier,
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.errorContainer,
     ) {
@@ -462,8 +479,12 @@ private fun PlayPauseButton(
     ) {
         when {
             uiState.status == RadioPlaybackStatus.Buffering -> {
+                val connecting = stringResource(R.string.radioplayer_status_connecting)
                 CircularProgressIndicator(
-                    modifier = Modifier.size(44.dp),
+                    modifier =
+                        Modifier
+                            .size(44.dp)
+                            .semantics { contentDescription = connecting },
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -582,7 +603,7 @@ private fun SleepTimerSheet(
                 style = MaterialTheme.typography.titleLarge,
             )
             Spacer(modifier = Modifier.height(8.dp))
-            listOf(15, 30, 60).forEach { minutes ->
+            SLEEP_TIMER_OPTIONS_MINUTES.forEach { minutes ->
                 OutlinedButton(
                     onClick = { onSelect(minutes) },
                     modifier = Modifier.fillMaxWidth(),

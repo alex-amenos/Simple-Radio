@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.jupiter.api.Test
@@ -47,6 +48,7 @@ internal class ObserveFavoriteStationsUseCaseUnitTests {
         ObserveFavoriteStationsUseCase(
             repository = FakeFavoriteStationsRepository(stations),
             sortPreferences = sortPreferences,
+            dispatcher = UnconfinedTestDispatcher(),
         )
 
     private fun station(

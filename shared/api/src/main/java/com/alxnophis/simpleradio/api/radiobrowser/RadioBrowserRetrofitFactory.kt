@@ -3,6 +3,7 @@ package com.alxnophis.simpleradio.api.radiobrowser
 import android.content.Context
 import arrow.retrofit.adapter.either.EitherCallAdapterFactory
 import com.alxnophis.simpleradio.api.interceptor.CountryCacheInterceptor
+import com.alxnophis.simpleradio.api.interceptor.MirrorFallbackInterceptor
 import com.alxnophis.simpleradio.api.interceptor.NetworkStatusInterceptor
 import com.chuckerteam.chucker.api.ChuckerInterceptor
 import kotlinx.serialization.json.Json
@@ -15,7 +16,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.io.File
 import java.util.concurrent.TimeUnit
 
-class RadioBrowserRetrofitFactory(
+internal class RadioBrowserRetrofitFactory(
     context: Context,
 ) {
     private val userAgentInterceptor =
@@ -42,6 +43,7 @@ class RadioBrowserRetrofitFactory(
             .readTimeout(TIMEOUT_READ, TimeUnit.SECONDS)
             .writeTimeout(TIMEOUT_WRITE, TimeUnit.SECONDS)
             .addInterceptor(NetworkStatusInterceptor(context))
+            .addInterceptor(MirrorFallbackInterceptor(FALLBACK_HOSTS))
             .addInterceptor(countryCacheInterceptor)
             .addNetworkInterceptor(countryCacheInterceptor)
             .addInterceptor(userAgentInterceptor)
@@ -62,11 +64,15 @@ class RadioBrowserRetrofitFactory(
 
     private companion object {
         const val BASE_URL = "https://de1.api.radio-browser.info/"
+
         const val USER_AGENT = "SimpleRadio/1.0"
         const val TIMEOUT_CALL = 15L
         const val TIMEOUT_CONNECT = 5L
         const val TIMEOUT_READ = 8L
         const val TIMEOUT_WRITE = 5L
+
+        // Other mirrors listed in the Radio Browser API docs, tried in order when the primary one fails.
+        private val FALLBACK_HOSTS = listOf("nl1.api.radio-browser.info", "at1.api.radio-browser.info")
         private const val CACHE_DIR_NAME = "radio_browser_http_cache"
         private const val CACHE_SIZE_BYTES = 10L * 1024L * 1024L // 10 MB
         private val contentType = "application/json; charset=UTF-8".toMediaType()

@@ -3,6 +3,7 @@ package com.alxnophis.simpleradio.radioplayer.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alxnophis.simpleradio.radioplayer.playback.RadioPlaybackStatus
+import com.alxnophis.simpleradio.radioplayer.playback.PlaybackServiceState
 import com.alxnophis.simpleradio.radioplayer.playback.RadioPlayer
 import com.alxnophis.simpleradio.radioplayer.playback.RadioPlayerSnapshot
 import com.alxnophis.simpleradio.radioplayer.ui.contract.RadioPlayerBarEvent
@@ -15,9 +16,12 @@ import kotlinx.coroutines.flow.stateIn
 internal class RadioPlayerBarViewModel(
     private val player: RadioPlayer,
     initialUiState: RadioPlayerBarUiState = RadioPlayerBarUiState.initialState,
+    isPlaybackServiceRunning: () -> Boolean = { PlaybackServiceState.isRunning },
 ) : ViewModel() {
     init {
-        player.connect()
+        // Only reconnect to a session that already exists. The first connection for a new session happens in play(...), so launching the
+        // app no longer binds PlaybackService and builds an ExoPlayer when nobody presses play.
+        if (isPlaybackServiceRunning()) player.connect()
     }
 
     val uiState: StateFlow<RadioPlayerBarUiState> =
@@ -47,6 +51,12 @@ internal class RadioPlayerBarViewModel(
                 player.pause()
             }
         }
+    }
+
+    // Playback keeps running in PlaybackService; the controller reconnects on the next command or connect().
+    override fun onCleared() {
+        player.release()
+        super.onCleared()
     }
 
     private fun RadioPlayerSnapshot.toUiState(): RadioPlayerBarUiState {

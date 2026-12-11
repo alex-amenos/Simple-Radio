@@ -31,4 +31,9 @@ Additionally, guidelines were needed to clarify when to use `BaseViewModel` vers
    - Define `NetworkMonitor` interface and `ConnectivityNetworkMonitor` implementation in `:shared:core` using `ConnectivityManager.NetworkCallback` with `callbackFlow`.
    - Validate both `NET_CAPABILITY_INTERNET` and `NET_CAPABILITY_VALIDATED` capabilities before considering a network active.
    - Declare `android.permission.ACCESS_NETWORK_STATE` in `:shared:core`'s AndroidManifest.
-   - Introduce animated `OfflineIndicator` composable in `:feature:root` with edge-to-edge window insets handling and status bar appearance coordination.
+   - Introduce animated `OfflineIndicator` composable in `:feature:root` with edge-to-edge window insets handling. The status bar icon appearance is owned by `SystemBarsAppearance` in `:feature:root`, which `RootActivity` drives from the resolved theme and connectivity.
+
+4. **Two connectivity definitions, on purpose:**
+   - The banner (`ConnectivityNetworkMonitor`) requires `NET_CAPABILITY_VALIDATED`, so it reports "offline" on a captive portal or an unvalidated Wi-Fi, where the user cannot reach the internet.
+   - The request gate (`NetworkStatusInterceptor`) does not require validation, so requests are still attempted on a VPN with a kill switch or on a network that is validated late. Failing those requests up front would be wrong.
+   - The visible consequence: on a captive portal the banner says offline while a request is still attempted and may time out. This is accepted, because a wrong "no connection" error from the gate is worse than a slow failure. Keep the two definitions in sync only if one of these trade-offs changes.

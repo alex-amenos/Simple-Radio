@@ -2,7 +2,7 @@
 
 Simple Radio: multi-module Android internet radio app using Kotlin, Jetpack Compose, and MVI architecture with Arrow for functional programming.
 
-**Tech Stack:** Kotlin 2.4.20 | Compose BOM 2026.05.01 | Koin 4.2.2 | Arrow-kt 2.2.3 | Retrofit | JUnit 5 | Roborazzi
+**Tech Stack:** Kotlin 2.4.20 | Compose BOM 2026.05.01 | Koin 4.2.2 | Arrow-kt 2.2.3 | Retrofit | Tink 1.24.0 | JUnit 5 | Roborazzi
 
 ## Git & Commit Rules
 - **Conventional Commits:** All commit messages must follow the [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) specification:
@@ -50,6 +50,7 @@ Simple Radio: multi-module Android internet radio app using Kotlin, Jetpack Comp
 - **BaseViewModel:** Feature ViewModels with complex interactive screens and event pipelines extend `com.alxnophis.simpleradio.core.ui.viewmodel.BaseViewModel<Event, State>`. Override `handleEvent(event: Event)` to process actions.
 - **StateFlow with `stateIn` (Standard ViewModel):** Simpler ViewModels or root/orchestration ViewModels that derive and combine reactive state directly from flows/repositories (such as `SettingsViewModel` and `RootViewModel`) use standard Android `androidx.lifecycle.ViewModel` with `stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000), initialValue = ...)` rather than `BaseViewModel`.
 - **Error Handling:** Use Arrow's `Either<Error, Data>`. Domain errors are modeled as sealed interfaces (e.g., `SearchError`). Avoid throwing exceptions for business logic; use `.mapLeft` / `.fold`.
+- **Preferences are encrypted:** persist preferences with `EncryptedJsonSerializer` (DataStore, `:shared:storage`) or `EncryptedValueStore` (SharedPreferences, `:shared:core`), both backed by `DataCipher`. Do not use `preferencesDataStore` or plain `getSharedPreferences`. Data that cannot be read falls back to the defaults, and tests use `FakeDataCipher` from `:shared:testing`. See ADR 0005.
 - **State Management:** Use Arrow Optics (`@optics` + `updateCopy`) for complex immutable state updates in ViewModels, preferring this over standard data class `copy()` methods.
   ```kotlin
   _uiState.updateCopy {

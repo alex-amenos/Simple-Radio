@@ -1,5 +1,6 @@
 package com.alxnophis.simpleradio.root.di
 
+import com.alxnophis.simpleradio.api.di.apiModule
 import com.alxnophis.simpleradio.countryselector.di.countrySelectorModule
 import com.alxnophis.simpleradio.favorites.di.favoritesModule
 import com.alxnophis.simpleradio.home.di.homeModule
@@ -11,6 +12,7 @@ import org.koin.core.module.Module
 
 val featureModules: List<Module> =
     listOf(
+        apiModule,
         countrySelectorModule,
         favoritesModule,
         homeModule,

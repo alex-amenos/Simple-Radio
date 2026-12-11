@@ -11,6 +11,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
+/**
+ * Stops playback after a delay.
+ *
+ * [delay] runs on the uptime clock, which does not advance in deep sleep, while the deadline is compared against [clock]
+ * (`elapsedRealtime`). The loop re-checks the deadline after every tick, so it stays correct when it wakes up, and it only fires on time
+ * while the CPU is awake. Playback holds a network wake lock (see `PlaybackService`), which keeps it awake for as long as the timer matters.
+ */
 internal class RadioSleepTimer(
     private val scope: CoroutineScope,
     private val clock: () -> Long = { SystemClock.elapsedRealtime() },

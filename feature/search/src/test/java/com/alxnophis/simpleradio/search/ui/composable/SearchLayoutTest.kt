@@ -93,11 +93,20 @@ internal class SearchLayoutTest {
 
     @Test
     @Config(qualifiers = "w891dp-h411dp-land")
-    fun `GIVEN landscape and status Error WHEN shown THEN the name field is displayed and the error content is inside the results pane`() {
-        show(stateWithStatus(SearchStatus.Error))
+    fun `GIVEN landscape and status Offline WHEN shown THEN the name field is displayed and the offline content is inside the results pane`() {
+        show(stateWithStatus(SearchStatus.Offline))
 
         composeRule.onNodeWithText("Station name").assertIsDisplayed()
         assertInsideResults("Could not load the stations. Check your connection.")
+        assertInsideResults("Retry")
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun `GIVEN landscape and status Error WHEN shown THEN the server error copy is inside the results pane`() {
+        show(stateWithStatus(SearchStatus.Error))
+
+        assertInsideResults("Could not load the stations. Try again in a moment.")
         assertInsideResults("Retry")
     }
 

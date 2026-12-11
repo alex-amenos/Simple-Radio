@@ -7,6 +7,7 @@ android {
 
 dependencies {
     implementation project(Modules.FEATURE_COUNTRY_SELECTOR)
+    implementation project(Modules.SHARED_API)
     implementation project(Modules.FEATURE_FAVORITES)
     implementation project(Modules.FEATURE_HOME)
     implementation project(Modules.FEATURE_RADIO_PLAYER)

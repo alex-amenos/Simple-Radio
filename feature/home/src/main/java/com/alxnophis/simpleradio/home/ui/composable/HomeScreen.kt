@@ -11,9 +11,9 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -71,78 +71,75 @@ internal fun HomeScreen(
         }
     }
     val useSideLayout = rememberShouldUseSideLayout()
-    AppTheme {
-        val itemColors =
-            NavigationSuiteDefaults.itemColors(
-                navigationBarItemColors = navigationBarItemColors(),
-                navigationRailItemColors = navigationRailItemColors(),
-            )
-        val labels = HomeTab.entries.associateWith { stringResource(it.labelRes()) }
-        NavigationSuiteScaffold(
-            modifier = Modifier.fillMaxSize(),
-            layoutType =
-                if (useSideLayout) {
-                    NavigationSuiteType.NavigationRail
-                } else {
-                    NavigationSuiteType.NavigationBar
-                },
-            navigationSuiteItems = {
-                HomeTab.entries.forEach { tab ->
-                    item(
-                        selected = uiState.selectedTab == tab,
-                        onClick = { handleEvent(HomeEvent.SelectTab(tab)) },
-                        icon = { Icon(imageVector = tab.icon(), contentDescription = null) },
-                        label = { Text(text = labels.getValue(tab)) },
-                        colors = itemColors,
-                        modifier =
-                            Modifier
-                                .then(
-                                    if (useSideLayout) {
-                                        Modifier.padding(vertical = RAIL_ITEM_VERTICAL_PADDING)
-                                    } else {
-                                        Modifier
-                                    },
-                                ).testTag(HomeTags.tabTag(tab)),
-                    )
-                }
+    val itemColors =
+        NavigationSuiteDefaults.itemColors(
+            navigationBarItemColors = navigationBarItemColors(),
+            navigationRailItemColors = navigationRailItemColors(),
+        )
+    NavigationSuiteScaffold(
+        modifier = Modifier.fillMaxSize(),
+        layoutType =
+            if (useSideLayout) {
+                NavigationSuiteType.NavigationRail
+            } else {
+                NavigationSuiteType.NavigationBar
             },
-        ) {
-            val density =
-                LocalDensity.current // The mini player sits behind the keyboard, so content must not reserve space for it while the keyboard is open.
-            val ime = WindowInsets.ime
-            val imeVisible by remember(density, ime) {
-                derivedStateOf { ime.getBottom(density) > 0 }
-            }
-            var overlayHeight by remember { mutableStateOf(0.dp) }
-            ConsumeInsetsOutsideBounds(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .testTag(HomeTags.TAG_HOME_CONTENT),
-            ) {
-                val tabStateHolder = rememberSaveableStateHolder()
-                CompositionLocalProvider(LocalBottomOverlayPadding provides if (imeVisible) 0.dp else overlayHeight) {
-                    tabStateHolder.SaveableStateProvider(key = uiState.selectedTab.name) {
-                        when (uiState.selectedTab) {
-                            HomeTab.Favorites -> favoritesContent()
-                            HomeTab.Search -> searchContent()
-                            HomeTab.Settings -> settingsContent()
-                        }
-                    }
-                }
-                // Clears the system bar when the content slot reaches the window bottom (rail mode); a no-op above the bottom bar, where the
-                // inset is already consumed. The padding comes before onSizeChanged, so the measured height is the player's own and
-                // LocalBottomOverlayPadding does not include the inset, because the tab Scaffolds already pad the system inset themselves.
-                Box(
+        navigationSuiteItems = {
+            HomeTab.entries.forEach { tab ->
+                item(
+                    selected = uiState.selectedTab == tab,
+                    onClick = { handleEvent(HomeEvent.SelectTab(tab)) },
+                    icon = { Icon(imageVector = tab.icon(), contentDescription = null) },
+                    label = { Text(text = stringResource(tab.labelRes())) },
+                    colors = itemColors,
                     modifier =
                         Modifier
-                            .align(Alignment.BottomCenter)
-                            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
-                            .onSizeChanged { size -> overlayHeight = with(density) { size.height.toDp() } }
-                            .testTag(HomeTags.TAG_HOME_MINI_PLAYER),
-                ) {
-                    miniPlayerContent()
+                            .then(
+                                if (useSideLayout) {
+                                    Modifier.padding(vertical = RAIL_ITEM_VERTICAL_PADDING)
+                                } else {
+                                    Modifier
+                                },
+                            ).testTag(HomeTags.tabTag(tab)),
+                )
+            }
+        },
+    ) {
+        val density =
+            LocalDensity.current // The mini player sits behind the keyboard, so content must not reserve space for it while the keyboard is open.
+        val ime = WindowInsets.ime
+        val imeVisible by remember(density, ime) {
+            derivedStateOf { ime.getBottom(density) > 0 }
+        }
+        var overlayHeight by remember { mutableStateOf(0.dp) }
+        ConsumeInsetsOutsideBounds(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .testTag(HomeTags.TAG_HOME_CONTENT),
+        ) {
+            val tabStateHolder = rememberSaveableStateHolder()
+            CompositionLocalProvider(LocalBottomOverlayPadding provides if (imeVisible) 0.dp else overlayHeight) {
+                tabStateHolder.SaveableStateProvider(key = uiState.selectedTab.name) {
+                    when (uiState.selectedTab) {
+                        HomeTab.Favorites -> favoritesContent()
+                        HomeTab.Search -> searchContent()
+                        HomeTab.Settings -> settingsContent()
+                    }
                 }
+            }
+            // Clears the system bar when the content slot reaches the window bottom (rail mode); a no-op above the bottom bar, where the
+            // inset is already consumed. The padding comes before onSizeChanged, so the measured height is the player's own and
+            // LocalBottomOverlayPadding does not include the inset, because the tab Scaffolds already pad the system inset themselves.
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+                        .onSizeChanged { size -> overlayHeight = with(density) { size.height.toDp() } }
+                        .testTag(HomeTags.TAG_HOME_MINI_PLAYER),
+            ) {
+                miniPlayerContent()
             }
         }
     }
@@ -152,9 +149,9 @@ internal fun HomeScreen(
 private fun navigationBarItemColors() =
     NavigationBarItemDefaults.colors(
         selectedIconColor = MaterialTheme.colorScheme.primary,
-        unselectedIconColor = MaterialTheme.colorScheme.primaryContainer,
+        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
         selectedTextColor = MaterialTheme.colorScheme.primary,
-        unselectedTextColor = MaterialTheme.colorScheme.primaryContainer,
+        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
         indicatorColor = Color.Transparent,
     )
 
@@ -162,9 +159,9 @@ private fun navigationBarItemColors() =
 private fun navigationRailItemColors() =
     NavigationRailItemDefaults.colors(
         selectedIconColor = MaterialTheme.colorScheme.primary,
-        unselectedIconColor = MaterialTheme.colorScheme.primaryContainer,
+        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
         selectedTextColor = MaterialTheme.colorScheme.primary,
-        unselectedTextColor = MaterialTheme.colorScheme.primaryContainer,
+        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
         indicatorColor = Color.Transparent,
     )
 
@@ -177,7 +174,7 @@ private fun HomeTab.labelRes(): Int =
 
 private fun HomeTab.icon(): ImageVector =
     when (this) {
-        HomeTab.Favorites -> Icons.Filled.Favorite
+        HomeTab.Favorites -> Icons.Filled.Star
         HomeTab.Search -> Icons.Filled.Search
         HomeTab.Settings -> Icons.Filled.Settings
     }
@@ -185,12 +182,14 @@ private fun HomeTab.icon(): ImageVector =
 @FormFactorPreviews
 @Composable
 private fun HomeScreenPreview() {
-    HomeScreen(
-        uiState = HomeUiState(),
-        handleEvent = {},
-        favoritesContent = { Text(text = "Favorites") },
-        searchContent = { Text(text = "Search") },
-        settingsContent = { Text(text = "Settings") },
-        onBack = {},
-    )
+    AppTheme {
+        HomeScreen(
+            uiState = HomeUiState(),
+            handleEvent = {},
+            favoritesContent = { Text(text = "Favorites") },
+            searchContent = { Text(text = "Search") },
+            settingsContent = { Text(text = "Settings") },
+            onBack = {},
+        )
+    }
 }
