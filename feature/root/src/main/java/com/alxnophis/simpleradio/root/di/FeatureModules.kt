@@ -12,7 +12,6 @@ import org.koin.core.module.Module
 
 val featureModules: List<Module> =
     listOf(
-        // Networking is wired here, not in :shared:core, so the UI foundation does not depend on the API module.
         apiModule,
         countrySelectorModule,
         favoritesModule,
