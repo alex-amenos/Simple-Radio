@@ -16,7 +16,6 @@ import timber.log.Timber
 open class BaseApp : Application() {
     override fun onCreate() {
         super.onCreate()
-        // StrictMode comes first so the synchronous SharedPreferences read in applySaved is visible in debug builds.
         initStrictMode()
         AppNightModeManager.applySaved(this)
         initKoin()
@@ -61,8 +60,7 @@ open class BaseApp : Application() {
                     .Builder()
                     .detectLeakedSqlLiteObjects()
                     .detectLeakedClosableObjects()
-                    .penaltyLog()
-//                .penaltyDeath()
+                    .penaltyLog() //                .penaltyDeath()
                     .build(),
             )
         }
