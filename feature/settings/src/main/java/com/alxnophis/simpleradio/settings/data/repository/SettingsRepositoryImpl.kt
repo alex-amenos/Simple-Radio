@@ -7,11 +7,13 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStore
 import arrow.core.Either
 import arrow.core.Either.Companion.catch
+import com.alxnophis.simpleradio.core.base.crypto.DataCipher
 import com.alxnophis.simpleradio.core.ui.theme.AppNightMode
 import com.alxnophis.simpleradio.core.ui.theme.AppNightModeManager
 import com.alxnophis.simpleradio.settings.data.model.SettingsPreferences
 import com.alxnophis.simpleradio.settings.data.model.SettingsPreferencesError
-import com.alxnophis.simpleradio.settings.data.model.SettingsPreferencesSerializer
+import com.alxnophis.simpleradio.settings.data.model.SETTINGS_PREFERENCES_FILE_NAME
+import com.alxnophis.simpleradio.settings.data.model.settingsPreferencesSerializer
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.onEach
@@ -27,11 +29,11 @@ internal val settingsCorruptionHandler =
 
 internal class SettingsRepositoryImpl(
     private val context: Context,
-    private val serializer: SettingsPreferencesSerializer = SettingsPreferencesSerializer(),
+    cipher: DataCipher,
 ) : SettingsRepository {
     private val Context.dataStore: DataStore<SettingsPreferences> by dataStore(
         fileName = SETTINGS_PREFERENCES_FILE_NAME,
-        serializer = serializer,
+        serializer = settingsPreferencesSerializer(cipher),
         corruptionHandler = settingsCorruptionHandler,
     )
 
@@ -88,10 +90,6 @@ internal class SettingsRepositoryImpl(
         updatePreference {
             it.copy(defaultCountryCode = countryCode, defaultCountryName = countryName)
         }
-
-    companion object {
-        private const val SETTINGS_PREFERENCES_FILE_NAME = "settings_preferences"
-    }
 
     private fun SettingsPreferences.ThemeOptions.toAppNightMode(): AppNightMode =
         when (this) {

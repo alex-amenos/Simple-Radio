@@ -18,7 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
-import androidx.core.content.edit
+import com.alxnophis.simpleradio.core.base.crypto.EncryptedValueStore
 import com.alxnophis.simpleradio.radioplayer.R
 
 private const val PREFERENCES_NAME = "radio_player_permissions"
@@ -78,8 +78,8 @@ private fun Context.hasNotificationPermission(): Boolean =
     ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
 private fun Context.wasNotificationPermissionAsked(): Boolean =
-    getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE).getBoolean(KEY_NOTIFICATION_PERMISSION_ASKED, false)
+    EncryptedValueStore.create(this, PREFERENCES_NAME).getBoolean(KEY_NOTIFICATION_PERMISSION_ASKED, defaultValue = false)
 
 private fun Context.markNotificationPermissionAsked() {
-    getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE).edit { putBoolean(KEY_NOTIFICATION_PERMISSION_ASKED, true) }
+    EncryptedValueStore.create(this, PREFERENCES_NAME).putBoolean(KEY_NOTIFICATION_PERMISSION_ASKED, true)
 }

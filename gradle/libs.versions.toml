@@ -23,6 +23,7 @@ com-squareup-okhttp3 = "5.5.0"
 com-squareup-retrofit2 = "3.0.0"
 google-android-material = "1.12.0"
 google-ksp = "2.3.12"
+google-tink = "1.24.0"
 gradle-test-logger-plugin = "4.0.0"
 junit_bom = "6.1.3"
 kluent = "1.73"
@@ -108,6 +109,7 @@ chucker = { module = "com.github.chuckerteam.chucker:library", version.ref = "ch
 chucker-release = { module = "com.github.chuckerteam.chucker:library-no-op", version.ref = "chucker" }
 coil = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
 google-android-material = { module = "com.google.android.material:material", version.ref = "google-android-material" }
+google-tink-android = { module = "com.google.crypto.tink:tink-android", version.ref = "google-tink" }
 gradle-test-logger-plugin = { module = "com.adarshr:gradle-test-logger-plugin", version.ref = "gradle-test-logger-plugin" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit_bom" }
 junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api" }
