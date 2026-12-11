@@ -1,7 +1,6 @@
 package com.alxnophis.simpleradio.settings.data.repository
 
 import android.content.Context
-import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.IOException
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
@@ -34,22 +33,6 @@ internal class SettingsRepositoryImpl(
         fileName = SETTINGS_PREFERENCES_FILE_NAME,
         serializer = serializer,
         corruptionHandler = settingsCorruptionHandler,
-        produceMigrations = {
-            listOf(
-                object : DataMigration<SettingsPreferences> {
-                    override suspend fun shouldMigrate(currentData: SettingsPreferences): Boolean = serializer.hasLegacyEncryptedData.get()
-
-                    override suspend fun migrate(currentData: SettingsPreferences): SettingsPreferences {
-                        serializer.hasLegacyEncryptedData.set(false)
-                        return currentData
-                    }
-
-                    override suspend fun cleanUp() {
-                        serializer.hasLegacyEncryptedData.set(false)
-                    }
-                },
-            )
-        },
     )
 
     private val settingsDataStore: DataStore<SettingsPreferences>
