@@ -65,13 +65,14 @@ internal class RadioBrowserRetrofitFactory(
     private companion object {
         const val BASE_URL = "https://de1.api.radio-browser.info/"
 
-        // Other mirrors listed in the Radio Browser API docs, tried in order when the primary one fails.
-        val FALLBACK_HOSTS = listOf("nl1.api.radio-browser.info", "at1.api.radio-browser.info")
         const val USER_AGENT = "SimpleRadio/1.0"
         const val TIMEOUT_CALL = 15L
         const val TIMEOUT_CONNECT = 5L
         const val TIMEOUT_READ = 8L
         const val TIMEOUT_WRITE = 5L
+
+        // Other mirrors listed in the Radio Browser API docs, tried in order when the primary one fails.
+        private val FALLBACK_HOSTS = listOf("nl1.api.radio-browser.info", "at1.api.radio-browser.info")
         private const val CACHE_DIR_NAME = "radio_browser_http_cache"
         private const val CACHE_SIZE_BYTES = 10L * 1024L * 1024L // 10 MB
         private val contentType = "application/json; charset=UTF-8".toMediaType()
