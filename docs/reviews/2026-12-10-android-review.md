@@ -6,7 +6,7 @@ A whole-project review of Simple Radio on branch `docs/android-review-findings`,
 
 - **32 findings: 10 Important and 22 Suggestions; none is Blocking.** Findings 14, 28, 29, and 32 group several small items.
 - **No exploitable vulnerability or data leak was found.** Security basics are sound (see "Checked and fine"). One crash-on-launch path exists for a corrupt settings file (finding 3). No other Important finding is a crash.
-- **Status:** all findings are open. No source, Gradle, manifest, or CI file has changed since the first pass at `9bb66df`; the only commits after it are docs.
+- **Status:** the findings were open when this report was written. They are now addressed in pull request [#68](https://github.com/alex-amenos/Simple-Radio/pull/68), one commit per finding; the PR description lists what is only partly done. Findings 24 and 26 ended differently from the fix proposed here, and finding 3 was reworked (see the **Outcome** notes under each). The text of each finding below is kept as written on 2026-12-10.
 - **Top findings:**
   1. Unselected bottom-bar and rail tabs are drawn in `primaryContainer`: 2.27:1 (light) and 1.85:1 (dark) against the surface. A clear accessibility failure (finding 1).
   2. The settings DataStore has no corruption handler. A corrupt file, or a legacy encrypted file that can no longer be decrypted, would crash the app at every launch until the user clears its data (finding 3).
@@ -51,6 +51,8 @@ A whole-project review of Simple Radio on branch `docs/android-review-findings`,
 `SettingsPreferencesSerializer.readFrom` throws `CorruptionException` when the file is neither valid JSON nor decryptable legacy data (`SettingsPreferences.kt:81-83`). The `dataStore(fileName, serializer, produceMigrations)` delegate sets no `corruptionHandler`, and `getSettingsFlow()` has no `.catch`. `RootViewModel` collects that flow with `SharingStarted.Eagerly` inside `viewModelScope`, which has no exception handler, so the exception reaches the uncaught-exception handler and the app crashes at startup. The same file is read again on the next launch, so the crash repeats until the user clears app data. The most likely trigger is the legacy path: an upgrade from an older build that stored encrypted settings, where the Keystore entry is gone. `Crypto.getKey()` then creates a new key and `decrypt` fails (see finding 24). The app is at `1.0.0-beta04` and backup is disabled, so how many installs still hold legacy data is not known. For comparison, `StorageModule.kt:19-28` shows the favorites-sort store handled correctly.
 
 **Fix:** pass `corruptionHandler = ReplaceFileCorruptionHandler { SettingsPreferences.default }` to `dataStore(...)`, and add `.catch` for `IOException` in `getSettingsFlow()` as `FavoritesSortPreferencesRepositoryImpl.kt:23-27` does. Add a test that feeds the serializer garbage bytes.
+
+**Outcome:** fixed with the corruption handler. The legacy decrypt path this finding mentions was later removed altogether (finding 24), and the settings file is now encrypted JSON that any unreadable content resets to the defaults, see [ADR 0005](../adr/0005-encrypted-preferences.md).
 
 #### 4. `:feature:search` depends on two other feature modules
 **Confirmed** · `feature/search/build.gradle:9-10`, `SearchModule.kt:19`, `SearchViewModel.kt:14`, `:41`, `:52-62`
@@ -205,6 +207,8 @@ The monitor requires `NET_CAPABILITY_VALIDATED` (ADR 0003 says this is deliberat
 
 **Fix:** set a version after which the migration is removed, and delete `Crypto` then. Until then, handle the failure as described in finding 3.
 
+**Outcome:** the first release is not out yet, so there is nothing to migrate. `Crypto`, its `APP_CRYPTO_KEY_ALIAS` build field, the decrypt fallback in the serializer and the DataStore migration were deleted. Preferences are now written encrypted from the start with Tink AES-256-GCM, see [ADR 0005](../adr/0005-encrypted-preferences.md).
+
 #### 25. Navigation-bar icon colour is not tied to the in-app theme on API 26-30
 **Likely** · `Theme.kt:25`, `RootActivity.kt:41`, `shared/core/.../ui/theme/AppNightMode.kt:42-46`
 
@@ -218,6 +222,8 @@ The monitor requires `NET_CAPABILITY_VALIDATED` (ADR 0003 says this is deliberat
 On Android 13+ the permission needs a runtime grant. Nothing asks for it, so the user would have to enable notifications in system settings. Playback keeps working in the foreground service, but from memory I believe the Media3 notification and its lock-screen controls can be hidden when the permission is denied. I did not verify this against current Android or Media3 docs. The manifest entry also sits in `:shared:api`, a networking module that never posts a notification; it belongs in `:feature:radio-player`.
 
 **Fix:** ask for the permission when the user first starts playback (with a short rationale), and move the entry. Test on an API 33+ device with the permission denied.
+
+**Outcome:** the prompt was added and then reverted. Android 13 exempts notifications that belong to a media session from the runtime permission, and the test this finding asks for showed it: with the permission denied on an API 34 emulator, playback runs and the media controls show in the quick-settings media card. The lock screen and Android Auto were not checked. The finding's claim about hidden controls came from memory and was wrong. The manifest entry is back in `:shared:api`.
 
 #### 27. Startup work: the player service and ExoPlayer are created on every launch, and there is no baseline profile
 **Confirmed** (code), **Likely** (cost) · `feature/radio-player/.../viewmodel/RadioPlayerBarViewModel.kt:19-21`, `playback/PlaybackService.kt:34-59`, `shared/core/.../application/BaseApp.kt:26-32`, `shared/core/.../ui/theme/AppNightMode.kt:28-36`

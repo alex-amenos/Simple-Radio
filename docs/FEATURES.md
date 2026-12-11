@@ -68,7 +68,7 @@ The app adapts to the window size. On a phone in portrait, navigation is a botto
 
 ### Settings and connectivity
 
-In **Settings**, choose a light, dark, or system theme, set the default country used by search, including **All countries**, and choose how favorite stations are sorted: by **Name**, **Votes**, or **Most recently added**. **Sort order** switches the direction, for example A–Z or Z–A for names. The default is most recently added, newest first. Search results are not affected by this setting.
+In **Settings**, choose a light, dark, or system theme, set the default country used by search, including **All countries**, and choose how favorite stations are sorted: by **Name**, **Votes**, or **Most recently added**. **Sort order** switches the direction, for example A–Z or Z–A for names. The default is most recently added, newest first. Search results are not affected by this setting. Your preferences are stored encrypted on the device, with a key held in the Android Keystore.
 
 <table>
   <tr>
