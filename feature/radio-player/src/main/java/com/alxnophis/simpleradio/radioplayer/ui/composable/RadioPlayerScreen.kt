@@ -385,7 +385,6 @@ private fun ErrorBanner(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        // A polite live region makes screen readers announce the banner when it appears.
         modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.errorContainer,
