@@ -15,9 +15,11 @@ internal class ObserveFavoriteStationsUseCase(
     private val sortPreferences: FavoritesSortPreferencesRepository,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
-    // Entity mapping and sorting grow with the list, so everything upstream of flowOn runs off the main thread.
     operator fun invoke(): Flow<List<FavoriteStation>> =
-        combine(repository.observeFavorites(), sortPreferences.observeSortPreference()) { stations, preference ->
+        combine(
+            repository.observeFavorites(),
+            sortPreferences.observeSortPreference(),
+        ) { stations, preference ->
             stations.sortedFor(preference)
         }.flowOn(dispatcher)
 }

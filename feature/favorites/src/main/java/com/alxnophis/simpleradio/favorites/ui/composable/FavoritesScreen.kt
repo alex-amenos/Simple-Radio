@@ -176,8 +176,7 @@ private fun FavoriteStationItem(
         Box(modifier = Modifier.fillMaxSize()) {
             if (station.faviconUrl.isNullOrBlank()) {
                 StationFallback(modifier = Modifier.fillMaxSize())
-            } else { // A plain AsyncImage is much cheaper than SubcomposeAsyncImage in a lazy grid: the fallback sits below it
-                // and is dropped once the image has loaded.
+            } else {
                 var imageLoaded by remember(station.faviconUrl) { mutableStateOf(false) }
                 if (!imageLoaded) {
                     StationFallback(modifier = Modifier.fillMaxSize())
