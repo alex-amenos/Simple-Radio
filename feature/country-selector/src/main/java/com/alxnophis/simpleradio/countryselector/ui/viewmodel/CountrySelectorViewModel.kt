@@ -50,7 +50,6 @@ internal class CountrySelectorViewModel(
     }
 
     private fun loadCountries() {
-        // A retry replaces the load in flight, so two loads can never race to write the state.
         loadJob?.cancel()
         _uiState.update { it.copy(status = CountrySelectorStatus.Loading) }
         loadJob =
