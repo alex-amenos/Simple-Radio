@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 
 internal const val SEARCH_DEBOUNCE_MILLIS = 400L
 internal const val KEY_SEARCH_REQUEST = "search_request"
@@ -48,19 +49,17 @@ internal class SearchViewModel(
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     private val isInitialLaunch: Boolean = !savedStateHandle.contains(KEY_SEARCH_REQUEST)
-
-    /**
-     * False only on a fresh launch, until the default country from the settings has been applied (or given up on). The first search waits
-     * for it, so a worldwide request is never sent just to be cancelled when the default country arrives.
-     */
     private val defaultCountryResolved = MutableStateFlow(!isInitialLaunch)
-
     private val request: StateFlow<SearchRequest> = savedStateHandle.getStateFlow(KEY_SEARCH_REQUEST, SearchRequest())
 
     private val results: Flow<SearchResults> =
         flow {
             defaultCountryResolved.first { it }
-            emitAll(request.flatMapLatest { current -> search(current) })
+            emitAll(
+                request.flatMapLatest { current ->
+                    search(current)
+                },
+            )
         }
 
     init {
@@ -68,8 +67,10 @@ internal class SearchViewModel(
             viewModelScope.launch {
                 try {
                     val defaultCountry =
-                        withTimeoutOrNull(DEFAULT_COUNTRY_TIMEOUT_MILLIS) {
-                            defaultCountryRepository.observeDefaultCountry().firstOrNull()
+                        withTimeoutOrNull(DEFAULT_COUNTRY_TIMEOUT_MILLIS.milliseconds) {
+                            defaultCountryRepository
+                                .observeDefaultCountry()
+                                .firstOrNull()
                         }
                     if (defaultCountry != null && request.value.country == null) {
                         updateRequest { copy(country = defaultCountry) }
@@ -159,8 +160,7 @@ internal class SearchViewModel(
             items =
                 map { station ->
                     SearchResultItem(
-                        station = station,
-                        // The country is only informative when the results are not already filtered by one. It depends on the
+                        station = station, // The country is only informative when the results are not already filtered by one. It depends on the
                         // filter the results were fetched with, not on the current request, so stale results keep their own.
                         country = station.country.takeUnless { filteredByCountry },
                     )
