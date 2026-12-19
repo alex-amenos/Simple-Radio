@@ -1,5 +1,6 @@
 package com.alxnophis.simpleradio.radioplayer.playback
 
+import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Context
 import android.os.Bundle
@@ -41,6 +42,7 @@ internal class RadioPlayerController(
         connected = true
         // A previous connection that failed may have left its scope behind: cancel it instead of overwriting it.
         scope?.cancel()
+        @SuppressLint("InlineCoroutineScope")
         val connectionScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
         val deferred = CompletableDeferred<MediaController>()
         scope = connectionScope
