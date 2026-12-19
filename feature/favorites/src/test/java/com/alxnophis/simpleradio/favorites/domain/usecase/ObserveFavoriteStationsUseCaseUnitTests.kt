@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.jupiter.api.Test
@@ -25,7 +27,7 @@ internal class ObserveFavoriteStationsUseCaseUnitTests {
     @Test
     fun `GIVEN default preference WHEN observed THEN stations are ordered newest first`() =
         runTest {
-            useCase().invoke().test {
+            useCase(testScheduler).invoke().test {
                 awaitItem() shouldBeEqualTo listOf(bravo, alpha)
             }
         }
@@ -33,7 +35,7 @@ internal class ObserveFavoriteStationsUseCaseUnitTests {
     @Test
     fun `GIVEN a preference change WHEN observed THEN the list is re-emitted in the new order`() =
         runTest {
-            useCase().invoke().test {
+            useCase(testScheduler).invoke().test {
                 awaitItem() shouldBeEqualTo listOf(bravo, alpha)
 
                 sortPreferences.preference.value =
@@ -43,10 +45,11 @@ internal class ObserveFavoriteStationsUseCaseUnitTests {
             }
         }
 
-    private fun useCase() =
+    private fun useCase(scheduler: TestCoroutineScheduler) =
         ObserveFavoriteStationsUseCase(
             repository = FakeFavoriteStationsRepository(stations),
             sortPreferences = sortPreferences,
+            dispatcher = UnconfinedTestDispatcher(scheduler),
         )
 
     private fun station(

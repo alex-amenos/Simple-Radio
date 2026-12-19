@@ -16,5 +16,5 @@ val searchModule: Module =
         factory { SearchStationsUseCase(get()) }
         factory { ObserveFavoriteIdsUseCase(get()) }
         factory { SetStationFavoriteUseCase(get()) }
-        viewModel { SearchViewModel(get(), get(), get(), getOrNull(), get()) }
+        viewModel { SearchViewModel(get(), get(), get(), get(), get()) }
     }

@@ -24,6 +24,7 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.alxnophis.simpleradio.core.ui.adaptive.LocalBottomOverlayPadding
+import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.home.ui.contract.HomeEvent
 import com.alxnophis.simpleradio.home.ui.contract.HomeTab
 import com.alxnophis.simpleradio.home.ui.contract.HomeUiState
@@ -257,24 +258,26 @@ private fun InsetsHome(
             }
         }
     }
-    HomeScreen(
-        uiState = HomeUiState(selectedTab = HomeTab.Search),
-        handleEvent = { _: HomeEvent -> },
-        favoritesContent = { tabContent() },
-        searchContent = { tabContent() },
-        settingsContent = { tabContent() },
-        miniPlayerContent = {
-            if (miniPlayerHeightDp > 0) {
-                Box(
-                    modifier =
-                        Modifier
-                            .height(miniPlayerHeightDp.dp)
-                            .fillMaxWidth(),
-                )
-            }
-        },
-        onBack = {},
-    )
+    AppTheme {
+        HomeScreen(
+            uiState = HomeUiState(selectedTab = HomeTab.Search),
+            handleEvent = { _: HomeEvent -> },
+            favoritesContent = { tabContent() },
+            searchContent = { tabContent() },
+            settingsContent = { tabContent() },
+            miniPlayerContent = {
+                if (miniPlayerHeightDp > 0) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .height(miniPlayerHeightDp.dp)
+                                .fillMaxWidth(),
+                    )
+                }
+            },
+            onBack = {},
+        )
+    }
 }
 
 private const val PROBE_TAG = "insets_probe"

@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import com.alxnophis.simpleradio.core.ui.adaptive.LocalBottomOverlayPadding
+import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.home.ui.contract.HomeEvent
 import com.alxnophis.simpleradio.home.ui.contract.HomeTab
 import com.alxnophis.simpleradio.home.ui.contract.HomeUiState
@@ -46,15 +47,17 @@ internal class HomeScreenTest {
     fun `GIVEN miniPlayerContent WHEN HomeScreen is displayed THEN miniPlayerContent is rendered`() {
         val testTag = "test_mini_player"
         composeRule.setContent {
-            HomeScreen(
-                uiState = HomeUiState(),
-                handleEvent = {},
-                favoritesContent = { Text(text = "Favorites") },
-                searchContent = { Text(text = "Search") },
-                settingsContent = { Text(text = "Settings") },
-                miniPlayerContent = { Text(text = "Mini Player", modifier = Modifier.testTag(testTag)) },
-                onBack = {},
-            )
+            AppTheme {
+                HomeScreen(
+                    uiState = HomeUiState(),
+                    handleEvent = {},
+                    favoritesContent = { Text(text = "Favorites") },
+                    searchContent = { Text(text = "Search") },
+                    settingsContent = { Text(text = "Settings") },
+                    miniPlayerContent = { Text(text = "Mini Player", modifier = Modifier.testTag(testTag)) },
+                    onBack = {},
+                )
+            }
         }
 
         composeRule.onNodeWithTag(testTag).assertIsDisplayed()
@@ -255,15 +258,17 @@ private fun TestHome(
             Text(text = label)
         }
     }
-    HomeScreen(
-        uiState = HomeUiState(selectedTab = selectedTab),
-        handleEvent = handleEvent,
-        favoritesContent = { tabContent("Favorites") },
-        searchContent = { tabContent("Search") },
-        settingsContent = { tabContent("Settings") },
-        miniPlayerContent = miniPlayerContent,
-        onBack = onBack,
-    )
+    AppTheme {
+        HomeScreen(
+            uiState = HomeUiState(selectedTab = selectedTab),
+            handleEvent = handleEvent,
+            favoritesContent = { tabContent("Favorites") },
+            searchContent = { tabContent("Search") },
+            settingsContent = { tabContent("Settings") },
+            miniPlayerContent = miniPlayerContent,
+            onBack = onBack,
+        )
+    }
 }
 
 private const val PROBE_TAG = "bottom_overlay_probe"

@@ -39,6 +39,24 @@ internal class RadioPlayerBarViewModelTest {
     }
 
     @Test
+    fun `GIVEN no running playback service WHEN created THEN the player is not connected`() {
+        val player = FakeRadioPlayer(RadioPlayerSnapshot(status = RadioPlaybackStatus.Idle))
+
+        RadioPlayerBarViewModel(player, isPlaybackServiceRunning = { false })
+
+        player.connectCount shouldBeEqualTo 0
+    }
+
+    @Test
+    fun `GIVEN a running playback service WHEN created THEN the player reconnects to it`() {
+        val player = FakeRadioPlayer(RadioPlayerSnapshot(status = RadioPlaybackStatus.Playing))
+
+        RadioPlayerBarViewModel(player, isPlaybackServiceRunning = { true })
+
+        player.connectCount shouldBeEqualTo 1
+    }
+
+    @Test
     fun `GIVEN idle player without station WHEN collected THEN isVisible is false`() {
         val player = FakeRadioPlayer(RadioPlayerSnapshot(stationName = null, status = RadioPlaybackStatus.Idle))
         val viewModel = RadioPlayerBarViewModel(player).subscribed()
@@ -144,7 +162,11 @@ internal class RadioPlayerBarViewModelTest {
         var playCount = 0
         var pauseCount = 0
 
-        override fun connect() = Unit
+        var connectCount = 0
+
+        override fun connect() {
+            connectCount++
+        }
 
         override fun playQueue(
             stations: List<RadioStation>,

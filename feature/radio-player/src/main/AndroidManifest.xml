@@ -3,9 +3,15 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <application>
+        <!--
+            Not exported on purpose: only this app controls playback, through the in-process MediaController. Android Auto, Assistant and
+            other external controllers are not supported. The MediaSessionService intent filter stays because SessionToken uses it to
+            resolve the service type, and an unexported service is not reachable from other apps through it.
+        -->
         <service
             android:name=".playback.PlaybackService"
             android:exported="false"

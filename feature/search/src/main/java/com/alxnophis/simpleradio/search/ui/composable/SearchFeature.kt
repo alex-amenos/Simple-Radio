@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.alxnophis.simpleradio.search.data.model.Country
+import com.alxnophis.simpleradio.core.model.Country
 import com.alxnophis.simpleradio.search.ui.contract.SearchEvent
 import com.alxnophis.simpleradio.search.ui.viewmodel.SearchViewModel
 import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation

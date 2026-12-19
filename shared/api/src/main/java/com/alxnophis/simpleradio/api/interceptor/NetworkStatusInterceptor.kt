@@ -65,6 +65,7 @@ internal class NetworkStatusInterceptor(
      * - Supports all transport types (WIFI, CELLULAR, ETHERNET, VPN, etc.)
      * - Does not require network validation to support VPN kill-switch scenarios
      *   where the VPN may block all traffic when disconnected
+     * - This is deliberately looser than the offline banner (`ConnectivityNetworkMonitor`), which requires validation; see ADR 0003
      *
      * @return true if network has internet capability and a valid transport, false otherwise
      */

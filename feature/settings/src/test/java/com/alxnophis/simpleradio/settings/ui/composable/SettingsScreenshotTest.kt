@@ -2,6 +2,7 @@ package com.alxnophis.simpleradio.settings.ui.composable
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
+import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.settings.ui.composable.provider.SettingsPreviewProvider
 import com.alxnophis.simpleradio.settings.ui.contract.SettingsUiState
 import com.alxnophis.simpleradio.testing.screenshot.ScreenshotTestUtils.captureScreenshot
@@ -33,10 +34,12 @@ internal class SettingsScreenshotTest {
 
     private fun capture(screenName: String) {
         composeRule.setContent {
-            SettingsScreen(
-                state = SettingsPreviewProvider().values.first(),
-                appVersion = APP_VERSION,
-            )
+            AppTheme {
+                SettingsScreen(
+                    state = SettingsPreviewProvider().values.first(),
+                    appVersion = APP_VERSION,
+                )
+            }
         }
         composeRule
             .onRoot()

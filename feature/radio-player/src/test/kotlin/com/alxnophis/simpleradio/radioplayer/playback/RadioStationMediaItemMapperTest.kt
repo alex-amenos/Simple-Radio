@@ -22,11 +22,18 @@ internal class RadioStationMediaItemMapperTest {
     }
 
     @Test
-    fun `GIVEN a station WHEN mapped THEN the title is the station name and the artist is the source`() {
-        val mediaItem = RadioStationMother.create(name = "Cadena SER").toMediaItem()
+    fun `GIVEN a station WHEN mapped THEN the title is the station name and the artist describes codec and bitrate`() {
+        val mediaItem = RadioStationMother.create(name = "Cadena SER", codec = "MP3", bitrate = 128).toMediaItem()
 
         mediaItem.mediaMetadata.title.toString() shouldBeEqualTo "Cadena SER"
-        mediaItem.mediaMetadata.artist.toString() shouldBeEqualTo "Radio Browser"
+        mediaItem.mediaMetadata.artist.toString() shouldBeEqualTo "MP3 · 128 kbps"
+    }
+
+    @Test
+    fun `GIVEN a station without codec and bitrate WHEN mapped THEN there is no artist`() {
+        val mediaItem = RadioStationMother.create(codec = null, bitrate = null).toMediaItem()
+
+        mediaItem.mediaMetadata.artist.shouldBeNull()
     }
 
     @Test

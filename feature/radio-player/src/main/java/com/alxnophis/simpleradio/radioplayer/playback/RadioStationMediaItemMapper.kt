@@ -5,8 +5,6 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import com.alxnophis.simpleradio.radioplayer.data.model.RadioStation
 
-private const val ARTIST = "Radio Browser"
-
 internal fun RadioStation.toMediaItem(): MediaItem =
     MediaItem
         .Builder()
@@ -16,7 +14,7 @@ internal fun RadioStation.toMediaItem(): MediaItem =
             MediaMetadata
                 .Builder()
                 .setTitle(name)
-                .setArtist(ARTIST)
+                .setArtist(technicalDescription())
                 .setArtworkUri(faviconUrl?.let(Uri::parse))
                 .build(),
         ).setLiveConfiguration(
@@ -25,3 +23,9 @@ internal fun RadioStation.toMediaItem(): MediaItem =
                 .setMaxPlaybackSpeed(1.0f)
                 .build(),
         ).build()
+
+/** `MP3 · 128 kbps` from whatever the station reports, or null when it reports neither, so the notification shows only the name. */
+private fun RadioStation.technicalDescription(): String? =
+    listOfNotNull(codec, bitrate?.let { "$it kbps" })
+        .joinToString(" · ")
+        .ifEmpty { null }

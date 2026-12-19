@@ -70,7 +70,7 @@
 
 ### Arrow
 -keep class arrow.retrofit.adapter.** { *; }
--keep class arrow.core.** { *; }
 
 ### Module
--keep class com.alxnophis.simpleradio.api.** { *; }
+# Only the API models are kept (serialization targets); the rest of the package can be shrunk.
+-keep class com.alxnophis.simpleradio.api.radiobrowser.model.** { *; }

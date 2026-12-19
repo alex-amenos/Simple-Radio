@@ -13,6 +13,12 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 
+/**
+ * Drives the offline banner. A network only counts as online when it is validated (`NET_CAPABILITY_VALIDATED`).
+ *
+ * This is stricter than the request gate in `:shared:api` (`NetworkStatusInterceptor`), which does not require validation so that
+ * requests still go out on VPN kill-switch setups. See ADR 0003.
+ */
 internal class ConnectivityNetworkMonitor(
     context: Context,
 ) : NetworkMonitor {

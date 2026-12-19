@@ -4,9 +4,10 @@ package com.alxnophis.simpleradio.search.ui.contract
 
 import androidx.compose.runtime.Immutable
 import arrow.optics.optics
+import com.alxnophis.simpleradio.core.model.Country
 import com.alxnophis.simpleradio.core.ui.viewmodel.UiEvent
 import com.alxnophis.simpleradio.core.ui.viewmodel.UiState
-import com.alxnophis.simpleradio.search.data.model.Country
+import com.alxnophis.simpleradio.kotlin.constants.EMPTY
 import com.alxnophis.simpleradio.search.ui.model.SearchStationUiModel
 import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
 import kotlinx.collections.immutable.ImmutableList
@@ -35,6 +36,7 @@ internal enum class SearchStatus {
     Loading,
     Content,
     Empty,
+    Offline,
     Error,
 }
 
@@ -51,7 +53,7 @@ internal data class SearchUiState(
         val initialState =
             SearchUiState(
                 status = SearchStatus.Loading,
-                query = "",
+                query = EMPTY,
                 selectedCountry = null,
                 stations = persistentListOf(),
                 favoriteIds = persistentSetOf(),

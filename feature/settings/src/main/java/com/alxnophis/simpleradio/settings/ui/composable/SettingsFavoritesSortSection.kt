@@ -65,7 +65,10 @@ internal fun SettingsFavoritesSortSection(
             color = MaterialTheme.colorScheme.primary,
         )
         SingleChoiceSegmentedButtonRow(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = mediumPadding, vertical = mediumPadding / 2),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = mediumPadding, vertical = mediumPadding / 2),
         ) {
             SegmentedButton(
                 selected = preference.direction == FavoritesSortDirection.ASCENDING,

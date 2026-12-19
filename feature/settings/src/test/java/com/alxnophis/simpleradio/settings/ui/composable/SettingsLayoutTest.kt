@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import com.alxnophis.simpleradio.core.ui.adaptive.LocalBottomOverlayPadding
+import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.settings.ui.contract.SettingsUiState
 import com.alxnophis.simpleradio.settings.ui.contract.Theme
 import org.amshove.kluent.shouldBeEqualTo
@@ -90,10 +91,12 @@ internal class SettingsLayoutTest {
     private fun show(bottomOverlay: Dp = 0.dp) {
         composeRule.setContent {
             CompositionLocalProvider(LocalBottomOverlayPadding provides bottomOverlay) {
-                SettingsScreen(
-                    state = SettingsUiState(themeOption = Theme.SYSTEM),
-                    appVersion = "1.0.0",
-                )
+                AppTheme {
+                    SettingsScreen(
+                        state = SettingsUiState(themeOption = Theme.SYSTEM),
+                        appVersion = "1.0.0",
+                    )
+                }
             }
         }
     }

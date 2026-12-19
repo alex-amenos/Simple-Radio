@@ -42,60 +42,58 @@ internal fun SettingsScreen(
     onEvent: (SettingsUiEvent) -> Unit = {},
     appVersion: String = LocalContext.current.getVersion(),
 ) {
-    AppTheme {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            contentWindowInsets = WindowInsets.safeDrawing,
-        ) { paddingValues ->
-            Box(
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets.safeDrawing,
+    ) { paddingValues ->
+        Box(
+            modifier =
+                Modifier
+                    .padding(paddingValues)
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.surface),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Column(
                 modifier =
                     Modifier
-                        .padding(paddingValues)
+                        .widthIn(max = SETTINGS_MAX_CONTENT_WIDTH)
                         .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surface),
-                contentAlignment = Alignment.TopCenter,
+                        .testTag(SettingsTags.TAG_CONTENT)
+                        .verticalScroll(rememberScrollState()),
             ) {
-                Column(
-                    modifier =
-                        Modifier
-                            .widthIn(max = SETTINGS_MAX_CONTENT_WIDTH)
-                            .fillMaxSize()
-                            .testTag(SettingsTags.TAG_CONTENT)
-                            .verticalScroll(rememberScrollState()),
-                ) {
-                    SettingsSectionTitle(title = stringResource(R.string.settings_section_appearance))
-                    SettingsThemeItem(
-                        modifier = Modifier.fillMaxWidth(),
-                        selectedTheme = state.themeOption,
-                        onOptionSelected = { theme ->
-                            onEvent(SettingsUiEvent.SetTheme(theme))
-                        },
-                    )
-                    HorizontalDivider()
-                    SettingsFavoritesSortSection(
-                        preference = state.favoritesSortPreference,
-                        onCriterionSelected = { criterion ->
-                            onEvent(SettingsUiEvent.SetFavoritesSortCriterion(criterion))
-                        },
-                        onDirectionSelected = { direction ->
-                            onEvent(SettingsUiEvent.SetFavoritesSortDirection(direction))
-                        },
-                    )
-                    HorizontalDivider()
-                    SettingsSectionTitle(title = stringResource(R.string.settings_section_search))
-                    SettingsCountryItem(
-                        modifier = Modifier.fillMaxWidth(),
-                        selectedCountryName = state.defaultCountryName,
-                        onClick = onSelectCountry,
-                    )
-                    HorizontalDivider()
-                    SettingsSectionTitle(title = stringResource(R.string.settings_section_about))
-                    SettingsAppVersion(
-                        modifier = Modifier.fillMaxWidth(),
-                        appVersion = appVersion,
-                    )
-                    Spacer(modifier = Modifier.height(LocalBottomOverlayPadding.current))
-                }
+                SettingsSectionTitle(title = stringResource(R.string.settings_section_appearance))
+                SettingsThemeItem(
+                    modifier = Modifier.fillMaxWidth(),
+                    selectedTheme = state.themeOption,
+                    onOptionSelected = { theme ->
+                        onEvent(SettingsUiEvent.SetTheme(theme))
+                    },
+                )
+                HorizontalDivider()
+                SettingsFavoritesSortSection(
+                    preference = state.favoritesSortPreference,
+                    onCriterionSelected = { criterion ->
+                        onEvent(SettingsUiEvent.SetFavoritesSortCriterion(criterion))
+                    },
+                    onDirectionSelected = { direction ->
+                        onEvent(SettingsUiEvent.SetFavoritesSortDirection(direction))
+                    },
+                )
+                HorizontalDivider()
+                SettingsSectionTitle(title = stringResource(R.string.settings_section_search))
+                SettingsCountryItem(
+                    modifier = Modifier.fillMaxWidth(),
+                    selectedCountryName = state.defaultCountryName,
+                    onClick = onSelectCountry,
+                )
+                HorizontalDivider()
+                SettingsSectionTitle(title = stringResource(R.string.settings_section_about))
+                SettingsAppVersion(
+                    modifier = Modifier.fillMaxWidth(),
+                    appVersion = appVersion,
+                )
+                Spacer(modifier = Modifier.height(LocalBottomOverlayPadding.current))
             }
         }
     }
@@ -106,7 +104,9 @@ internal fun SettingsScreen(
 private fun SettingsScreenPreview(
     @PreviewParameter(SettingsPreviewProvider::class) uiState: SettingsUiState,
 ) {
-    SettingsScreen(
-        state = uiState,
-    )
+    AppTheme {
+        SettingsScreen(
+            state = uiState,
+        )
+    }
 }

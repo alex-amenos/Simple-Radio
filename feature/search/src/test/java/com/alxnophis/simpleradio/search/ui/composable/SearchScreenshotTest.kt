@@ -42,7 +42,7 @@ internal class SearchScreenshotTest {
 
     @Test
     @Config(qualifiers = "w891dp-h411dp-land")
-    fun searchLandscapeError() = capture("SearchScreenLandscapeError", stateWithStatus(SearchStatus.Error))
+    fun searchLandscapeError() = capture("SearchScreenLandscapeError", stateWithStatus(SearchStatus.Offline))
 
     private fun capture(
         screenName: String,

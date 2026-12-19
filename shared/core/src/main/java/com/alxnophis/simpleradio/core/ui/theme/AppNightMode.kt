@@ -4,7 +4,7 @@ import android.app.UiModeManager
 import android.content.Context
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.content.edit
+import com.alxnophis.simpleradio.core.base.crypto.EncryptedValueStore
 
 enum class AppNightMode {
     LIGHT,
@@ -20,16 +20,14 @@ object AppNightModeManager {
         context: Context,
         nightMode: AppNightMode,
     ) {
-        context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE).edit {
-            putString(KEY_NIGHT_MODE, nightMode.name)
-        }
+        EncryptedValueStore.create(context, PREFERENCES_NAME).putString(KEY_NIGHT_MODE, nightMode.name)
     }
 
     fun applySaved(context: Context) {
         val nightMode =
-            context
-                .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
-                .getString(KEY_NIGHT_MODE, null)
+            EncryptedValueStore
+                .create(context, PREFERENCES_NAME)
+                .getString(KEY_NIGHT_MODE)
                 ?.let { name -> AppNightMode.entries.firstOrNull { it.name == name } }
                 ?: AppNightMode.SYSTEM
         apply(context, nightMode)
