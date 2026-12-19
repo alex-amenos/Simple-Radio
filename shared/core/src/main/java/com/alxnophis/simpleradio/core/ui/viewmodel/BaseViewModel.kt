@@ -2,7 +2,6 @@ package com.alxnophis.simpleradio.core.ui.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import com.alxnophis.simpleradio.core.BuildConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -69,7 +68,7 @@ abstract class BaseViewModel<Event : UiEvent, State : UiState>(
         runCatching {
             val sanitizedState: State = sanitizeForSavedState(newState)
             handle[SAVED_STATE_HANDLE_UI_STATE_KEY] = sanitizedState
-            if (BuildConfig.DEBUG) Timber.d("## Persisted state at savedStateHandle: $sanitizedState")
+            Timber.d("## Persisted state at savedStateHandle: $sanitizedState")
         }.onFailure { throwable ->
             Timber.w(
                 throwable,
@@ -82,7 +81,7 @@ abstract class BaseViewModel<Event : UiEvent, State : UiState>(
         _uiState
             .updateAndGet { it.reduce() }
             .also { newState ->
-                if (BuildConfig.DEBUG) Timber.d("## Set new state: $newState")
+                Timber.d("## Set new state: $newState")
                 persistUiState(newState)
             }
 
