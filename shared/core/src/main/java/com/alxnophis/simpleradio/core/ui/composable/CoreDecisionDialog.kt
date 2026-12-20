@@ -19,7 +19,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 
 /** A two-button alert dialog (confirm / dismiss). Tapping outside the dialog counts as dismiss. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,5 +87,20 @@ fun CoreDecisionDialogContent(
                 TextButton(onClick = onConfirm) { Text(text = stringResource(confirmText)) }
             }
         }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun CoreDecisionDialogContentPreview() {
+    AppTheme {
+        CoreDecisionDialogContent(
+            title = android.R.string.dialog_alert_title,
+            message = android.R.string.untitled,
+            confirmText = android.R.string.ok,
+            dismissText = android.R.string.cancel,
+            onConfirm = {},
+            onDismiss = {},
+        )
     }
 }
