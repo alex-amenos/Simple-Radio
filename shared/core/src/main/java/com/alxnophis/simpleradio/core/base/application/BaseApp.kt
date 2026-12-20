@@ -3,6 +3,7 @@ package com.alxnophis.simpleradio.core.base.application
 import android.app.Application
 import android.os.StrictMode
 import com.alxnophis.simpleradio.core.BuildConfig
+import com.alxnophis.simpleradio.core.crash.CrashReporter
 import com.alxnophis.simpleradio.core.di.KoinLogger
 import com.alxnophis.simpleradio.core.di.coreModules
 import com.alxnophis.simpleradio.core.extensions.isDebugBuildType
@@ -16,6 +17,8 @@ import timber.log.Timber
 open class BaseApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        // First, so a crash while the rest of the app starts is also saved.
+        CrashReporter.install(this)
         initStrictMode()
         AppNightModeManager.applySaved(this)
         initKoin()
