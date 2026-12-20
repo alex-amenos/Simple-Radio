@@ -48,6 +48,16 @@ Alternatively, install and launch the debug app on a running emulator or connect
 
 The debug application ID is `com.alxnophis.simpleradio.debug`.
 
+## Crash reports
+
+When the app crashes it saves a report on the device, and the next time it opens it offers to send it. Nothing is sent without a tap. The report can be opened as a GitHub issue in this repository, or sent by email when an address is configured:
+
+```shell
+./gradlew :app:assembleRelease -PcrashReportEmail=crashes@example.com
+```
+
+The property can also go in `~/.gradle/gradle.properties`. Without it the "send by email" option is hidden. In CI the address is the `CRASH_REPORT_EMAIL` repository variable. See [ADR 0006](./adr/0006-crash-reporting-without-third-party.md), including how to read a release stack trace with the `mapping.txt` that CI uploads.
+
 ## Useful checks
 
 Run the project's CI checks from the repository root:
