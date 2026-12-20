@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="root_offline_message">Sense connexió a internet</string>
+    <string name="root_crash_title">L\'aplicació s\'ha tancat inesperadament</string>
+    <string name="root_crash_message">Simple Radio ha desat un informe de l\'últim error. No s\'ha enviat res. Conté la versió de l\'app i d\'Android, el model del dispositiu i l\'error tècnic. Envia\'l per ajudar a solucionar el problema, o descarta\'l.</string>
+    <string name="root_crash_preview_label">Això és el que s\'enviaria</string>
+    <string name="root_crash_action_email">Envia per correu</string>
+    <string name="root_crash_action_github">Obre una incidència a GitHub</string>
+    <string name="root_crash_action_copy">Copia l\'informe</string>
+    <string name="root_crash_action_discard">Descarta</string>
+    <string name="root_crash_copied">Informe copiat</string>
+    <string name="root_crash_github_copied">L\'informe és llarg, així que s\'ha copiat el text complet. Enganxa\'l a la incidència.</string>
+    <string name="root_crash_no_app">No hi ha cap app per enviar l\'informe</string>
 </resources>

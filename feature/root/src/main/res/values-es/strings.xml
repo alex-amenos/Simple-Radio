@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="root_offline_message">Sin conexión a internet</string>
+    <string name="root_crash_title">La aplicación se cerró inesperadamente</string>
+    <string name="root_crash_message">Simple Radio guardó un informe del último fallo. No se ha enviado nada. Contiene la versión de la app y de Android, el modelo del dispositivo y el error técnico. Envíalo para ayudar a solucionar el problema, o descártalo.</string>
+    <string name="root_crash_preview_label">Esto es lo que se enviaría</string>
+    <string name="root_crash_action_email">Enviar por correo</string>
+    <string name="root_crash_action_github">Abrir una incidencia en GitHub</string>
+    <string name="root_crash_action_copy">Copiar informe</string>
+    <string name="root_crash_action_discard">Descartar</string>
+    <string name="root_crash_copied">Informe copiado</string>
+    <string name="root_crash_github_copied">El informe es largo, así que se copió el texto completo. Pégalo en la incidencia.</string>
+    <string name="root_crash_no_app">No hay ninguna app para enviar el informe</string>
 </resources>

@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="root_offline_message">No internet connection</string>
+    <string name="root_crash_title">The app closed unexpectedly</string>
+    <string name="root_crash_message">Simple Radio saved a report about the last crash. Nothing has been sent. It has the app and Android version, the device model and the technical error. Send it to help fix the problem, or discard it.</string>
+    <string name="root_crash_preview_label">This is what would be sent</string>
+    <string name="root_crash_action_email">Send by email</string>
+    <string name="root_crash_action_github">Open a GitHub issue</string>
+    <string name="root_crash_action_copy">Copy report</string>
+    <string name="root_crash_action_discard">Discard</string>
+    <string name="root_crash_copied">Report copied</string>
+    <string name="root_crash_github_copied">The report is long, so the full text was copied. Paste it into the issue.</string>
+    <string name="root_crash_no_app">No app found to send the report</string>
 </resources>

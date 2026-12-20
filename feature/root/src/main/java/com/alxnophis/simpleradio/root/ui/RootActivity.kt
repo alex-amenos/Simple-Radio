@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alxnophis.simpleradio.core.extensions.testTagsAsResourceIdInDebug
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.radioplayer.playback.RadioPlayerIntent
+import com.alxnophis.simpleradio.root.ui.composable.CrashReportPrompt
 import com.alxnophis.simpleradio.root.ui.composable.OfflineIndicator
 import com.alxnophis.simpleradio.root.ui.composable.SystemBarsAppearance
 import com.alxnophis.simpleradio.root.ui.navigation.Navigation
@@ -77,6 +78,7 @@ class RootActivity : ComponentActivity() {
                                 ),
                     )
                 }
+                CrashReportPrompt()
             }
         }
     }
