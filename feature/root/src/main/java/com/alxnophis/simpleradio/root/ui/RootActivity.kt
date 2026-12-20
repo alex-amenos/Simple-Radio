@@ -1,5 +1,6 @@
 package com.alxnophis.simpleradio.root.ui
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -25,8 +26,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alxnophis.simpleradio.core.extensions.testTagsAsResourceIdInDebug
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.radioplayer.playback.RadioPlayerIntent
+import com.alxnophis.simpleradio.root.ui.composable.CrashReportDialog
 import com.alxnophis.simpleradio.root.ui.composable.OfflineIndicator
 import com.alxnophis.simpleradio.root.ui.composable.SystemBarsAppearance
+import com.alxnophis.simpleradio.root.ui.crash.CrashReportEmail
 import com.alxnophis.simpleradio.root.ui.navigation.Navigation
 import com.alxnophis.simpleradio.root.ui.viewmodel.RootViewModel
 import com.alxnophis.simpleradio.settings.data.model.SettingsPreferences.ThemeOptions
@@ -53,6 +56,12 @@ class RootActivity : ComponentActivity() {
                 }
             SystemBarsAppearance(isDarkTheme = isDarkTheme, isOnline = state.isOnline)
             AppTheme(darkTheme = isDarkTheme) {
+                state.pendingCrashReport?.let { report ->
+                    CrashReportDialog(
+                        onSend = { sendCrashReport(report) },
+                        onDismiss = rootViewModel::onCrashReportHandled,
+                    )
+                }
                 Column(
                     modifier =
                         Modifier
@@ -84,6 +93,15 @@ class RootActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleIntent(intent)
+    }
+
+    private fun sendCrashReport(report: String) {
+        try {
+            startActivity(CrashReportEmail.from(report).toIntent())
+        } catch (_: ActivityNotFoundException) {
+            // No mail app installed: the report is discarded below like any other answer.
+        }
+        rootViewModel.onCrashReportHandled()
     }
 
     private fun handleIntent(intent: Intent?) {

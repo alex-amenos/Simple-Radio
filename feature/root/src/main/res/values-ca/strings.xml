@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="root_offline_message">Sense connexió a internet</string>
+    <string name="root_crash_dialog_title">L\'aplicació s\'ha tancat inesperadament</string>
+    <string name="root_crash_dialog_message">Vols enviar l\'informe de l\'error per correu electrònic per ajudar a corregir-lo?</string>
+    <string name="root_crash_dialog_send">Envia</string>
+    <string name="root_crash_dialog_dismiss">No</string>
 </resources>

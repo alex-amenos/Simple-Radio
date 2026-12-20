@@ -13,3 +13,6 @@
 -keep public class androidx.compose.ui.platform.AndroidCompositionLocals_androidKt {
     public static *** getLocalLifecycleOwner();
 }
+
+# Keep file names and line numbers so release stack traces can be decoded with the R8 mapping
+-keepattributes SourceFile,LineNumberTable

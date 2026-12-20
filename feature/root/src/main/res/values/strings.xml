@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="root_offline_message">No internet connection</string>
+    <string name="root_crash_dialog_title">The app closed unexpectedly</string>
+    <string name="root_crash_dialog_message">Send the crash report by email to help fix it?</string>
+    <string name="root_crash_dialog_send">Send</string>
+    <string name="root_crash_dialog_dismiss">No</string>
 </resources>
