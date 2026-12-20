@@ -71,6 +71,11 @@
 ### Arrow
 -keep class arrow.retrofit.adapter.** { *; }
 
+# Service methods return Either<CallError, T>. In R8 full mode the generic signature of a class that is not
+# kept is stripped, so the Continuation<Either<...>> parameter is read as a raw Either and the Arrow call
+# adapter fails with "Return type must be parameterized as Call<ErrorBody, ResponseBody>".
+-keep,allowobfuscation,allowshrinking class arrow.core.Either
+
 ### Module
 # Only the API models are kept (serialization targets); the rest of the package can be shrunk.
 -keep class com.alxnophis.simpleradio.api.radiobrowser.model.** { *; }
