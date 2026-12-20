@@ -43,6 +43,8 @@ internal class RootViewModel(
         )
 
     fun onCrashReportHandled() {
-        viewModelScope.launch { crashReportRepository.discardPendingReport() }
+        viewModelScope.launch {
+            crashReportRepository.discardPendingReport()
+        }
     }
 }
