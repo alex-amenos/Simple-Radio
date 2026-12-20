@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-25
 - **Deciders:** Architecture Team
+- **See also:** [ADR 0006: UiState Default Values Live in `initialState`](./0006-ui-state-defaults-in-initial-state.md)
 
 ---
 
