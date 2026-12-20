@@ -24,9 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alxnophis.simpleradio.core.extensions.testTagsAsResourceIdInDebug
+import com.alxnophis.simpleradio.core.ui.composable.CoreDecisionDialog
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.radioplayer.playback.RadioPlayerIntent
-import com.alxnophis.simpleradio.root.ui.composable.CrashReportDialog
+import com.alxnophis.simpleradio.root.R
 import com.alxnophis.simpleradio.root.ui.composable.OfflineIndicator
 import com.alxnophis.simpleradio.root.ui.composable.SystemBarsAppearance
 import com.alxnophis.simpleradio.root.ui.crash.CrashReportEmail
@@ -57,8 +58,12 @@ class RootActivity : ComponentActivity() {
             SystemBarsAppearance(isDarkTheme = isDarkTheme, isOnline = state.isOnline)
             AppTheme(darkTheme = isDarkTheme) {
                 state.pendingCrashReport?.let { report ->
-                    CrashReportDialog(
-                        onSend = { sendCrashReport(report) },
+                    CoreDecisionDialog(
+                        title = R.string.root_crash_dialog_title,
+                        message = R.string.root_crash_dialog_message,
+                        confirmText = R.string.root_crash_dialog_send,
+                        dismissText = R.string.root_crash_dialog_dismiss,
+                        onConfirm = { sendCrashReport(report) },
                         onDismiss = rootViewModel::onCrashReportHandled,
                     )
                 }
