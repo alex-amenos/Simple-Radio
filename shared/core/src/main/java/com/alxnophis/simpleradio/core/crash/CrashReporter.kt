@@ -6,7 +6,7 @@ import androidx.core.content.pm.PackageInfoCompat
 import com.alxnophis.simpleradio.core.BuildConfig
 
 /** Saves the crash and always hands control back to the previous handler, so the system reports it as before. */
-class CrashUncaughtExceptionHandler(
+internal class CrashUncaughtExceptionHandler(
     private val store: CrashReportStore,
     private val environment: CrashEnvironment,
     private val previous: Thread.UncaughtExceptionHandler?,

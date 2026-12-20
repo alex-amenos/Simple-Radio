@@ -3,7 +3,7 @@ package com.alxnophis.simpleradio.core.crash
 import java.io.File
 
 /** Keeps only the last crash report in a single private file. None of its operations throws. */
-class CrashReportStore(
+internal class CrashReportStore(
     directory: File,
 ) {
     private val file = File(directory, FILE_NAME)
