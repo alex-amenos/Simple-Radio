@@ -3,6 +3,13 @@ apply from: "$rootDir/buildSystem/gradle/common-android-compose.gradle"
 
 android {
     namespace = 'com.alxnophis.simpleradio.core'
+
+    defaultConfig {
+        // Where the crash reports sent by email go. It is set with `-PcrashReportEmail=...`, in ~/.gradle/gradle.properties or with
+        // the CRASH_REPORT_EMAIL repository variable in CI. When it is empty the "send by email" option is hidden.
+        def crashReportEmail = (findProperty('crashReportEmail') ?: '').toString().replaceAll('[^A-Za-z0-9@._+-]', '')
+        buildConfigField("String", "CRASH_REPORT_EMAIL", "\"${crashReportEmail}\"")
+    }
 }
 
 dependencies {

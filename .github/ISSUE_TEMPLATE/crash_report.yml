@@ -1,0 +1,27 @@
+name: Crash Report
+description: Report a crash sent from the app (the app fills the report in for you)
+title: "[Crash]: "
+labels: [ "bug", "crash", "triage" ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is opened by the app after a crash, with the report already filled in. You can also paste a report here by hand.
+        Please read the report before submitting it. It has the app and Android version, the device model and the technical error.
+
+  - type: textarea
+    id: report
+    attributes:
+      label: Crash report
+      description: Created by the app. If it says some characters were omitted, paste the full text from the clipboard instead.
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: What were you doing?
+      description: Optional, but it helps a lot to reproduce the crash. For example, the screen you were on or the last thing you tapped.
+    validations:
+      required: false
