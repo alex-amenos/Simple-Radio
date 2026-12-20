@@ -2,8 +2,11 @@ package com.alxnophis.simpleradio.core.crash
 
 import app.cash.turbine.test
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.amshove.kluent.shouldBeEqualTo
 import org.amshove.kluent.shouldBeNull
@@ -76,5 +79,24 @@ internal class CrashReportRepositoryTest {
             CrashReportStore(tempDir).clear()
 
             repository.pendingReport.test { awaitItem() shouldBeEqualTo "boom" }
+        }
+
+    @Test
+    fun `GIVEN a discard WHEN the file delete has not run yet THEN null is already emitted`() =
+        runTest {
+            CrashReportStore(tempDir).save("boom")
+            val repository = CrashReportRepositoryImpl(CrashReportStore(tempDir), StandardTestDispatcher(testScheduler))
+            val emissions = mutableListOf<String?>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { repository.pendingReport.collect { emissions += it } }
+            runCurrent()
+            emissions shouldBeEqualTo listOf("boom")
+
+            val discard = launch(UnconfinedTestDispatcher(testScheduler)) { repository.discardPendingReport() }
+
+            emissions shouldBeEqualTo listOf("boom", null)
+            CrashReportStore(tempDir).read() shouldBeEqualTo "boom"
+            runCurrent()
+            discard.join()
+            CrashReportStore(tempDir).read().shouldBeNull()
         }
 }

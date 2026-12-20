@@ -25,9 +25,10 @@ internal class CrashReportRepositoryImpl(
 
     override suspend fun discardPendingReport() {
         mutex.withLock {
-            withContext(ioDispatcher) { store.clear() }
+            // State first, so the dialog closes at once; the file delete follows.
             report.value = null
             isLoaded = true
+            withContext(ioDispatcher) { store.clear() }
         }
     }
 
