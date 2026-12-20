@@ -2,14 +2,16 @@ package com.alxnophis.simpleradio.root.ui.viewmodel
 
 import app.cash.turbine.test
 import com.alxnophis.simpleradio.core.connectivity.NetworkMonitor
-import com.alxnophis.simpleradio.core.crash.CrashReportStore
+import com.alxnophis.simpleradio.core.crash.CrashReportRepository
 import com.alxnophis.simpleradio.root.ui.contract.RootUiState
 import com.alxnophis.simpleradio.settings.data.model.SettingsPreferences
 import com.alxnophis.simpleradio.settings.data.model.SettingsPreferences.ThemeOptions
 import com.alxnophis.simpleradio.settings.data.repository.SettingsRepository
 import com.alxnophis.simpleradio.testing.base.BaseUnitTest
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -17,27 +19,22 @@ import kotlinx.coroutines.test.runTest
 import org.amshove.kluent.shouldBeEqualTo
 import org.amshove.kluent.shouldBeNull
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.io.TempDir
 import org.mockito.Mockito.mock
 import org.mockito.kotlin.reset
 import org.mockito.kotlin.whenever
-import java.io.File
 import kotlin.time.Duration.Companion.seconds
 
 @ExperimentalCoroutinesApi
 private class RootViewModelUnitTests : BaseUnitTest() {
     private val settingsRepositoryMock: SettingsRepository = mock()
     private val networkMonitorMock: NetworkMonitor = mock()
-
-    @TempDir
-    lateinit var tempDir: File
+    private val crashReports = FakeCrashReportRepository()
 
     private fun createViewModel(): RootViewModel =
         RootViewModel(
             settingsRepository = settingsRepositoryMock,
             networkMonitor = networkMonitorMock,
-            crashReportStore = CrashReportStore(tempDir),
-            ioDispatcher = testDispatcher,
+            crashReportRepository = crashReports,
         )
 
     override fun beforeEachCompleted() {
@@ -158,7 +155,7 @@ private class RootViewModelUnitTests : BaseUnitTest() {
     @Test
     fun `GIVEN a saved crash report WHEN initialize viewmodel THEN UiState emits the report as pendingCrashReport`() {
         runTest {
-            CrashReportStore(tempDir).save("boom")
+            crashReports.report.value = "boom"
 
             val viewModel = createViewModel()
 
@@ -186,7 +183,7 @@ private class RootViewModelUnitTests : BaseUnitTest() {
     @Test
     fun `GIVEN a pending report WHEN onCrashReportHandled THEN UiState emits null and the store is empty`() {
         runTest {
-            CrashReportStore(tempDir).save("boom")
+            crashReports.report.value = "boom"
             val viewModel = createViewModel()
 
             viewModel.uiState.test {
@@ -198,7 +195,7 @@ private class RootViewModelUnitTests : BaseUnitTest() {
                 runCurrent()
 
                 expectMostRecentItem().pendingCrashReport.shouldBeNull()
-                CrashReportStore(tempDir).read().shouldBeNull()
+                crashReports.discardCount shouldBeEqualTo 1
             }
         }
     }
@@ -206,7 +203,7 @@ private class RootViewModelUnitTests : BaseUnitTest() {
     @Test
     fun `GIVEN a pending report WHEN the settings or network flows emit THEN the report is still pending`() {
         runTest {
-            CrashReportStore(tempDir).save("boom")
+            crashReports.report.value = "boom"
             val settingsFlow = MutableSharedFlow<SettingsPreferences>()
             val networkFlow = MutableSharedFlow<Boolean>()
             whenever(settingsRepositoryMock.getSettingsFlow()).thenReturn(settingsFlow)
@@ -226,5 +223,18 @@ private class RootViewModelUnitTests : BaseUnitTest() {
                 expectMostRecentItem().pendingCrashReport shouldBeEqualTo "boom"
             }
         }
+    }
+}
+
+private class FakeCrashReportRepository : CrashReportRepository {
+    val report = MutableStateFlow<String?>(null)
+    var discardCount = 0
+        private set
+
+    override val pendingReport: Flow<String?> = report
+
+    override suspend fun discardPendingReport() {
+        discardCount++
+        report.value = null
     }
 }
