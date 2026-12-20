@@ -7,5 +7,5 @@ import org.koin.dsl.module
 
 val rootModule: Module =
     module {
-        viewModel { RootViewModel(get(), get()) }
+        viewModel { RootViewModel(get(), get(), get()) }
     }

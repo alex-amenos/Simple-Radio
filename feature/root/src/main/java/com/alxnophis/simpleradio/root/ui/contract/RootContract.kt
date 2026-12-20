@@ -12,6 +12,7 @@ internal data class RootUiState(
     val themeOption: SettingsPreferences.ThemeOptions,
     val isOnline: Boolean,
     val isReady: Boolean = false,
+    val pendingCrashReport: String? = null,
 ) : UiState {
     companion object {
         val initialState =
