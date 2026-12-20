@@ -1,5 +1,6 @@
 package com.alxnophis.simpleradio.root.ui.viewmodel
 
+import android.annotation.SuppressLint
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alxnophis.simpleradio.core.connectivity.NetworkMonitor
@@ -18,6 +19,7 @@ internal class RootViewModel(
     private val crashReportRepository: CrashReportRepository,
     initialState: RootUiState = RootUiState.initialState,
 ) : ViewModel() {
+    @SuppressLint("StateInWithEagerlyStrategy")
     val uiState: StateFlow<RootUiState> =
         combine(
             settingsRepository.getSettingsFlow(),
@@ -33,6 +35,10 @@ internal class RootViewModel(
         }.stateIn(
             scope = viewModelScope,
             initialValue = initialState,
+        /*
+         * Eagerly on purpose: RootActivity reads `uiState.value.isReady` for the splash screen before any UI collects the flow,
+         * so with WhileSubscribed the value would stay at `initialState` and the splash would not know when to go away.
+         */
             started = SharingStarted.Eagerly,
         )
 
