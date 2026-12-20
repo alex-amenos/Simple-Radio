@@ -11,7 +11,8 @@ internal sealed interface RootUiEvent : UiEvent
 internal data class RootUiState(
     val themeOption: SettingsPreferences.ThemeOptions,
     val isOnline: Boolean,
-    val isReady: Boolean = false,
+    val isReady: Boolean,
+    val pendingCrashReport: String?,
 ) : UiState {
     companion object {
         val initialState =
@@ -19,6 +20,7 @@ internal data class RootUiState(
                 themeOption = SettingsPreferences.ThemeOptions.SYSTEM,
                 isOnline = true,
                 isReady = false,
+                pendingCrashReport = null,
             )
     }
 }

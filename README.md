@@ -97,6 +97,8 @@ All project documentation lives in the [`docs`](./docs) folder.
   * [ADR 0002: End-to-End Testing Strategy & Architecture](./docs/adr/0002-end-to-end-testing-strategy.md)
   * [ADR 0003: Reactive Theming, Connectivity Monitoring, and ViewModel Patterns](./docs/adr/0003-reactive-theming-and-connectivity.md)
   * [ADR 0004: Deriving UiState with `stateIn` in ViewModels](./docs/adr/0004-ui-state-with-statein.md)
+  * [ADR 0005: Encrypted Preferences with a Keystore-backed Tink Cipher](./docs/adr/0005-encrypted-preferences.md)
+  * [ADR 0006: UiState Default Values Live in `initialState`](./docs/adr/0006-ui-state-defaults-in-initial-state.md)
 
 ## ⚖️ Disclaimer
 

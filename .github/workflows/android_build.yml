@@ -35,7 +35,9 @@ jobs:
       - name: Assemble Release
         run: ./gradlew app:assembleRelease
 
-      # Secrets are only used on pushes to the protected branches, never on pull request runs.
+      # Pushes to the protected branches sign with the real key. Pull requests never see the secrets: they get an
+      # installable APK signed with a throwaway key created in this job. The key changes on every run, so uninstall
+      # the previous pull request build before installing a new one.
       - name: Sign Release APK
         if: github.event_name == 'push'
         uses: ilharp/sign-android-release@13dd52242698526f951aa8bb8696204f6fea702a # v2
@@ -48,9 +50,24 @@ jobs:
           keyPassword: ${{ secrets.ALX_KEY_PASSWORD }}
           buildToolsVersion: "37.0.0"
 
+      - name: Sign Release APK with a throwaway key
+        if: github.event_name == 'pull_request'
+        id: sign_pr
+        run: |
+          BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          UNSIGNED_APK="$(find app/build/outputs/apk/release -name '*.apk' | head -1)"
+          SIGNED_APK="$RUNNER_TEMP/simple-radio-release-pr.apk"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/pr.jks" -storepass android -keypass android \
+            -alias pr -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Simple Radio pull request build"
+          "$BUILD_TOOLS/apksigner" sign --ks "$RUNNER_TEMP/pr.jks" --ks-pass pass:android --key-pass pass:android \
+            --out "$SIGNED_APK" "$UNSIGNED_APK"
+          "$BUILD_TOOLS/apksigner" verify "$SIGNED_APK"
+          echo "signedFile=$SIGNED_APK" >> "$GITHUB_OUTPUT"
+
+      # The only upload step. Exactly one of the two sign steps above runs, so a run never produces two artifacts.
       - name: Upload Release APK
-        if: github.event_name == 'push'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: Signed Release APK
-          path: ${{steps.sign_app.outputs.signedFile}}
+          name: ${{ github.event_name == 'push' && 'Signed Release APK' || 'Release APK (pull request build)' }}
+          path: ${{ steps.sign_app.outputs.signedFile || steps.sign_pr.outputs.signedFile }}
+          if-no-files-found: error
