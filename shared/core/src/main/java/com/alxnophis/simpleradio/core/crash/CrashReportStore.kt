@@ -14,7 +14,13 @@ class CrashReportStore(
 
     fun read(): String? =
         runCatching {
-            if (file.exists()) file.readText().takeIf { it.isNotBlank() } else null
+            if (file.exists()) {
+                file
+                    .readText()
+                    .takeIf { it.isNotBlank() }
+            } else {
+                null
+            }
         }.getOrNull()
 
     fun clear() {
