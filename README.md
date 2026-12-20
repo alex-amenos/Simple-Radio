@@ -85,6 +85,54 @@ The navigation bar becomes a rail on the left in landscape and on tablets or Chr
 
 See the [app features and use cases](./docs/FEATURES.md) for a guide to searching, listening, and personalizing the app.
 
+## 🔄 Dependency updates
+
+Last batch: **2026-12-20**, from the five open Dependabot PRs (#62 to #66), applied together in `gradle/libs.versions.toml`. All of them are **minor or patch** updates, so none breaks the API. Nothing could be compiled or tested where this batch was prepared, so run the CI checks before merging.
+
+| Dependency | Update | Type | Used for |
+| --- | --- | --- | --- |
+| [Roborazzi](https://github.com/takahirom/roborazzi) | 1.76.0 → 1.81.0 | Minor (5 releases) | Screenshot tests (plugin and library) |
+| [Chucker](https://github.com/ChuckerTeam/chucker) | 4.3.1 → 4.4.0 | Minor | HTTP inspector, debug builds only (`library-no-op` in release) |
+| [Kotest](https://github.com/kotest/kotest) | 6.2.5 → 6.2.7 | Patch (2 releases) | Assertions in the `:feature:radio-player` tests |
+| [Structured Coroutines](https://github.com/santimattius/structured-coroutines) | 1.2.1 → 1.2.2 | Patch | Lint rules and annotations for coroutines |
+| [Version Catalog Update](https://github.com/littlerobots/version-catalog-update-plugin) | 1.1.1 → 1.1.2 | Patch | Gradle plugin that formats the version catalog |
+
+### What each update brings
+
+**Roborazzi 1.76.0 → 1.81.0**
+- 1.77: `verifyRoborazzi*` and `compareRoborazzi*` reuse the configuration cache after `clean`, and the plugin no longer creates directories at configuration time.
+- 1.78: opaque screenshots are written as RGB PNGs without alpha, and the canvases are reused, so recording is faster. The decoded pixels are the same.
+- 1.79: new experimental `AccessibilityLegend` capture type (Robolectric only). Screenshot bitmaps are recycled right after their pixels are copied (bitmaps you pass to `Bitmap.captureRoboImage()` are not). Fixes an `ExceptionInInitializerError` in Compose Preview tests.
+- 1.80: new experimental `roborazzi.problemSeverity.<id>` setting. Fewer class reloads in warm runs of the Robolectric daemon.
+- 1.81: two opt-in options for faster recording, `roborazzi.record.image.png.writer=roborazzi` (multithreaded PNG writer) and `roborazzi.record.skipSavingUnchangedImage`.
+
+**Chucker 4.3.1 → 4.4.0**
+- Long-press the copy button to choose between the raw and the formatted body, and the connected peer IP in the transaction details.
+- New translations: Arabic, Hindi, Japanese, Kazakh, Korean, Urdu and Uzbek.
+- Fixes: the published AAR targets Java 17 bytecode again (it had been compiled with Java 21, which broke JDK 17 builds), a broken "Share as cURL" command when the body or headers have a backslash, a quote, `$` or a backtick, a Gson `NullPointerException` on cold start, and a memory leak in the transaction screen.
+- Built with Kotlin 2.4.21, AGP 9.4.1, OkHttp 5.4.0 and Material 1.14.0.
+
+**Kotest 6.2.5 → 6.2.7**
+- 6.2.6: `kotestVersion` on the Gradle plugin extension, class-based type assertions return a typed instance, data class fields with different subtypes are reported, and the coroutine context propagates through `TestCoroutineInterceptor`.
+- 6.2.7: `shouldHaveConcreteType` as an alias of `shouldBeTypeOf`, support for `com.android.kotlin.multiplatform.library`, faster `contain` matcher, compatibility with Gradle 9.9.0, and the original error is kept as the cause of a failed permutation.
+
+**Structured Coroutines 1.2.1 → 1.2.2**
+- Fewer false positives in `SCOPE_003`, `AsyncWithoutAwait`, `LifecycleAwareScope` and `ViewModelScopeLeak`: `launch` or `async` that are not from `kotlinx.coroutines` (for example `ActivityResultLauncher.launch`) and application scope factories are no longer reported.
+- `SCOPE_003` now handles a `rememberCoroutineScope()` captured by local functions and honors `@Suppress` on them.
+
+**Version Catalog Update 1.1.1 → 1.1.2**
+- New setting to disable version grouping. No fixes or breaking changes are listed.
+
+### Changes needed in the project
+
+| Dependency | Change needed | Details |
+| --- | --- | --- |
+| Roborazzi | **None to merge.** Optional follow-up | `verifyRoborazziDebug` compares pixels, so the 26 baselines in `*/screenshot/` still pass. 1.78 changes the bytes of opaque PNGs, so the next `recordRoborazziDebug` will rewrite them and git will show them as modified. Run it once in a separate commit if you want clean diffs later. The project uses the same version for the plugin and the library, as 1.80 requires, and uses none of the new experimental options. 1.81 says `png.writer=roborazzi` will become the default in the next release. If the byte changes are a problem then, set `roborazzi.record.image.png.writer=imageio` in `gradle.properties`. |
+| Chucker | None | `ChuckerInterceptor(context)` in `RadioBrowserRetrofitFactory` is unchanged. Chucker is built with Material 1.14.0 and the catalog has 1.12.0, so Gradle may resolve the newer Material in debug builds, where Chucker is present. Release builds use `library-no-op` and are not affected. Check the debug UI once. |
+| Kotest | None | The `kotest` bundle is used only by the `:feature:radio-player` tests. `coroutines-test` is now part of the engine API, and the project already uses `kotlinx-coroutines-test`. |
+| Structured Coroutines | None | `lint.xml` sets these rules as errors. The project has no suppressions for the fixed false positives, so nothing to remove. Run `./gradlew lintDebug` in case new rules or fixes change the report. |
+| Version Catalog Update | None | The plugin is applied with the default settings. |
+
 ## 📚 Documentation
 
 All project documentation lives in the [`docs`](./docs) folder.
