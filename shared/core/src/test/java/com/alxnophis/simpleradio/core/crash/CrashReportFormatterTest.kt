@@ -72,4 +72,18 @@ internal class CrashReportFormatterTest {
         (report.length < CrashReportFormatter.MAX_REPORT_CHARS) shouldBeEqualTo true
         report shouldContain "short"
     }
+
+    @Test
+    fun `GIVEN a trace over the limit WHEN formatted THEN the header, the start and the root cause are kept`() {
+        val rootCause = IllegalStateException("ROOT_CAUSE_MARKER")
+        val error = RuntimeException("x".repeat(50_000), rootCause)
+
+        val report = CrashReportFormatter.format(environment, "main", error)
+
+        report.length shouldBeLessOrEqualTo CrashReportFormatter.MAX_REPORT_CHARS
+        report shouldContain "1.2.3"
+        report shouldContain "RuntimeException"
+        report shouldContain "truncated"
+        report shouldContain "ROOT_CAUSE_MARKER"
+    }
 }
