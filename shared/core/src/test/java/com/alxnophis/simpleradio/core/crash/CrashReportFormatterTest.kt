@@ -21,7 +21,7 @@ internal class CrashReportFormatterTest {
     fun `GIVEN an exception with a cause WHEN formatted THEN header fields and both exception class names are present`() {
         val error = IllegalStateException("outer", IllegalArgumentException("inner"))
 
-        val report = CrashReportFormatter.format(environment, threadName = "main", throwable = error)
+        val report: String = CrashReportFormatter.format(environment, threadName = "main", throwable = error)
 
         report shouldContain "1.2.3"
         report shouldContain "42"
@@ -36,7 +36,7 @@ internal class CrashReportFormatterTest {
 
     @Test
     fun `GIVEN an exception with null message WHEN formatted THEN it does not throw`() {
-        val report = CrashReportFormatter.format(environment, "main", RuntimeException())
+        val report: String = CrashReportFormatter.format(environment, "main", RuntimeException())
 
         report shouldContain "RuntimeException"
     }
@@ -48,9 +48,10 @@ internal class CrashReportFormatterTest {
                 override fun toString(): String = throw IllegalStateException("toString failed")
             }
 
-        val report = CrashReportFormatter.format(environment, "main", hostile)
-
-        report.shouldNotBeEmpty()
+        val report: String =
+            CrashReportFormatter
+                .format(environment, "main", hostile)
+                .also { it.shouldNotBeEmpty() }
         report shouldContain "1.2.3"
     }
 
@@ -58,7 +59,7 @@ internal class CrashReportFormatterTest {
     fun `GIVEN a 50_000 char trace WHEN formatted THEN length is at most MAX_REPORT_CHARS`() {
         val huge = RuntimeException("x".repeat(50_000))
 
-        val report = CrashReportFormatter.format(environment, "main", huge)
+        val report: String = CrashReportFormatter.format(environment, "main", huge)
 
         report.length shouldBeLessOrEqualTo CrashReportFormatter.MAX_REPORT_CHARS
         report shouldContain "1.2.3"
@@ -66,7 +67,7 @@ internal class CrashReportFormatterTest {
 
     @Test
     fun `GIVEN a short trace WHEN formatted THEN it is not truncated`() {
-        val report = CrashReportFormatter.format(environment, "main", RuntimeException("short"))
+        val report: String = CrashReportFormatter.format(environment, "main", RuntimeException("short"))
 
         (report.length < CrashReportFormatter.MAX_REPORT_CHARS) shouldBeEqualTo true
         report shouldContain "short"

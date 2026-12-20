@@ -15,13 +15,8 @@ class CrashUncaughtExceptionHandler(
         thread: Thread,
         throwable: Throwable,
     ) {
-        try {
-            runCatching {
-                store.save(CrashReportFormatter.format(environment, thread.name, throwable))
-            }
-        } finally {
-            previous?.uncaughtException(thread, throwable)
-        }
+        runCatching { store.save(CrashReportFormatter.format(environment, thread.name, throwable)) }
+        previous?.uncaughtException(thread, throwable)
     }
 }
 

@@ -36,7 +36,9 @@ internal class CrashReporterTest {
 
         handler.uncaughtException(Thread.currentThread(), error)
 
-        store.read().shouldNotBeNull() shouldContain "boom"
+        store
+            .read()
+            .shouldNotBeNull() shouldContain "boom"
         receivedThread shouldBeEqualTo Thread.currentThread()
         receivedError shouldBeEqualTo error
     }
@@ -48,7 +50,9 @@ internal class CrashReporterTest {
 
         handler.uncaughtException(Thread.currentThread(), RuntimeException("boom"))
 
-        store.read().shouldNotBeNull() shouldContain "boom"
+        store
+            .read()
+            .shouldNotBeNull() shouldContain "boom"
     }
 
     @Test
@@ -61,6 +65,8 @@ internal class CrashReporterTest {
         handler.uncaughtException(Thread.currentThread(), RuntimeException("boom"))
 
         previousCalled shouldBeEqualTo true
-        store.read().shouldBeNull()
+        store
+            .read()
+            .shouldBeNull()
     }
 }
