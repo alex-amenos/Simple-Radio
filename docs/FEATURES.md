@@ -49,7 +49,7 @@ In the player, set a timer for **15, 30, or 60 minutes** to stop playback automa
 
 ### Adaptive layouts
 
-The app adapts to the window size. On a phone in portrait, navigation is a bottom bar. In landscape, on tablets, and on Chromebooks (any window wider than it is tall, or at least 600 dp wide), it becomes a navigation rail on the left edge, so the content keeps the full height. **Search** then shows the name and country fields in a pane on the left and the results on the right. On large screens **Settings** keeps its content centered with a maximum width, and the player has its own landscape layout. Favorite cards stay square at every size.
+The app adapts to the window size. On a phone in portrait, navigation is a bottom bar. In landscape, on tablets, and on Chromebooks (any window wider than it is tall, or at least 600 dp wide), it becomes a navigation rail on the left edge, so the content keeps the full height. **Search** then shows the name and country fields in a pane on the left and the results on the right. On large screens **Settings** and the country selector keep their content centered with a maximum width, and the player has its own landscape layout. Favorite cards stay square at every size.
 
 <table>
   <tr>
@@ -62,7 +62,7 @@ The app adapts to the window size. On a phone in portrait, navigation is a botto
   </tr>
   <tr>
     <td align="center"><img src="images/tablet-search.png" width="420" alt="Search on a tablet with a floating mini player"><br><sub>Search on a tablet</sub></td>
-    <td></td>
+    <td align="center"><img src="images/tablet-country-selector.png" width="420" alt="Country selector centered on a tablet"><br><sub>Country selector on a tablet</sub></td>
   </tr>
 </table>
 

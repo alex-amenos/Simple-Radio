@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
@@ -52,6 +53,8 @@ import com.alxnophis.simpleradio.countryselector.ui.contract.CountrySelectorEven
 import com.alxnophis.simpleradio.countryselector.ui.contract.CountrySelectorStatus
 import com.alxnophis.simpleradio.countryselector.ui.contract.CountrySelectorUiState
 
+private val MAX_CONTENT_WIDTH = 600.dp
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CountrySelectorScreen(
@@ -80,104 +83,113 @@ internal fun CountrySelectorScreen(
             )
         },
     ) { innerPadding ->
-        Column(
+        Box(
             modifier =
                 Modifier
                     .padding(innerPadding)
-                    .fillMaxSize()
-                    .selectableGroup(),
+                    .fillMaxSize(),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            OutlinedTextField(
-                value = uiState.query,
-                onValueChange = { handleEvent(CountrySelectorEvent.QueryChanged(it)) },
+            Column(
                 modifier =
                     Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = mediumPadding, vertical = smallPadding)
-                        .testTag(CountrySelectorTags.TAG_SEARCH_FIELD),
-                label = { Text(text = stringResource(R.string.country_selector_search_hint)) },
-                shape = RoundedCornerShape(16.dp),
-                leadingIcon = { Icon(imageVector = Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (uiState.query.isNotEmpty()) {
-                        IconButton(
-                            onClick = { handleEvent(CountrySelectorEvent.QueryChanged("")) },
-                            modifier = Modifier.testTag(CountrySelectorTags.TAG_CLEAR_BUTTON),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Clear,
-                                contentDescription = stringResource(R.string.country_selector_cd_clear),
-                            )
-                        }
-                    }
-                },
-                singleLine = true,
-            )
-
-            if (uiState.query.isBlank()) {
-                CountryRow(
-                    name = stringResource(R.string.country_selector_all_countries),
-                    code = null,
-                    isSelected = uiState.selectedCountryCode == null,
-                    onClick = { onCountrySelected(null) },
-                    modifier = Modifier.testTag(CountrySelectorTags.TAG_ALL_COUNTRIES),
-                )
-                HorizontalDivider()
-            }
-
-            Box(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
+                        .widthIn(max = MAX_CONTENT_WIDTH)
+                        .fillMaxSize()
+                        .testTag(CountrySelectorTags.TAG_CONTENT)
+                        .selectableGroup(),
             ) {
-                when (uiState.status) {
-                    CountrySelectorStatus.Loading -> {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator()
-                        }
-                    }
-
-                    CountrySelectorStatus.Empty -> {
-                        CoreEmptyState(
-                            icon = Icons.Filled.SearchOff,
-                            message = stringResource(R.string.country_selector_empty),
-                        )
-                    }
-
-                    CountrySelectorStatus.Error -> {
-                        Column(
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            CoreEmptyState(
-                                icon = Icons.Filled.CloudOff,
-                                message = stringResource(R.string.country_selector_error),
-                                modifier = Modifier.weight(1f),
-                            )
-                            Button(onClick = { handleEvent(CountrySelectorEvent.Retry) }) {
-                                Text(text = stringResource(R.string.country_selector_retry))
-                            }
-                            Spacer(modifier = Modifier.height(mediumPadding))
-                        }
-                    }
-
-                    CountrySelectorStatus.Content -> {
-                        LazyColumn(modifier = Modifier.fillMaxSize()) {
-                            items(
-                                items = uiState.countries,
-                                key = { it.code },
-                                contentType = { "country" },
-                            ) { country ->
-                                CountryRow(
-                                    name = country.name,
-                                    code = country.code,
-                                    isSelected = uiState.selectedCountryCode == country.code,
-                                    onClick = { onCountrySelected(country) },
-                                    modifier = Modifier.testTag(CountrySelectorTags.TAG_COUNTRY_ITEM_PREFIX + country.code),
+                OutlinedTextField(
+                    value = uiState.query,
+                    onValueChange = { handleEvent(CountrySelectorEvent.QueryChanged(it)) },
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = mediumPadding, vertical = smallPadding)
+                            .testTag(CountrySelectorTags.TAG_SEARCH_FIELD),
+                    label = { Text(text = stringResource(R.string.country_selector_search_hint)) },
+                    shape = RoundedCornerShape(16.dp),
+                    leadingIcon = { Icon(imageVector = Icons.Filled.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (uiState.query.isNotEmpty()) {
+                            IconButton(
+                                onClick = { handleEvent(CountrySelectorEvent.QueryChanged("")) },
+                                modifier = Modifier.testTag(CountrySelectorTags.TAG_CLEAR_BUTTON),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Clear,
+                                    contentDescription = stringResource(R.string.country_selector_cd_clear),
                                 )
-                                HorizontalDivider()
+                            }
+                        }
+                    },
+                    singleLine = true,
+                )
+
+                if (uiState.query.isBlank()) {
+                    CountryRow(
+                        name = stringResource(R.string.country_selector_all_countries),
+                        code = null,
+                        isSelected = uiState.selectedCountryCode == null,
+                        onClick = { onCountrySelected(null) },
+                        modifier = Modifier.testTag(CountrySelectorTags.TAG_ALL_COUNTRIES),
+                    )
+                    HorizontalDivider()
+                }
+
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                ) {
+                    when (uiState.status) {
+                        CountrySelectorStatus.Loading -> {
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator()
+                            }
+                        }
+
+                        CountrySelectorStatus.Empty -> {
+                            CoreEmptyState(
+                                icon = Icons.Filled.SearchOff,
+                                message = stringResource(R.string.country_selector_empty),
+                            )
+                        }
+
+                        CountrySelectorStatus.Error -> {
+                            Column(
+                                modifier = Modifier.fillMaxSize(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
+                            ) {
+                                CoreEmptyState(
+                                    icon = Icons.Filled.CloudOff,
+                                    message = stringResource(R.string.country_selector_error),
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Button(onClick = { handleEvent(CountrySelectorEvent.Retry) }) {
+                                    Text(text = stringResource(R.string.country_selector_retry))
+                                }
+                                Spacer(modifier = Modifier.height(mediumPadding))
+                            }
+                        }
+
+                        CountrySelectorStatus.Content -> {
+                            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                                items(
+                                    items = uiState.countries,
+                                    key = { it.code },
+                                    contentType = { "country" },
+                                ) { country ->
+                                    CountryRow(
+                                        name = country.name,
+                                        code = country.code,
+                                        isSelected = uiState.selectedCountryCode == country.code,
+                                        onClick = { onCountrySelected(country) },
+                                        modifier = Modifier.testTag(CountrySelectorTags.TAG_COUNTRY_ITEM_PREFIX + country.code),
+                                    )
+                                    HorizontalDivider()
+                                }
                             }
                         }
                     }
