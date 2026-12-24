@@ -95,7 +95,8 @@ internal fun CountrySelectorScreen(
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val windowHeight =
         with(LocalDensity.current) {
-            LocalWindowInfo.current.containerSize.height.toDp()
+            LocalWindowInfo.current.containerSize.height
+                .toDp()
         }
     val isShortWindow = windowHeight < SHORT_WINDOW_MAX_HEIGHT
     val isKeyboardOpen = rememberIsKeyboardOpen()
