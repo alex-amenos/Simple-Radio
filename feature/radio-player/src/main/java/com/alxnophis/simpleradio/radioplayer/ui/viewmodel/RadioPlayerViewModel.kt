@@ -85,7 +85,6 @@ internal class RadioPlayerViewModel(
     private fun toggleFavorite() {
         val station = player.snapshot.value.station ?: return
         viewModelScope.launch {
-            // One toggle at a time: a second tap must see what the first one wrote.
             toggleMutex.withLock {
                 if (station.id in favorites.observeFavoriteIds().first()) {
                     favorites.remove(station.id)
