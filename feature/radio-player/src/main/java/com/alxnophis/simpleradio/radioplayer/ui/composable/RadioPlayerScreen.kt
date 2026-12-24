@@ -28,6 +28,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Pause
@@ -149,6 +151,18 @@ internal fun RadioPlayerScreen(
                     .padding(start = 16.dp, top = 8.dp),
         )
 
+        uiState.isFavorite?.let { isFavorite ->
+            FavoriteButton(
+                stationName = uiState.stationName.orEmpty(),
+                isFavorite = isFavorite,
+                onClick = { handleEvent(RadioPlayerEvent.ToggleFavorite) },
+                modifier =
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(end = 16.dp, top = 8.dp),
+            )
+        }
+
         if (uiState.status == RadioPlaybackStatus.Error) {
             ErrorBanner(
                 onRetry = { handleEvent(RadioPlayerEvent.Retry) },
@@ -161,7 +175,7 @@ internal fun RadioPlayerScreen(
                     } else {
                         Modifier
                             .align(Alignment.TopCenter)
-                            .padding(start = 80.dp, end = 24.dp, top = 16.dp)
+                            .padding(start = 80.dp, end = 80.dp, top = 16.dp)
                     },
             )
         }
@@ -321,6 +335,33 @@ private fun BackButton(
             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
             contentDescription = stringResource(R.string.radioplayer_back),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun FavoriteButton(
+    stationName: String,
+    isFavorite: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptic = LocalHapticFeedback.current
+    IconButton(
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+            onClick()
+        },
+        modifier = modifier.size(48.dp),
+    ) {
+        Icon(
+            imageVector = if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
+            contentDescription =
+                stringResource(
+                    if (isFavorite) R.string.radioplayer_cd_remove_favorite else R.string.radioplayer_cd_add_favorite,
+                    stationName,
+                ),
+            tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -645,7 +686,7 @@ private fun RadioPlayerScreenPreview() {
                     canPrevious = true,
                     canNext = true,
                     sleepTimerRemainingMillis = 754_000L,
-                    isFavorite = null,
+                    isFavorite = false,
                 ),
             onBack = {},
             handleEvent = {},
@@ -667,7 +708,7 @@ private fun RadioPlayerScreenErrorPreview() {
                     canPrevious = false,
                     canNext = false,
                     sleepTimerRemainingMillis = null,
-                    isFavorite = null,
+                    isFavorite = true,
                 ),
             onBack = {},
             handleEvent = {},
@@ -688,7 +729,7 @@ private fun RadioPlayerScreenSmallLandscapePreview() {
                     canPrevious = true,
                     canNext = true,
                     sleepTimerRemainingMillis = 754_000L,
-                    isFavorite = null,
+                    isFavorite = false,
                 ),
             onBack = {},
             handleEvent = {},
@@ -709,7 +750,7 @@ private fun RadioPlayerScreenLargeFontLandscapePreview() {
                     canPrevious = true,
                     canNext = true,
                     sleepTimerRemainingMillis = 754_000L,
-                    isFavorite = null,
+                    isFavorite = false,
                 ),
             onBack = {},
             handleEvent = {},

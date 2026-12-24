@@ -20,4 +20,6 @@
     <string name="radioplayer_sleep_remaining_under_minute">menys d\'1 minut</string>
     <string name="radioplayer_now_playing">S\'està reproduint</string>
     <string name="radioplayer_sleep_title">Temporitzador:</string>
+    <string name="radioplayer_cd_add_favorite">Afegir %s a preferits</string>
+    <string name="radioplayer_cd_remove_favorite">Eliminar %s de preferits</string>
 </resources>

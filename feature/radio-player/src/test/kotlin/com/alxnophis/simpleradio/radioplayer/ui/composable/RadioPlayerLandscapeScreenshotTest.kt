@@ -30,7 +30,7 @@ internal class RadioPlayerLandscapeScreenshotTest {
                 canPrevious = true,
                 canNext = true,
                 sleepTimerRemainingMillis = null,
-                isFavorite = null,
+                isFavorite = false,
             )
         composeRule.setContent {
             AppTheme {

@@ -24,7 +24,7 @@ The **Favorites** tab displays saved stations in an artwork grid, in the order c
 
 ### Playback
 
-The full-screen player shows the current station and playback status. Play, pause, or stop the stream, and move to the previous or next station in the current list when available. If a stream cannot be reached, the player offers a retry.
+The full-screen player shows the current station and playback status. Play, pause, or stop the stream, and move to the previous or next station in the current list when available. If a stream cannot be reached, the player offers a retry. Tap the star in the top-right corner to add the current station to your favorites, or to remove it; playback continues.
 
 <table>
   <tr>
@@ -85,7 +85,7 @@ An offline banner warns when there is no internet connection. Search and country
 
 - **Find and play a station:** Open **Search**, select a country or **All countries**, enter part of a station name, and select a result.
 - **Explore another country:** Open the country selector, search for a country, and select it to see matching stations.
-- **Build a personal list:** Tap stars in search results, then open **Favorites** to play saved stations. Use a card's trash icon and confirm to remove one.
+- **Build a personal list:** Tap stars in search results or in the full player, then open **Favorites** to play saved stations. Tap the player's star again, or use a card's trash icon and confirm, to remove one.
 - **Sort your favorites:** In **Settings**, choose **Name**, **Votes**, or **Most recently added**, then set **Sort order**. Open **Favorites** to see the list in that order.
 - **Keep listening while doing something else:** Start a station and leave the player to browse. Use the mini player or media notification to control playback.
 - **Use the app on a tablet or in landscape:** Rotate the phone or open the app on a tablet or Chromebook. Switch sections with the rail on the left, and use the Search form on the left to filter the results on the right.
