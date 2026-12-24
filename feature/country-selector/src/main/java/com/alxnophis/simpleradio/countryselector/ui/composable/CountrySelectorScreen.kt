@@ -43,12 +43,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import com.alxnophis.simpleradio.core.model.Country
 import com.alxnophis.simpleradio.core.ui.composable.CoreEmptyState
+import com.alxnophis.simpleradio.core.ui.preview.FormFactorPreviews
+import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.core.ui.theme.mediumPadding
 import com.alxnophis.simpleradio.core.ui.theme.smallPadding
 import com.alxnophis.simpleradio.countryselector.R
-import com.alxnophis.simpleradio.core.model.Country
+import com.alxnophis.simpleradio.countryselector.ui.composable.provider.CountrySelectorPreviewProvider
 import com.alxnophis.simpleradio.countryselector.ui.contract.CountrySelectorEvent
 import com.alxnophis.simpleradio.countryselector.ui.contract.CountrySelectorStatus
 import com.alxnophis.simpleradio.countryselector.ui.contract.CountrySelectorUiState
@@ -238,5 +243,21 @@ private fun CountryRow(
                 tint = MaterialTheme.colorScheme.primary,
             )
         }
+    }
+}
+
+@FormFactorPreviews
+@PreviewLightDark
+@Composable
+private fun CountrySelectorScreenPreview(
+    @PreviewParameter(CountrySelectorPreviewProvider::class) uiState: CountrySelectorUiState,
+) {
+    AppTheme {
+        CountrySelectorScreen(
+            uiState = uiState,
+            onCountrySelected = {},
+            onBack = {},
+            handleEvent = {},
+        )
     }
 }
