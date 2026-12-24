@@ -166,7 +166,6 @@ internal fun RadioPlayerScreen(
         if (uiState.status == RadioPlaybackStatus.Error) {
             ErrorBanner(
                 onRetry = { handleEvent(RadioPlayerEvent.Retry) },
-                // Below the back button and the star, so it never covers them.
                 modifier =
                     Modifier
                         .align(Alignment.TopCenter)
