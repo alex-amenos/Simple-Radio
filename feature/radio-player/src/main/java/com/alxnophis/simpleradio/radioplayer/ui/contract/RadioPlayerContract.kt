@@ -19,6 +19,8 @@ internal sealed interface RadioPlayerEvent : UiEvent {
 
     data object Retry : RadioPlayerEvent
 
+    data object ToggleFavorite : RadioPlayerEvent
+
     data class SetSleepTimer(
         val minutes: Int?,
     ) : RadioPlayerEvent
@@ -33,6 +35,8 @@ internal data class RadioPlayerUiState(
     val canPrevious: Boolean,
     val canNext: Boolean,
     val sleepTimerRemainingMillis: Long?,
+    /** Null when there is no station that can be saved, or its state is not known yet. */
+    val isFavorite: Boolean?,
 ) : UiState {
     internal companion object {
         val initialState =
@@ -43,6 +47,7 @@ internal data class RadioPlayerUiState(
                 canPrevious = false,
                 canNext = false,
                 sleepTimerRemainingMillis = null,
+                isFavorite = null,
             )
     }
 }

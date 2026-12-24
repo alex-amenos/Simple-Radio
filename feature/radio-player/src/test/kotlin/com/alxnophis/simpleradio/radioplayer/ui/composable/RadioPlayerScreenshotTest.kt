@@ -104,5 +104,6 @@ internal class RadioPlayerScreenshotTest {
         canPrevious = canPrevious,
         canNext = canNext,
         sleepTimerRemainingMillis = null,
+        isFavorite = null,
     )
 }

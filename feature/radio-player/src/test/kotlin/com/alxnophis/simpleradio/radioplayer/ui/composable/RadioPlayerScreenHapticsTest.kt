@@ -115,6 +115,7 @@ internal class RadioPlayerScreenHapticsTest {
                                 canPrevious = canPrevious,
                                 canNext = true,
                                 sleepTimerRemainingMillis = null,
+                                isFavorite = null,
                             ),
                         onBack = { backClicks++ },
                         handleEvent = { events += it },

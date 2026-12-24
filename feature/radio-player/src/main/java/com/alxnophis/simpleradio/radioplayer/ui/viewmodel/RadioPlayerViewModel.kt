@@ -1,5 +1,10 @@
 package com.alxnophis.simpleradio.radioplayer.ui.viewmodel
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.first
+import com.alxnophis.simpleradio.storage.favorites.repository.FavoriteStationsRepository
+import com.alxnophis.simpleradio.radioplayer.data.mapper.toFavoriteStation
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,6 +29,7 @@ import timber.log.Timber
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class RadioPlayerViewModel(
     private val player: RadioPlayer,
+    private val favorites: FavoriteStationsRepository,
     initialUiState: RadioPlayerUiState = RadioPlayerUiState.initialState,
     private val clock: () -> Long = { SystemClock.elapsedRealtime() },
 ) : ViewModel() {
@@ -38,13 +44,25 @@ internal class RadioPlayerViewModel(
             .flatMapLatest { deadline -> sleepTimerCountdown(deadline) }
             .catch { throwable -> Timber.e(throwable, "Error in sleep timer countdown") }
 
+    private val favoriteIds: Flow<Set<String>?> =
+        favorites
+            .observeFavoriteIds()
+            .map<Set<String>, Set<String>?> { it }
+            // The player must not wait for the database to show what is playing.
+            .onStart { emit(null) }
+            .catch { throwable ->
+                Timber.e(throwable, "Error observing favorite stations")
+                emit(null)
+            }
+
     val uiState: StateFlow<RadioPlayerUiState> =
-        combine(player.snapshot, sleepTimerRemaining) { snapshot, remaining -> snapshot.toUiState(remaining) }
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(stopTimeoutMillis = STOP_TIMEOUT_MILLIS),
-                initialValue = initialUiState,
-            )
+        combine(player.snapshot, sleepTimerRemaining, favoriteIds) { snapshot, remaining, ids ->
+            snapshot.toUiState(remaining, ids)
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(stopTimeoutMillis = STOP_TIMEOUT_MILLIS),
+            initialValue = initialUiState,
+        )
 
     fun handleEvent(event: RadioPlayerEvent) {
         when (event) {
@@ -54,7 +72,20 @@ internal class RadioPlayerViewModel(
             RadioPlayerEvent.Next -> player.next()
             RadioPlayerEvent.Previous -> player.previous()
             RadioPlayerEvent.Retry -> player.retry()
+            RadioPlayerEvent.ToggleFavorite -> toggleFavorite()
             is RadioPlayerEvent.SetSleepTimer -> player.setSleepTimer(event.minutes)
+        }
+    }
+
+    /** Reads the player and the repository, not the UI state, which can lag behind a change of station. */
+    private fun toggleFavorite() {
+        val station = player.snapshot.value.station ?: return
+        viewModelScope.launch {
+            if (station.id in favorites.observeFavoriteIds().first()) {
+                favorites.remove(station.id)
+            } else {
+                favorites.add(station.toFavoriteStation())
+            }
         }
     }
 
@@ -74,7 +105,10 @@ internal class RadioPlayerViewModel(
     private fun millisUntilDisplayChange(remainingMillis: Long): Long =
         if (remainingMillis < MINUTE_MILLIS) remainingMillis else remainingMillis % MINUTE_MILLIS + 1
 
-    private fun RadioPlayerSnapshot.toUiState(sleepTimerRemainingMillis: Long?): RadioPlayerUiState =
+    private fun RadioPlayerSnapshot.toUiState(
+        sleepTimerRemainingMillis: Long?,
+        favoriteIds: Set<String>?,
+    ): RadioPlayerUiState =
         RadioPlayerUiState(
             stationName = stationName,
             artworkUri = artworkUri?.toString(),
@@ -82,6 +116,7 @@ internal class RadioPlayerViewModel(
             canPrevious = hasPrevious,
             canNext = hasNext,
             sleepTimerRemainingMillis = sleepTimerRemainingMillis,
+            isFavorite = station?.let { current -> favoriteIds?.contains(current.id) },
         )
 
     private companion object {
