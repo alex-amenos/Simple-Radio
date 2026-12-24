@@ -77,7 +77,7 @@ The navigation bar becomes a rail on the left in landscape and on tablets or Chr
   </tr>
   <tr>
     <td align="center"><img src="docs/images/tablet-search.png" width="420" alt="Search on a tablet with a floating mini player"><br><sub>Search on a tablet</sub></td>
-    <td></td>
+    <td align="center"><img src="docs/images/tablet-country-selector.png" width="420" alt="Country selector centered on a tablet"><br><sub>Country selector on a tablet</sub></td>
   </tr>
 </table>
 

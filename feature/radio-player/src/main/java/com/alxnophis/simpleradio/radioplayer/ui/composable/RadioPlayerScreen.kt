@@ -29,6 +29,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -75,14 +77,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alxnophis.simpleradio.core.ui.adaptive.rememberShouldUseSideLayout
 import com.alxnophis.simpleradio.core.ui.composable.CoreStationIcon
+import com.alxnophis.simpleradio.core.ui.preview.FormFactorPreviews
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.radioplayer.R
 import com.alxnophis.simpleradio.radioplayer.playback.RadioPlaybackStatus
+import com.alxnophis.simpleradio.radioplayer.ui.composable.provider.RadioPlayerPreviewProvider
 import com.alxnophis.simpleradio.radioplayer.ui.contract.RadioPlayerEvent
 import com.alxnophis.simpleradio.radioplayer.ui.contract.RadioPlayerUiState
 import com.alxnophis.simpleradio.radioplayer.ui.viewmodel.RadioPlayerViewModel
@@ -149,20 +154,26 @@ internal fun RadioPlayerScreen(
                     .padding(start = 16.dp, top = 8.dp),
         )
 
+        uiState.isFavorite?.let { isFavorite ->
+            FavoriteButton(
+                stationName = uiState.stationName.orEmpty(),
+                isFavorite = isFavorite,
+                onClick = { handleEvent(RadioPlayerEvent.ToggleFavorite) },
+                modifier =
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(end = 16.dp, top = 8.dp),
+            )
+        }
+
         if (uiState.status == RadioPlaybackStatus.Error) {
             ErrorBanner(
                 onRetry = { handleEvent(RadioPlayerEvent.Retry) },
                 modifier =
-                    if (useSideLayout) {
-                        Modifier
-                            .align(Alignment.TopCenter)
-                            .padding(top = 16.dp)
-                            .widthIn(max = BANNER_MAX_WIDTH)
-                    } else {
-                        Modifier
-                            .align(Alignment.TopCenter)
-                            .padding(start = 80.dp, end = 24.dp, top = 16.dp)
-                    },
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(start = 24.dp, end = 24.dp, top = 64.dp)
+                        .widthIn(max = BANNER_MAX_WIDTH),
             )
         }
     }
@@ -321,6 +332,33 @@ private fun BackButton(
             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
             contentDescription = stringResource(R.string.radioplayer_back),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun FavoriteButton(
+    stationName: String,
+    isFavorite: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptic = LocalHapticFeedback.current
+    IconButton(
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+            onClick()
+        },
+        modifier = modifier.size(48.dp),
+    ) {
+        Icon(
+            imageVector = if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
+            contentDescription =
+                stringResource(
+                    if (isFavorite) R.string.radioplayer_cd_remove_favorite else R.string.radioplayer_cd_add_favorite,
+                    stationName,
+                ),
+            tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -631,82 +669,18 @@ private fun formatRemaining(millis: Long): String {
     }
 }
 
+@FormFactorPreviews
 @PreviewLightDark
 @Preview(name = "Landscape", widthDp = 891, heightDp = 411, showBackground = true)
-@Composable
-private fun RadioPlayerScreenPreview() {
-    AppTheme {
-        RadioPlayerScreen(
-            uiState =
-                RadioPlayerUiState(
-                    stationName = "Catalunya Ràdio",
-                    artworkUri = null,
-                    status = RadioPlaybackStatus.Playing,
-                    canPrevious = true,
-                    canNext = true,
-                    sleepTimerRemainingMillis = 754_000L,
-                ),
-            onBack = {},
-            handleEvent = {},
-        )
-    }
-}
-
-@PreviewLightDark
-@Preview(name = "Landscape", widthDp = 891, heightDp = 411, showBackground = true)
-@Composable
-private fun RadioPlayerScreenErrorPreview() {
-    AppTheme {
-        RadioPlayerScreen(
-            uiState =
-                RadioPlayerUiState(
-                    stationName = "Cadena SER",
-                    artworkUri = null,
-                    status = RadioPlaybackStatus.Error,
-                    canPrevious = false,
-                    canNext = false,
-                    sleepTimerRemainingMillis = null,
-                ),
-            onBack = {},
-            handleEvent = {},
-        )
-    }
-}
-
 @Preview(name = "Landscape small", widthDp = 640, heightDp = 320, showBackground = true)
-@Composable
-private fun RadioPlayerScreenSmallLandscapePreview() {
-    AppTheme {
-        RadioPlayerScreen(
-            uiState =
-                RadioPlayerUiState(
-                    stationName = "The Very Long Name of an International Radio Station for Two Lines",
-                    artworkUri = null,
-                    status = RadioPlaybackStatus.Playing,
-                    canPrevious = true,
-                    canNext = true,
-                    sleepTimerRemainingMillis = 754_000L,
-                ),
-            onBack = {},
-            handleEvent = {},
-        )
-    }
-}
-
 @Preview(name = "Landscape large font", widthDp = 891, heightDp = 411, fontScale = 1.5f, showBackground = true)
 @Composable
-private fun RadioPlayerScreenLargeFontLandscapePreview() {
+private fun RadioPlayerScreenPreview(
+    @PreviewParameter(RadioPlayerPreviewProvider::class) uiState: RadioPlayerUiState,
+) {
     AppTheme {
         RadioPlayerScreen(
-            uiState =
-                RadioPlayerUiState(
-                    stationName = "Catalunya Ràdio",
-                    artworkUri = null,
-                    status = RadioPlaybackStatus.Playing,
-                    canPrevious = true,
-                    canNext = true,
-                    sleepTimerRemainingMillis = 754_000L,
-                ),
+            uiState = uiState,
             onBack = {},
             handleEvent = {},
         )

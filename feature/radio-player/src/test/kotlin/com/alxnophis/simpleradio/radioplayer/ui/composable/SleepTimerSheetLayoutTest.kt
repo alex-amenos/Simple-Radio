@@ -74,6 +74,7 @@ internal class SleepTimerSheetLayoutTest {
                             canPrevious = true,
                             canNext = true,
                             sleepTimerRemainingMillis = null,
+                            isFavorite = null,
                         ),
                     onBack = {},
                     handleEvent = { events += it },

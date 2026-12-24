@@ -51,6 +51,7 @@ internal class RadioPlayerScreenshotTest {
                 status = RadioPlaybackStatus.Playing,
                 canPrevious = true,
                 canNext = true,
+                isFavorite = true,
             )
         composeRule.setContent {
             AppTheme(darkTheme = true) {
@@ -97,6 +98,7 @@ internal class RadioPlayerScreenshotTest {
         status: RadioPlaybackStatus,
         canPrevious: Boolean,
         canNext: Boolean,
+        isFavorite: Boolean = false,
     ) = RadioPlayerUiState(
         stationName = "Catalunya Ràdio",
         artworkUri = null,
@@ -104,5 +106,6 @@ internal class RadioPlayerScreenshotTest {
         canPrevious = canPrevious,
         canNext = canNext,
         sleepTimerRemainingMillis = null,
+        isFavorite = isFavorite,
     )
 }

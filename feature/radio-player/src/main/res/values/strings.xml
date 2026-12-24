@@ -20,4 +20,6 @@
     <string name="radioplayer_sleep_remaining_under_minute">less than 1 minute</string>
     <string name="radioplayer_now_playing">Now playing</string>
     <string name="radioplayer_sleep_title">Sleep timer:</string>
+    <string name="radioplayer_cd_add_favorite">Add %s to favorites</string>
+    <string name="radioplayer_cd_remove_favorite">Remove %s from favorites</string>
 </resources>

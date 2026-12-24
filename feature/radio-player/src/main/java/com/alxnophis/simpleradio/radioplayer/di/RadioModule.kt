@@ -17,6 +17,6 @@ val radioPlayerModule: Module =
         single { RadioPlayerController(androidContext()) } bind RadioPlayer::class
         single<RadioPlayback> { RadioPlaybackImpl(get()) }
 
-        viewModel { RadioPlayerViewModel(get()) }
+        viewModel { RadioPlayerViewModel(get(), get()) }
         viewModel { RadioPlayerBarViewModel(get()) }
     }

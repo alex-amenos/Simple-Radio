@@ -151,6 +151,7 @@ internal class RadioPlayerController(
         _snapshot.value =
             RadioPlayerSnapshot(
                 stationId = controller.currentMediaItem?.mediaId,
+                station = controller.currentMediaItem?.toRadioStation(),
                 stationName = controller.mediaMetadata.title?.toString(),
                 artworkUri = controller.mediaMetadata.artworkUri,
                 status =

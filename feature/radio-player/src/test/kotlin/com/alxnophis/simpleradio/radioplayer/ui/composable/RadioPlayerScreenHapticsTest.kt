@@ -91,6 +91,19 @@ internal class RadioPlayerScreenHapticsTest {
     }
 
     @Test
+    fun `GIVEN playing screen WHEN the favorite star is clicked THEN a context click haptic is performed and ToggleFavorite is dispatched`() {
+        setScreen(RadioPlaybackStatus.Playing, isFavorite = false)
+
+        composeRule
+            .onNodeWithContentDescription(
+                RuntimeEnvironment.getApplication().getString(R.string.radioplayer_cd_add_favorite, "Catalunya Ràdio"),
+            ).performClick()
+
+        haptic.performed shouldBeEqualTo listOf(HapticFeedbackType.ContextClick)
+        events shouldBeEqualTo listOf(RadioPlayerEvent.ToggleFavorite)
+    }
+
+    @Test
     fun `GIVEN playing screen WHEN back is clicked THEN onBack is invoked`() {
         setScreen(RadioPlaybackStatus.Playing)
 
@@ -102,6 +115,7 @@ internal class RadioPlayerScreenHapticsTest {
     private fun setScreen(
         status: RadioPlaybackStatus,
         canPrevious: Boolean = true,
+        isFavorite: Boolean? = null,
     ) {
         composeRule.setContent {
             CompositionLocalProvider(LocalHapticFeedback provides haptic) {
@@ -115,6 +129,7 @@ internal class RadioPlayerScreenHapticsTest {
                                 canPrevious = canPrevious,
                                 canNext = true,
                                 sleepTimerRemainingMillis = null,
+                                isFavorite = isFavorite,
                             ),
                         onBack = { backClicks++ },
                         handleEvent = { events += it },
