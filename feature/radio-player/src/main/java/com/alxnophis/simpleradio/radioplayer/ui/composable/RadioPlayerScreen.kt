@@ -77,14 +77,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alxnophis.simpleradio.core.ui.adaptive.rememberShouldUseSideLayout
 import com.alxnophis.simpleradio.core.ui.composable.CoreStationIcon
+import com.alxnophis.simpleradio.core.ui.preview.FormFactorPreviews
 import com.alxnophis.simpleradio.core.ui.theme.AppTheme
 import com.alxnophis.simpleradio.radioplayer.R
 import com.alxnophis.simpleradio.radioplayer.playback.RadioPlaybackStatus
+import com.alxnophis.simpleradio.radioplayer.ui.composable.provider.RadioPlayerPreviewProvider
 import com.alxnophis.simpleradio.radioplayer.ui.contract.RadioPlayerEvent
 import com.alxnophis.simpleradio.radioplayer.ui.contract.RadioPlayerUiState
 import com.alxnophis.simpleradio.radioplayer.ui.viewmodel.RadioPlayerViewModel
@@ -666,86 +669,18 @@ private fun formatRemaining(millis: Long): String {
     }
 }
 
+@FormFactorPreviews
 @PreviewLightDark
 @Preview(name = "Landscape", widthDp = 891, heightDp = 411, showBackground = true)
-@Composable
-private fun RadioPlayerScreenPreview() {
-    AppTheme {
-        RadioPlayerScreen(
-            uiState =
-                RadioPlayerUiState(
-                    stationName = "Catalunya Ràdio",
-                    artworkUri = null,
-                    status = RadioPlaybackStatus.Playing,
-                    canPrevious = true,
-                    canNext = true,
-                    sleepTimerRemainingMillis = 754_000L,
-                    isFavorite = false,
-                ),
-            onBack = {},
-            handleEvent = {},
-        )
-    }
-}
-
-@PreviewLightDark
-@Preview(name = "Landscape", widthDp = 891, heightDp = 411, showBackground = true)
-@Composable
-private fun RadioPlayerScreenErrorPreview() {
-    AppTheme {
-        RadioPlayerScreen(
-            uiState =
-                RadioPlayerUiState(
-                    stationName = "Cadena SER",
-                    artworkUri = null,
-                    status = RadioPlaybackStatus.Error,
-                    canPrevious = false,
-                    canNext = false,
-                    sleepTimerRemainingMillis = null,
-                    isFavorite = true,
-                ),
-            onBack = {},
-            handleEvent = {},
-        )
-    }
-}
-
 @Preview(name = "Landscape small", widthDp = 640, heightDp = 320, showBackground = true)
-@Composable
-private fun RadioPlayerScreenSmallLandscapePreview() {
-    AppTheme {
-        RadioPlayerScreen(
-            uiState =
-                RadioPlayerUiState(
-                    stationName = "The Very Long Name of an International Radio Station for Two Lines",
-                    artworkUri = null,
-                    status = RadioPlaybackStatus.Playing,
-                    canPrevious = true,
-                    canNext = true,
-                    sleepTimerRemainingMillis = 754_000L,
-                    isFavorite = false,
-                ),
-            onBack = {},
-            handleEvent = {},
-        )
-    }
-}
-
 @Preview(name = "Landscape large font", widthDp = 891, heightDp = 411, fontScale = 1.5f, showBackground = true)
 @Composable
-private fun RadioPlayerScreenLargeFontLandscapePreview() {
+private fun RadioPlayerScreenPreview(
+    @PreviewParameter(RadioPlayerPreviewProvider::class) uiState: RadioPlayerUiState,
+) {
     AppTheme {
         RadioPlayerScreen(
-            uiState =
-                RadioPlayerUiState(
-                    stationName = "Catalunya Ràdio",
-                    artworkUri = null,
-                    status = RadioPlaybackStatus.Playing,
-                    canPrevious = true,
-                    canNext = true,
-                    sleepTimerRemainingMillis = 754_000L,
-                    isFavorite = false,
-                ),
+            uiState = uiState,
             onBack = {},
             handleEvent = {},
         )
