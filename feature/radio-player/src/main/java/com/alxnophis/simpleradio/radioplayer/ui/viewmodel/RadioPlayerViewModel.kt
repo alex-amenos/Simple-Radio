@@ -1,17 +1,8 @@
 package com.alxnophis.simpleradio.radioplayer.ui.viewmodel
 
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.first
-import com.alxnophis.simpleradio.storage.favorites.repository.FavoriteStationsRepository
-import com.alxnophis.simpleradio.radioplayer.data.mapper.toFavoriteStation
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.alxnophis.simpleradio.radioplayer.playback.RadioPlayer
-import com.alxnophis.simpleradio.radioplayer.playback.RadioPlayerSnapshot
-import com.alxnophis.simpleradio.radioplayer.ui.contract.RadioPlayerEvent
-import com.alxnophis.simpleradio.radioplayer.ui.contract.RadioPlayerUiState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -20,11 +11,22 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import timber.log.Timber
+import com.alxnophis.simpleradio.radioplayer.data.mapper.toFavoriteStation
+import com.alxnophis.simpleradio.radioplayer.playback.RadioPlayer
+import com.alxnophis.simpleradio.radioplayer.playback.RadioPlayerSnapshot
+import com.alxnophis.simpleradio.radioplayer.ui.contract.RadioPlayerEvent
+import com.alxnophis.simpleradio.radioplayer.ui.contract.RadioPlayerUiState
+import com.alxnophis.simpleradio.storage.favorites.repository.FavoriteStationsRepository
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class RadioPlayerViewModel(
@@ -43,6 +45,8 @@ internal class RadioPlayerViewModel(
             .distinctUntilChanged()
             .flatMapLatest { deadline -> sleepTimerCountdown(deadline) }
             .catch { throwable -> Timber.e(throwable, "Error in sleep timer countdown") }
+
+    private val toggleMutex = Mutex()
 
     private val favoriteIds: Flow<Set<String>?> =
         favorites
@@ -81,10 +85,13 @@ internal class RadioPlayerViewModel(
     private fun toggleFavorite() {
         val station = player.snapshot.value.station ?: return
         viewModelScope.launch {
-            if (station.id in favorites.observeFavoriteIds().first()) {
-                favorites.remove(station.id)
-            } else {
-                favorites.add(station.toFavoriteStation())
+            // One toggle at a time: a second tap must see what the first one wrote.
+            toggleMutex.withLock {
+                if (station.id in favorites.observeFavoriteIds().first()) {
+                    favorites.remove(station.id)
+                } else {
+                    favorites.add(station.toFavoriteStation())
+                }
             }
         }
     }

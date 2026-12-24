@@ -86,6 +86,12 @@ internal class RadioPlayerFavoriteTest {
         assertBannerDoesNotCoverStar()
     }
 
+    @Test
+    @Config(qualifiers = "w411dp-h400dp-land")
+    fun `GIVEN a split screen window with an error WHEN shown THEN the banner does not cover the star`() {
+        assertBannerDoesNotCoverStar()
+    }
+
     private fun assertAddStarDispatchesToggle() {
         setScreen(isFavorite = false)
 

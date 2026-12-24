@@ -28,9 +28,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -170,7 +170,8 @@ internal fun RadioPlayerScreen(
                     if (useSideLayout) {
                         Modifier
                             .align(Alignment.TopCenter)
-                            .padding(top = 16.dp)
+                            // Clear of the back button and the star in a narrow side layout, such as split screen.
+                            .padding(start = 80.dp, end = 80.dp, top = 16.dp)
                             .widthIn(max = BANNER_MAX_WIDTH)
                     } else {
                         Modifier

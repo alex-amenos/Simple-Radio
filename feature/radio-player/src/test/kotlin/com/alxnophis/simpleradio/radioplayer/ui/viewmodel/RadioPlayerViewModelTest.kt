@@ -12,6 +12,7 @@ import com.alxnophis.simpleradio.storage.favorites.repository.FavoriteStationsRe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -218,6 +219,18 @@ internal class RadioPlayerViewModelTest {
         favorites.stations.value shouldBeEqualTo emptyList()
     }
 
+    @Test
+    fun `GIVEN a slow write WHEN the star is tapped twice THEN the station ends as it started`() {
+        val favorites = FakeFavoriteStationsRepository(writeDelayMillis = 100L)
+        val viewModel = RadioPlayerViewModel(playerOf(station), favorites)
+
+        viewModel.handleEvent(RadioPlayerEvent.ToggleFavorite)
+        viewModel.handleEvent(RadioPlayerEvent.ToggleFavorite)
+        dispatcher.scheduler.advanceUntilIdle()
+
+        favorites.stations.value shouldBeEqualTo emptyList()
+    }
+
     private fun playerOf(station: RadioStation?) = FakeRadioPlayer(RadioPlayerSnapshot(station = station))
 
     // uiState is shared WhileSubscribed, so the UI collector is simulated to keep it updated.
@@ -267,6 +280,7 @@ internal class RadioPlayerViewModelTest {
 
     private class FakeFavoriteStationsRepository(
         vararg initial: FavoriteStation,
+        private val writeDelayMillis: Long = 0L,
     ) : FavoriteStationsRepository {
         val stations = MutableStateFlow(initial.toList())
 
@@ -274,7 +288,10 @@ internal class RadioPlayerViewModelTest {
 
         override fun observeFavoriteIds() = stations.map { list -> list.map { it.id }.toSet() }
 
-        override suspend fun add(station: FavoriteStation) = stations.update { it + station }
+        override suspend fun add(station: FavoriteStation) {
+            delay(writeDelayMillis)
+            stations.update { it + station }
+        }
 
         override suspend fun remove(stationId: String) = stations.update { list -> list.filterNot { it.id == stationId } }
     }
