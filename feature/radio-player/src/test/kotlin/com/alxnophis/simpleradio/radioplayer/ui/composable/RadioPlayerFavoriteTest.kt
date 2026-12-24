@@ -76,20 +76,20 @@ internal class RadioPlayerFavoriteTest {
 
     @Test
     @Config(qualifiers = "w320dp-h640dp")
-    fun `GIVEN a narrow portrait error WHEN shown THEN the banner does not cover the star`() {
-        assertBannerDoesNotCoverStar()
+    fun `GIVEN a narrow portrait error WHEN shown THEN the banner is below the star`() {
+        assertBannerBelowStar()
     }
 
     @Test
     @Config(qualifiers = "w640dp-h320dp-land")
-    fun `GIVEN a short landscape error WHEN shown THEN the banner does not cover the star`() {
-        assertBannerDoesNotCoverStar()
+    fun `GIVEN a short landscape error WHEN shown THEN the banner is below the star`() {
+        assertBannerBelowStar()
     }
 
     @Test
     @Config(qualifiers = "w411dp-h400dp-land")
-    fun `GIVEN a split screen window with an error WHEN shown THEN the banner does not cover the star`() {
-        assertBannerDoesNotCoverStar()
+    fun `GIVEN a split screen window with an error WHEN shown THEN the banner is below the star`() {
+        assertBannerBelowStar()
     }
 
     private fun assertAddStarDispatchesToggle() {
@@ -111,7 +111,7 @@ internal class RadioPlayerFavoriteTest {
         star.top shouldBeEqualTo back.top
     }
 
-    private fun assertBannerDoesNotCoverStar() {
+    private fun assertBannerBelowStar() {
         setScreen(isFavorite = false, status = RadioPlaybackStatus.Error)
 
         val star = composeRule.onNodeWithContentDescription(addDescription()).getUnclippedBoundsInRoot()
@@ -120,7 +120,7 @@ internal class RadioPlayerFavoriteTest {
                 .onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
                 .getUnclippedBoundsInRoot()
 
-        (banner.right <= star.left || banner.top >= star.bottom).shouldBeTrue()
+        (banner.top >= star.bottom).shouldBeTrue()
     }
 
     private fun addDescription() = string(R.string.radioplayer_cd_add_favorite, STATION)

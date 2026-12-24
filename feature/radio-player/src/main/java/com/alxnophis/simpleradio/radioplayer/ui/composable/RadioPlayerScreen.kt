@@ -166,18 +166,12 @@ internal fun RadioPlayerScreen(
         if (uiState.status == RadioPlaybackStatus.Error) {
             ErrorBanner(
                 onRetry = { handleEvent(RadioPlayerEvent.Retry) },
+                // Below the back button and the star, so it never covers them.
                 modifier =
-                    if (useSideLayout) {
-                        Modifier
-                            .align(Alignment.TopCenter)
-                            // Clear of the back button and the star in a narrow side layout, such as split screen.
-                            .padding(start = 80.dp, end = 80.dp, top = 16.dp)
-                            .widthIn(max = BANNER_MAX_WIDTH)
-                    } else {
-                        Modifier
-                            .align(Alignment.TopCenter)
-                            .padding(start = 80.dp, end = 80.dp, top = 16.dp)
-                    },
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(start = 24.dp, end = 24.dp, top = 64.dp)
+                        .widthIn(max = BANNER_MAX_WIDTH),
             )
         }
     }
