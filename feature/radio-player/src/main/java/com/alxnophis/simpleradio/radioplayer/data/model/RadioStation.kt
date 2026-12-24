@@ -7,4 +7,8 @@ internal data class RadioStation(
     val faviconUrl: String?,
     val codec: String?,
     val bitrate: Int?,
+    val country: String?,
+    val tags: String?,
+    val countryCode: String?,
+    val votes: Int?,
 )

@@ -8,6 +8,10 @@ internal object RadioStationMother {
         faviconUrl: String? = "https://example.com/ser.png",
         codec: String? = "MP3",
         bitrate: Int? = 128,
+        country: String? = "Spain",
+        tags: String? = "news,talk",
+        countryCode: String? = "ES",
+        votes: Int? = 42,
     ) = RadioStation(
         id = id,
         name = name,
@@ -15,5 +19,9 @@ internal object RadioStationMother {
         faviconUrl = faviconUrl,
         codec = codec,
         bitrate = bitrate,
+        country = country,
+        tags = tags,
+        countryCode = countryCode,
+        votes = votes,
     )
 }

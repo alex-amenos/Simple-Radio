@@ -11,4 +11,22 @@ internal fun FavoriteStation.toRadioStation(): RadioStation =
         faviconUrl = faviconUrl,
         codec = codec,
         bitrate = bitrate,
+        country = country,
+        tags = tags,
+        countryCode = countryCode,
+        votes = votes,
+    )
+
+internal fun RadioStation.toFavoriteStation(): FavoriteStation =
+    FavoriteStation(
+        id = id,
+        name = name,
+        streamUrl = streamUrl,
+        faviconUrl = faviconUrl,
+        codec = codec,
+        bitrate = bitrate,
+        country = country,
+        tags = tags,
+        countryCode = countryCode,
+        votes = votes,
     )

@@ -1,5 +1,6 @@
 package com.alxnophis.simpleradio.radioplayer.playback
 
+import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import com.alxnophis.simpleradio.radioplayer.data.model.RadioStationMother
 import org.amshove.kluent.shouldBeEqualTo
@@ -55,5 +56,38 @@ internal class RadioStationMediaItemMapperTest {
         val mediaItem = RadioStationMother.create().toMediaItem()
 
         mediaItem.liveConfiguration.maxPlaybackSpeed shouldBeEqualTo 1.0f
+    }
+
+    @Test
+    fun `GIVEN a media item sent through a bundle WHEN read THEN the station is complete`() {
+        val station = RadioStationMother.create()
+
+        MediaItem.fromBundle(station.toMediaItem().toBundle()).toRadioStation() shouldBeEqualTo station
+    }
+
+    @Test
+    fun `GIVEN a station with null fields WHEN round tripped THEN they stay null`() {
+        val station =
+            RadioStationMother.create(
+                faviconUrl = null,
+                codec = null,
+                bitrate = null,
+                country = null,
+                tags = null,
+                countryCode = null,
+                votes = null,
+            )
+
+        MediaItem.fromBundle(station.toMediaItem().toBundle()).toRadioStation() shouldBeEqualTo station
+    }
+
+    @Test
+    fun `GIVEN a media item without station extras WHEN read THEN there is no station`() {
+        MediaItem
+            .Builder()
+            .setMediaId("uuid-9")
+            .build()
+            .toRadioStation()
+            .shouldBeNull()
     }
 }

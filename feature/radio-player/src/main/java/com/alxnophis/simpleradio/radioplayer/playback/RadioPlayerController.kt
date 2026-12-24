@@ -151,6 +151,8 @@ internal class RadioPlayerController(
         _snapshot.value =
             RadioPlayerSnapshot(
                 stationId = controller.currentMediaItem?.mediaId,
+                // From the item, not from controller.mediaMetadata: stream metadata overrides the latter.
+                station = controller.currentMediaItem?.toRadioStation(),
                 stationName = controller.mediaMetadata.title?.toString(),
                 artworkUri = controller.mediaMetadata.artworkUri,
                 status =
