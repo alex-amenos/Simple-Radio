@@ -97,6 +97,13 @@ The application is structured into three main types of modules to enforce separa
 
   Box(modifier = Modifier.fillMaxSize()) { ... }
   ```
+- **Comments (convention, not enforced by ktlint):** Do not comment by default; prefer code and names that explain themselves. Add a comment only when:
+  - The code is not self-explanatory.
+  - Code is repeated on purpose, for a sound reason or to keep an order, and the comment says which.
+  - It refers to another part of the codebase in a way that would be unclear without it.
+  - It works around how a library or Android behaves, so nobody "simplifies" it and breaks it.
+  - It records a temporary decision that has consequences, and the comment says when it stops applying.
+  - A warning is silenced with `@Suppress` or `@SuppressLint`, and the comment says why it is safe to ignore.
 - **Naming:**
   - Function naming rule is exempt for `@Composable` and `@Test` functions (`.editorconfig`).
   - ViewModels: `{Feature}ViewModel`
