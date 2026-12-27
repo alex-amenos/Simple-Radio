@@ -77,7 +77,11 @@ internal class RadioLibraryTest {
             val found = RadioStationApiModelMother.create(id = "7", urlResolved = "https://example.com/7")
             val library = library(listOf(cadena), listOf(found).right())
 
-            library.queueForSearch("jazz").getOrNull()?.stations?.map { it.id } shouldBeEqualTo listOf("7")
+            library
+                .queueForSearch("jazz")
+                .getOrNull()
+                ?.stations
+                ?.map { it.id } shouldBeEqualTo listOf("7")
         }
 
     @Test
