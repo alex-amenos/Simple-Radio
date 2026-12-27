@@ -1,9 +1,9 @@
 package com.alxnophis.simpleradio.favorites.domain.usecase
 
-import com.alxnophis.simpleradio.favorites.domain.sort.sortedFor
 import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoriteStationsRepository
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoritesSortPreferencesRepository
+import com.alxnophis.simpleradio.storage.favorites.sort.sortedFor
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
