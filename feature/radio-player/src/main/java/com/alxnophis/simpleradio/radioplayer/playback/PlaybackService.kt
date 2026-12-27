@@ -11,6 +11,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaLibraryService
 import com.alxnophis.simpleradio.kotlin.constants.ZERO_INT
+import com.alxnophis.simpleradio.radioplayer.playback.car.ClearCarHintOnLoad
 import com.alxnophis.simpleradio.radioplayer.playback.car.FAVORITES_ID
 import com.alxnophis.simpleradio.radioplayer.playback.car.RadioLibrary
 import kotlinx.coroutines.CoroutineScope
@@ -60,6 +61,7 @@ class PlaybackService : MediaLibraryService() {
                 // Without this, Android Auto ignores the error that carries the "no favorites" message.
                 .setLibraryErrorReplicationMode(MediaLibrarySession.LIBRARY_ERROR_REPLICATION_MODE_FATAL)
                 .build()
+        player.addListener(ClearCarHintOnLoad { mediaSession?.clearReplicatedLibraryError() })
         sleepTimer.deadlineMillis
             .onEach { deadline -> publishSleepDeadline(deadline) }
             .launchIn(serviceScope)
