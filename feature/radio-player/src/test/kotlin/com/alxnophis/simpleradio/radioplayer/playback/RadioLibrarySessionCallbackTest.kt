@@ -10,10 +10,11 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionError
 import androidx.test.core.app.ApplicationProvider
 import com.alxnophis.simpleradio.api.radiobrowser.RadioBrowserSearchService
+import com.alxnophis.simpleradio.radioplayer.R
 import com.alxnophis.simpleradio.radioplayer.playback.car.FAVORITES_ID
-import com.alxnophis.simpleradio.radioplayer.playback.car.NO_FAVORITES_ID
 import com.alxnophis.simpleradio.radioplayer.playback.car.ROOT_ID
 import com.alxnophis.simpleradio.radioplayer.playback.car.RadioLibrary
 import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
@@ -71,9 +72,10 @@ internal class RadioLibrarySessionCallbackTest {
     fun `GIVEN no favorites WHEN the car browses THEN it is told to add them on the phone`() {
         val (callback, session) = create()
 
-        val children = callback.onGetChildren(session, car, FAVORITES_ID, 0, Int.MAX_VALUE, null).get().value
+        val result = callback.onGetChildren(session, car, FAVORITES_ID, 0, Int.MAX_VALUE, null).get()
 
-        children?.map { it.mediaId } shouldBeEqualTo listOf(NO_FAVORITES_ID)
+        result.resultCode shouldBeEqualTo SessionError.ERROR_SESSION_AUTHENTICATION_EXPIRED
+        result.sessionError?.message shouldBeEqualTo context.getString(R.string.radioplayer_car_no_favorites)
     }
 
     @Test

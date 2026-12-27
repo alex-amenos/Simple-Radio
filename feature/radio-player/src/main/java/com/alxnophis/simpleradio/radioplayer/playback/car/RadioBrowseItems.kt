@@ -12,7 +12,6 @@ import com.alxnophis.simpleradio.radioplayer.playback.technicalDescription
 
 internal const val ROOT_ID = "radio.root"
 internal const val FAVORITES_ID = "radio.favorites"
-internal const val NO_FAVORITES_ID = "radio.favorites.empty"
 
 /** The nodes of the browse tree: the root, one Favorites tab and its stations. */
 internal class RadioBrowseItems(
@@ -23,8 +22,7 @@ internal class RadioBrowseItems(
     fun favoritesFolder(): MediaItem =
         folder(FAVORITES_ID, context.getString(R.string.radioplayer_car_favorites), resourceUri(R.drawable.radioplayer_ic_car_favorites))
 
-    // Cars draw their own generic text for an empty list, so the hint is an empty folder that says what to do.
-    fun noFavorites(): MediaItem = folder(NO_FAVORITES_ID, context.getString(R.string.radioplayer_car_no_favorites), null)
+    fun noFavoritesMessage(): String = context.getString(R.string.radioplayer_car_no_favorites)
 
     fun station(station: RadioStation): MediaItem =
         MediaItem

@@ -57,6 +57,8 @@ class PlaybackService : MediaLibraryService() {
             MediaLibrarySession
                 .Builder(this, player, RadioLibrarySessionCallback(this, library, serviceScope, sleepTimer))
                 .setSessionActivity(openPlayerPendingIntent())
+                // Without this, Android Auto ignores the error that carries the "no favorites" message.
+                .setLibraryErrorReplicationMode(MediaLibrarySession.LIBRARY_ERROR_REPLICATION_MODE_FATAL)
                 .build()
         sleepTimer.deadlineMillis
             .onEach { deadline -> publishSleepDeadline(deadline) }

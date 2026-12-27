@@ -17,7 +17,6 @@ import arrow.core.raise.either
 import com.alxnophis.simpleradio.kotlin.constants.ZERO_INT
 import com.alxnophis.simpleradio.radioplayer.R
 import com.alxnophis.simpleradio.radioplayer.playback.car.FAVORITES_ID
-import com.alxnophis.simpleradio.radioplayer.playback.car.NO_FAVORITES_ID
 import com.alxnophis.simpleradio.radioplayer.playback.car.ROOT_ID
 import com.alxnophis.simpleradio.radioplayer.playback.car.RadioBrowseItems
 import com.alxnophis.simpleradio.radioplayer.playback.car.RadioLibrary
@@ -113,7 +112,6 @@ internal class RadioLibrarySessionCallback(
                 when (mediaId) {
                     ROOT_ID -> items.root()
                     FAVORITES_ID -> items.favoritesFolder()
-                    NO_FAVORITES_ID -> items.noFavorites()
                     else -> library.favoriteStations().firstOrNull { it.id == mediaId }?.let(items::station)
                 }
             if (item == null) LibraryResult.ofError(SessionError.ERROR_BAD_VALUE) else LibraryResult.ofItem(item, null)
@@ -131,18 +129,24 @@ internal class RadioLibrarySessionCallback(
             val children =
                 when (parentId) {
                     ROOT_ID -> listOf(items.favoritesFolder())
-                    FAVORITES_ID -> library.favoriteStations().map(items::station).ifEmpty { listOf(items.noFavorites()) }
-                    NO_FAVORITES_ID -> emptyList()
+                    FAVORITES_ID -> library.favoriteStations().map(items::station)
                     else -> null
                 }
             if (children == null) {
                 LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
+            } else if (children.isEmpty()) {
+                noFavoritesError()
             } else {
                 val from = (page.toLong() * pageSize).coerceAtMost(children.size.toLong()).toInt()
                 val to = (from.toLong() + pageSize).coerceAtMost(children.size.toLong()).toInt()
                 LibraryResult.ofItemList(children.subList(from, to), params)
             }
         }
+
+    // Cars draw their own generic text for an empty list and open any row as a folder, so the hint is an error.
+    // Media3 passes only the authentication and parental control errors on to Android Auto, hence this code.
+    private fun noFavoritesError(): LibraryResult<ImmutableList<MediaItem>> =
+        LibraryResult.ofError(SessionError(SessionError.ERROR_SESSION_AUTHENTICATION_EXPIRED, items.noFavoritesMessage()))
 
     override fun onAddMediaItems(
         mediaSession: MediaSession,
