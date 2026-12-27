@@ -14,7 +14,7 @@
 
         <!--
             Exported so Android Auto can browse the favorites and control playback. RadioLibrarySessionCallback decides what each
-            controller may do: other apps can never make the player open a URL of their choosing.
+            controller may do: apps the system does not trust are rejected, and no other app can make the player open a URL of its choosing.
         -->
         <service
             android:name=".playback.PlaybackService"

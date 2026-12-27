@@ -1,6 +1,7 @@
 package com.alxnophis.simpleradio.radioplayer.playback
 
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import androidx.media3.common.Player
 import androidx.media3.common.C
@@ -30,11 +31,13 @@ import com.google.common.util.concurrent.SettableFuture
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+private const val UNIDENTIFIED_PACKAGE = "android.media.session.MediaController"
+
 /**
  * Decides what each controller may do.
  *
  * This app keeps sending complete items, as before. Any other controller (Android Auto, a voice assistant) only names a station, by id or
- * by a spoken query, and the URL to play is always resolved here.
+ * by a spoken query, and the URL to play is always resolved here. Apps the system does not trust cannot connect at all.
  */
 @UnstableApi
 internal class RadioLibrarySessionCallback(
@@ -55,6 +58,7 @@ internal class RadioLibrarySessionCallback(
                 controller.isTrusted ||
                 session.isAutoCompanionController(controller) ||
                 session.isAutomotiveController(controller)
+        if (!canBrowse && !controller.isUnidentifiedBeforeAndroid9()) return MediaSession.ConnectionResult.reject()
         val defaults =
             if (canBrowse) {
                 MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS
@@ -194,6 +198,10 @@ internal class RadioLibrarySessionCallback(
     }
 
     private fun MediaSession.ControllerInfo.isThisApp(): Boolean = packageName == context.packageName
+
+    // Before Android 9 the system does not say who sends a media button, so headsets and the notification arrive like this.
+    private fun MediaSession.ControllerInfo.isUnidentifiedBeforeAndroid9(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.P && packageName == UNIDENTIFIED_PACKAGE
 
     private fun <T> future(block: suspend () -> T): ListenableFuture<T> {
         val result = SettableFuture.create<T>()

@@ -150,6 +150,25 @@ internal class RadioLibrarySessionCallbackTest {
         listOf(phoneApp, car, stranger).map(::canSetTimer) shouldBeEqualTo listOf(true, false, false)
     }
 
+    @Test
+    fun `GIVEN an untrusted app WHEN connecting THEN it is rejected`() {
+        val (callback, session) = create()
+
+        listOf(phoneApp, car, stranger).map { callback.onConnect(session, it).isAccepted } shouldBeEqualTo listOf(true, true, false)
+    }
+
+    // Before Android 9 the system cannot name who sends a media button, so rejecting it would break headsets and the notification.
+    @Test
+    @Config(sdk = [27])
+    fun `GIVEN an unidentified controller before Android 9 WHEN connecting THEN it keeps the player commands only`() {
+        val (callback, session) = create()
+
+        val result = callback.onConnect(session, controller("android.media.session.MediaController", trusted = false))
+
+        result.isAccepted shouldBeEqualTo true
+        result.availableSessionCommands.contains(SessionCommand.COMMAND_CODE_LIBRARY_GET_CHILDREN) shouldBeEqualTo false
+    }
+
     private fun create(vararg stations: FavoriteStation): Pair<RadioLibrarySessionCallback, MediaLibrarySession> {
         val favorites: FavoriteStationsRepository = mock { on { observeFavorites() } doReturn flowOf(stations.toList()) }
         val sort: FavoritesSortPreferencesRepository =
