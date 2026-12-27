@@ -9,22 +9,25 @@ import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
-import androidx.media3.session.MediaSessionService
-import androidx.media3.session.SessionCommand
-import androidx.media3.session.SessionResult
+import androidx.media3.session.MediaLibraryService
 import com.alxnophis.simpleradio.kotlin.constants.ZERO_INT
-import com.google.common.util.concurrent.Futures
-import com.google.common.util.concurrent.ListenableFuture
+import com.alxnophis.simpleradio.radioplayer.playback.car.FAVORITES_ID
+import com.alxnophis.simpleradio.radioplayer.playback.car.RadioLibrary
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import org.koin.android.ext.android.inject
+import timber.log.Timber
 
 @UnstableApi
-class PlaybackService : MediaSessionService() {
-    private var mediaSession: MediaSession? = null
+class PlaybackService : MediaLibraryService() {
+    private val library: RadioLibrary by inject()
+    private var mediaSession: MediaLibrarySession? = null
     private lateinit var player: ExoPlayer
     private lateinit var sleepTimer: RadioSleepTimer
 
@@ -51,17 +54,23 @@ class PlaybackService : MediaSessionService() {
                 .build()
         sleepTimer = RadioSleepTimer(serviceScope) { player.stop() }
         mediaSession =
-            MediaSession
-                .Builder(this, player)
-                .setCallback(RadioSessionCallback())
+            MediaLibrarySession
+                .Builder(this, player, RadioLibrarySessionCallback(this, library, serviceScope, sleepTimer))
                 .setSessionActivity(openPlayerPendingIntent())
                 .build()
         sleepTimer.deadlineMillis
             .onEach { deadline -> publishSleepDeadline(deadline) }
             .launchIn(serviceScope)
+        // Keeps the list in the car up to date when favorites or their order change on the phone.
+        library
+            .observeFavorites()
+            .distinctUntilChanged()
+            .onEach { stations -> mediaSession?.notifyChildrenChanged(FAVORITES_ID, stations.size.coerceAtLeast(1), null) }
+            .catch { throwable -> Timber.e(throwable, "Error observing favorite stations") }
+            .launchIn(serviceScope)
     }
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = mediaSession
 
     override fun onDestroy() {
         PlaybackServiceState.isRunning = false
@@ -97,46 +106,5 @@ class PlaybackService : MediaSessionService() {
                 deadlineMillis?.let { putLong(RadioSessionCommands.KEY_SLEEP_DEADLINE_MILLIS, it) }
             }
         mediaSession?.sessionExtras = extras
-    }
-
-    private inner class RadioSessionCallback : MediaSession.Callback {
-        override fun onConnect(
-            session: MediaSession,
-            controller: MediaSession.ControllerInfo,
-        ): MediaSession.ConnectionResult {
-            val commands =
-                MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS
-                    .buildUpon()
-                    .add(RadioSessionCommands.SET_SLEEP_TIMER)
-                    .add(RadioSessionCommands.CANCEL_SLEEP_TIMER)
-                    .build()
-            return MediaSession.ConnectionResult
-                .AcceptedResultBuilder(session, controller)
-                .setAvailableSessionCommands(commands)
-                .build()
-        }
-
-        override fun onCustomCommand(
-            session: MediaSession,
-            controller: MediaSession.ControllerInfo,
-            customCommand: SessionCommand,
-            args: Bundle,
-        ): ListenableFuture<SessionResult> {
-            when (customCommand) {
-                RadioSessionCommands.SET_SLEEP_TIMER -> {
-                    val minutes = args.getInt(RadioSessionCommands.KEY_MINUTES, ZERO_INT)
-                    if (minutes > ZERO_INT) {
-                        sleepTimer.start(minutes)
-                    } else {
-                        sleepTimer.cancel()
-                    }
-                }
-
-                RadioSessionCommands.CANCEL_SLEEP_TIMER -> {
-                    sleepTimer.cancel()
-                }
-            }
-            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
-        }
     }
 }

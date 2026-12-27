@@ -22,4 +22,9 @@
     <string name="radioplayer_sleep_title">Sleep timer:</string>
     <string name="radioplayer_cd_add_favorite">Add %s to favorites</string>
     <string name="radioplayer_cd_remove_favorite">Remove %s from favorites</string>
+    <string name="radioplayer_car_favorites">Favorites</string>
+    <string name="radioplayer_car_no_favorites">Add favorites in the phone app</string>
+    <string name="radioplayer_car_station_not_found">Station not found</string>
+    <string name="radioplayer_car_no_connection">No connection. Check your network.</string>
+    <string name="radioplayer_car_search_failed">Stations could not be searched. Try again later.</string>
 </resources>

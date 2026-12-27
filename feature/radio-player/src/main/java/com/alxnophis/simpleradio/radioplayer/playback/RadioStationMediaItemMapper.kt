@@ -75,7 +75,7 @@ internal fun MediaItem.toRadioStation(): RadioStation? {
 private fun Bundle.getIntOrNull(key: String): Int? = if (containsKey(key)) getInt(key) else null
 
 /** `MP3 · 128 kbps` from whatever the station reports, or null when it reports neither, so the notification shows only the name. */
-private fun RadioStation.technicalDescription(): String? =
+internal fun RadioStation.technicalDescription(): String? =
     listOfNotNull(codec, bitrate?.let { "$it kbps" })
         .joinToString(" · ")
         .ifEmpty { null }
