@@ -7,6 +7,7 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionCommand
@@ -76,6 +77,18 @@ internal class RadioLibrarySessionCallbackTest {
 
         result.resultCode shouldBeEqualTo SessionError.ERROR_SESSION_AUTHENTICATION_EXPIRED
         result.sessionError?.message shouldBeEqualTo context.getString(R.string.radioplayer_car_no_favorites)
+    }
+
+    @Test
+    fun `GIVEN no favorites and a station loaded WHEN the car browses THEN the list is empty without an error`() {
+        val (callback, session) = create()
+        player.setMediaItem(MediaItem.fromUri("https://example.com/1/stream"))
+        player.prepare()
+
+        val result = callback.onGetChildren(session, car, FAVORITES_ID, 0, Int.MAX_VALUE, null).get()
+
+        result.resultCode shouldBeEqualTo LibraryResult.RESULT_SUCCESS
+        result.value?.size shouldBeEqualTo 0
     }
 
     @Test

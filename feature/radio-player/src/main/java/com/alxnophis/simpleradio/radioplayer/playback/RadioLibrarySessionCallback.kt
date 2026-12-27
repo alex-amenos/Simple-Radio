@@ -2,6 +2,7 @@ package com.alxnophis.simpleradio.radioplayer.playback
 
 import android.content.Context
 import android.os.Bundle
+import androidx.media3.common.Player
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
@@ -134,7 +135,7 @@ internal class RadioLibrarySessionCallback(
                 }
             if (children == null) {
                 LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
-            } else if (children.isEmpty()) {
+            } else if (children.isEmpty() && session.player.hasNothingLoaded()) {
                 noFavoritesError()
             } else {
                 val from = (page.toLong() * pageSize).coerceAtMost(children.size.toLong()).toInt()
@@ -142,6 +143,9 @@ internal class RadioLibrarySessionCallback(
                 LibraryResult.ofItemList(children.subList(from, to), params)
             }
         }
+
+    // The hint is a fatal error that takes the playback controls away, so it must not replace a loaded station.
+    private fun Player.hasNothingLoaded(): Boolean = playbackState == Player.STATE_IDLE || playbackState == Player.STATE_ENDED
 
     // Cars draw their own generic text for an empty list and open any row as a folder, so the hint is an error.
     // Media3 passes only the authentication and parental control errors on to Android Auto, hence this code.
