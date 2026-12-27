@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Binder
 import android.os.ParcelFileDescriptor
 import android.os.Process
+import android.os.SystemClock
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoriteStationsRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -20,6 +21,10 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Semaphore
+import java.util.concurrent.TimeUnit
 
 /**
  * Serves the logo of a favorite station as a `content://` URI, downloading it the first time.
@@ -31,6 +36,8 @@ internal class StationArtProvider :
     ContentProvider(),
     KoinComponent {
     private val favorites: FavoriteStationsRepository by inject()
+    private val failedAt = ConcurrentHashMap<String, Long>()
+    private val downloads = Semaphore(MAX_DOWNLOADS)
 
     override fun onCreate(): Boolean = true
 
@@ -42,8 +49,8 @@ internal class StationArtProvider :
         val context = context ?: throw FileNotFoundException("No context")
         if (!isAllowedCaller(context)) throw SecurityException("Station logos are not available to this app")
         val faviconUrl = faviconUrlOf(uri.lastPathSegment) ?: throw FileNotFoundException("No logo for $uri")
-        val file = File(File(context.cacheDir, CACHE_DIR), faviconUrl.hashCode().toUInt().toString())
-        if (!file.exists()) download(faviconUrl, file)
+        val file = File(File(context.cacheDir, CACHE_DIR), cacheName(faviconUrl))
+        if (!file.exists()) fetch(faviconUrl, file)
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
@@ -60,6 +67,27 @@ internal class StationArtProvider :
             .firstOrNull { it.id == stationId }
             ?.faviconUrl
             ?.takeIf { it.startsWith("https://", ignoreCase = true) }
+
+    // The car asks for every visible logo, and each wait holds a binder thread that playback commands also need. So downloads are
+    // limited, and a logo that failed is not tried again for a while.
+    private fun fetch(
+        url: String,
+        target: File,
+    ) {
+        val failure = failedAt[url]
+        if (failure != null && SystemClock.elapsedRealtime() - failure < RETRY_AFTER_MILLIS) {
+            throw FileNotFoundException("Logo not available")
+        }
+        if (!downloads.tryAcquire(TIMEOUT_MILLIS.toLong(), TimeUnit.MILLISECONDS)) throw FileNotFoundException("Logo not available yet")
+        try {
+            download(url, target)
+        } catch (exception: FileNotFoundException) {
+            failedAt[url] = SystemClock.elapsedRealtime()
+            throw exception
+        } finally {
+            downloads.release()
+        }
+    }
 
     private fun download(
         url: String,
@@ -78,7 +106,8 @@ internal class StationArtProvider :
                 connection.disconnect()
             }
             if (!partial.renameTo(target)) throw IOException("Could not store the logo")
-        } catch (exception: IOException) {
+        } catch (exception: Exception) {
+            // Any failure, a malformed address included, only means there is no logo.
             Timber.d(exception, "Station logo could not be downloaded")
             throw FileNotFoundException("Logo not available")
         } finally {
@@ -100,6 +129,12 @@ internal class StationArtProvider :
             output.write(buffer, 0, read)
         }
     }
+
+    private fun cacheName(url: String): String =
+        MessageDigest
+            .getInstance("SHA-256")
+            .digest(url.toByteArray())
+            .joinToString("") { "%02x".format(it) }
 
     override fun getType(uri: Uri): String = "image/*"
 
@@ -130,7 +165,7 @@ internal class StationArtProvider :
     ): Int = 0
 
     companion object {
-        // Android Auto, the system UI and the car's own media apps.
+        // Android Auto, the system UI and the car's own media apps. A new car host that shows no logos needs to be added here.
         private val LOGO_READERS =
             setOf(
                 "com.google.android.projection.gearhead",
@@ -140,7 +175,9 @@ internal class StationArtProvider :
                 "com.android.car.carlauncher",
             )
         private const val CACHE_DIR = "station_art"
-        private const val TIMEOUT_MILLIS = 5_000
+        private const val TIMEOUT_MILLIS = 3_000
+        private const val RETRY_AFTER_MILLIS = 5 * 60_000L
+        private const val MAX_DOWNLOADS = 3
         private const val MAX_BYTES = 2 * 1024 * 1024
 
         fun uriFor(

@@ -26,15 +26,19 @@ import com.alxnophis.simpleradio.storage.favorites.repository.FavoritesSortPrefe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.After
+import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.concurrent.ExecutionException
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -169,15 +173,46 @@ internal class RadioLibrarySessionCallbackTest {
         result.availableSessionCommands.contains(SessionCommand.COMMAND_CODE_LIBRARY_GET_CHILDREN) shouldBeEqualTo false
     }
 
-    private fun create(vararg stations: FavoriteStation): Pair<RadioLibrarySessionCallback, MediaLibrarySession> {
-        val favorites: FavoriteStationsRepository = mock { on { observeFavorites() } doReturn flowOf(stations.toList()) }
+    @Test
+    fun `GIVEN an unknown station WHEN set THEN the request fails`() {
+        val (callback, session) = create(favorite("1"))
+        val unknown = MediaItem.Builder().setMediaId("9").build()
+
+        val result = callback.onSetMediaItems(session, car, listOf(unknown), C.INDEX_UNSET, C.TIME_UNSET)
+
+        assertThrows(ExecutionException::class.java) { result.get() }
+    }
+
+    @Test
+    fun `GIVEN a broken database WHEN the car browses THEN the request fails without crashing`() {
+        val (callback, session) = create(favorites = flow { error("database is broken") })
+
+        val result = callback.onGetChildren(session, car, FAVORITES_ID, 0, Int.MAX_VALUE, null)
+
+        assertThrows(ExecutionException::class.java) { result.get() }
+    }
+
+    @Test
+    fun `GIVEN a page size WHEN the car browses THEN it gets that page`() {
+        val (callback, session) = create(favorite("1"), favorite("2"), favorite("3"))
+
+        val page = callback.onGetChildren(session, car, FAVORITES_ID, 1, 2, null).get().value
+
+        page?.map { it.mediaId } shouldBeEqualTo listOf("3")
+    }
+
+    private fun create(
+        vararg stations: FavoriteStation,
+        favorites: Flow<List<FavoriteStation>> = flowOf(stations.toList()),
+    ): Pair<RadioLibrarySessionCallback, MediaLibrarySession> {
+        val repository: FavoriteStationsRepository = mock { on { observeFavorites() } doReturn favorites }
         val sort: FavoritesSortPreferencesRepository =
             mock { on { observeSortPreference() } doReturn flowOf(FavoritesSortPreference.default) }
         val service: RadioBrowserSearchService = mock()
         val callback =
             RadioLibrarySessionCallback(
                 context = context,
-                library = RadioLibrary(favorites, sort, service),
+                library = RadioLibrary(repository, sort, service),
                 scope = scope,
                 sleepTimer = RadioSleepTimer(scope) {},
             )

@@ -29,8 +29,10 @@ import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 private const val UNIDENTIFIED_PACKAGE = "android.media.session.MediaController"
 
@@ -207,10 +209,28 @@ internal class RadioLibrarySessionCallback(
 
     private fun <T> future(block: suspend () -> T): ListenableFuture<T> {
         val result = SettableFuture.create<T>()
-        val job = scope.launch { result.set(block()) }
-        // A failure or a cancelled service must not leave the controller waiting forever.
-        job.invokeOnCompletion { cause -> if (cause != null) result.setException(cause) }
+        answer(result) { result.set(block()) }
         return result
+    }
+
+    // The scope has no exception handler, so a failure that escaped the coroutine, such as a database error, would crash the app.
+    private fun <T> answer(
+        result: SettableFuture<T>,
+        block: suspend () -> Unit,
+    ) {
+        val job =
+            scope.launch {
+                try {
+                    block()
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (exception: Exception) {
+                    Timber.e(exception, "Library request failed")
+                    result.setException(exception)
+                }
+            }
+        // A cancelled service must not leave the controller waiting forever.
+        job.invokeOnCompletion { cause -> if (cause != null) result.setException(cause) }
     }
 
     /** Like [future], but a station that cannot be resolved is reported to the car with a message. */
@@ -221,19 +241,17 @@ internal class RadioLibrarySessionCallback(
         val result = SettableFuture.create<T>()
         val banner = bannerFor(session)
         banner.dismiss()
-        val job =
-            scope.launch {
-                block().fold(
-                    { error ->
-                        val message = context.getString(error.messageRes())
-                        session.sendError(SessionError(SessionError.ERROR_BAD_VALUE, message))
-                        banner.show(message)
-                        result.setException(UnsupportedOperationException(error.toString()))
-                    },
-                    { value -> result.set(value) },
-                )
-            }
-        job.invokeOnCompletion { cause -> if (cause != null) result.setException(cause) }
+        answer(result) {
+            block().fold(
+                { error ->
+                    val message = context.getString(error.messageRes())
+                    session.sendError(SessionError(SessionError.ERROR_BAD_VALUE, message))
+                    banner.show(message)
+                    result.setException(UnsupportedOperationException(error.toString()))
+                },
+                { value -> result.set(value) },
+            )
+        }
         return result
     }
 

@@ -2,6 +2,7 @@ package com.alxnophis.simpleradio.radioplayer.playback.car
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
 import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStationMother
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoriteStationsRepository
 import kotlinx.coroutines.flow.flowOf
@@ -22,6 +23,7 @@ import org.robolectric.annotation.Config
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileNotFoundException
+import java.security.MessageDigest
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -35,13 +37,7 @@ internal class StationArtProviderTest {
     @Test
     fun `GIVEN a cached logo WHEN a favorite is opened THEN the file is served`() {
         val cache = File(context.cacheDir, "station_art").apply { mkdirs() }
-        File(
-            cache,
-            station.faviconUrl
-                .hashCode()
-                .toUInt()
-                .toString(),
-        ).writeText("logo")
+        File(cache, sha256(station.faviconUrl.orEmpty())).writeText("logo")
 
         val served = provider().openFile(StationArtProvider.uriFor(context, "1"), "r")
 
@@ -78,8 +74,28 @@ internal class StationArtProviderTest {
         assertThrows(FileNotFoundException::class.java) { provider.openFile(StationArtProvider.uriFor(context, "9"), "r") }
     }
 
-    private fun provider(): StationArtProvider {
-        val favorites: FavoriteStationsRepository = mock { on { observeFavorites() } doReturn flowOf(listOf(station)) }
+    @Test
+    fun `GIVEN a logo that is not served over https WHEN opened THEN nothing is served`() {
+        val provider = provider(FavoriteStationMother.create(id = "1", faviconUrl = "http://example.com/logo.png"))
+
+        assertThrows(FileNotFoundException::class.java) { provider.openFile(StationArtProvider.uriFor(context, "1"), "r") }
+    }
+
+    @Test
+    fun `GIVEN a malformed logo address WHEN opened THEN it only reports a missing logo`() {
+        val provider = provider(FavoriteStationMother.create(id = "1", faviconUrl = "https://[broken"))
+
+        assertThrows(FileNotFoundException::class.java) { provider.openFile(StationArtProvider.uriFor(context, "1"), "r") }
+    }
+
+    private fun sha256(text: String): String =
+        MessageDigest
+            .getInstance("SHA-256")
+            .digest(text.toByteArray())
+            .joinToString("") { "%02x".format(it) }
+
+    private fun provider(favorite: FavoriteStation = station): StationArtProvider {
+        val favorites: FavoriteStationsRepository = mock { on { observeFavorites() } doReturn flowOf(listOf(favorite)) }
         startKoin { modules(module { single<FavoriteStationsRepository> { favorites } }) }
         return Robolectric.buildContentProvider(StationArtProvider::class.java).create().get()
     }
