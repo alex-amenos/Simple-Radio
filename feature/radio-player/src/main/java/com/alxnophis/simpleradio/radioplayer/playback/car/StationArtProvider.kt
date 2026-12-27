@@ -6,7 +6,9 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
 import android.net.Uri
+import android.os.Binder
 import android.os.ParcelFileDescriptor
+import android.os.Process
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoriteStationsRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -22,7 +24,8 @@ import java.net.URL
 /**
  * Serves the logo of a favorite station as a `content://` URI, downloading it the first time.
  *
- * It takes a station id and never a URL, so another app cannot use it to make this app fetch an address of its choosing.
+ * It takes a station id and never a URL, so it cannot be used to make this app fetch an address of the caller's choosing.
+ * Only this app, the car and the system may read it.
  */
 internal class StationArtProvider :
     ContentProvider(),
@@ -37,10 +40,18 @@ internal class StationArtProvider :
     ): ParcelFileDescriptor {
         if (mode != "r") throw FileNotFoundException("Station logos are read only")
         val context = context ?: throw FileNotFoundException("No context")
+        if (!isAllowedCaller(context)) throw SecurityException("Station logos are not available to this app")
         val faviconUrl = faviconUrlOf(uri.lastPathSegment) ?: throw FileNotFoundException("No logo for $uri")
         val file = File(File(context.cacheDir, CACHE_DIR), faviconUrl.hashCode().toUInt().toString())
         if (!file.exists()) download(faviconUrl, file)
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+    }
+
+    // Station ids are public, so whoever can open a logo can find out which stations are favorites.
+    private fun isAllowedCaller(context: Context): Boolean {
+        // A call from inside this process has no calling package.
+        val caller = callingPackage ?: return Binder.getCallingUid() == Process.myUid()
+        return caller == context.packageName || caller in LOGO_READERS
     }
 
     // openFile is a blocking call on a binder thread, so waiting for the database here does not block the main thread.
@@ -119,6 +130,15 @@ internal class StationArtProvider :
     ): Int = 0
 
     companion object {
+        // Android Auto, the system UI and the car's own media apps.
+        private val LOGO_READERS =
+            setOf(
+                "com.google.android.projection.gearhead",
+                "com.android.systemui",
+                "com.android.bluetooth",
+                "com.android.car.media",
+                "com.android.car.carlauncher",
+            )
         private const val CACHE_DIR = "station_art"
         private const val TIMEOUT_MILLIS = 5_000
         private const val MAX_BYTES = 2 * 1024 * 1024

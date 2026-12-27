@@ -15,6 +15,7 @@ import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -59,6 +60,22 @@ internal class StationArtProviderTest {
         val provider = provider()
 
         assertThrows(FileNotFoundException::class.java) { provider.openFile(StationArtProvider.uriFor(context, "1"), "w") }
+    }
+
+    @Test
+    fun `GIVEN another app WHEN it asks for a favorite logo THEN it is refused`() {
+        val provider = provider()
+        shadowOf(provider).setCallingPackage("com.example.stranger")
+
+        assertThrows(SecurityException::class.java) { provider.openFile(StationArtProvider.uriFor(context, "1"), "r") }
+    }
+
+    @Test
+    fun `GIVEN the car WHEN it asks for something that is not a favorite THEN it gets past the caller check`() {
+        val provider = provider()
+        shadowOf(provider).setCallingPackage("com.google.android.projection.gearhead")
+
+        assertThrows(FileNotFoundException::class.java) { provider.openFile(StationArtProvider.uriFor(context, "9"), "r") }
     }
 
     private fun provider(): StationArtProvider {
