@@ -52,6 +52,16 @@ Simple Radio is a lightweight internet radio app for Android. Search thousands o
   </tr>
 </table>
 
+### Android Auto
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/android-auto-favorites.png" width="260" alt="Favorites list in Android Auto"><br><sub>Favorites in the car</sub></td>
+    <td align="center"><img src="docs/images/android-auto-player.png" width="260" alt="Android Auto player with previous, pause and next"><br><sub>Car player</sub></td>
+    <td align="center"><img src="docs/images/android-auto-empty.png" width="260" alt="Android Auto message asking to add favorites in the phone app"><br><sub>No favorites yet</sub></td>
+  </tr>
+</table>
+
 ### Settings
 
 <table>
