@@ -18,6 +18,7 @@ import arrow.core.Either
 import arrow.core.raise.either
 import com.alxnophis.simpleradio.kotlin.constants.ZERO_INT
 import com.alxnophis.simpleradio.radioplayer.R
+import com.alxnophis.simpleradio.radioplayer.playback.car.CarErrorBanner
 import com.alxnophis.simpleradio.radioplayer.playback.car.FAVORITES_ID
 import com.alxnophis.simpleradio.radioplayer.playback.car.ROOT_ID
 import com.alxnophis.simpleradio.radioplayer.playback.car.RadioBrowseItems
@@ -47,6 +48,7 @@ internal class RadioLibrarySessionCallback(
     private val sleepTimer: RadioSleepTimer,
 ) : MediaLibrarySession.Callback {
     private val items = RadioBrowseItems(context)
+    private var errorBanner: CarErrorBanner? = null
 
     override fun onConnect(
         session: MediaSession,
@@ -217,11 +219,15 @@ internal class RadioLibrarySessionCallback(
         block: suspend () -> Either<RadioLibraryError, T>,
     ): ListenableFuture<T> {
         val result = SettableFuture.create<T>()
+        val banner = bannerFor(session)
+        banner.dismiss()
         val job =
             scope.launch {
                 block().fold(
                     { error ->
-                        session.sendError(SessionError(SessionError.ERROR_BAD_VALUE, context.getString(error.messageRes())))
+                        val message = context.getString(error.messageRes())
+                        session.sendError(SessionError(SessionError.ERROR_BAD_VALUE, message))
+                        banner.show(message)
                         result.setException(UnsupportedOperationException(error.toString()))
                     },
                     { value -> result.set(value) },
@@ -230,6 +236,12 @@ internal class RadioLibrarySessionCallback(
         job.invokeOnCompletion { cause -> if (cause != null) result.setException(cause) }
         return result
     }
+
+    // The car reads the platform session, which Media3 drives through the notification controller.
+    private fun bannerFor(session: MediaSession): CarErrorBanner =
+        errorBanner ?: CarErrorBanner(scope) { error ->
+            session.mediaNotificationControllerInfo?.let { session.setPlaybackException(it, error) }
+        }.also { errorBanner = it }
 
     private fun RadioLibraryError.messageRes(): Int =
         when (this) {
