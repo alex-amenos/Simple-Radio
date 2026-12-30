@@ -60,7 +60,8 @@ internal class RadioBrowseItems(
             ).build()
 
     private fun artworkUri(station: RadioStation): Uri =
-        if (station.faviconUrl == null) {
+        // Android cannot decode SVG, so such a logo would leave a blank space.
+        if (station.faviconUrl == null || station.faviconUrl.contains(".svg", ignoreCase = true)) {
             resourceUri(R.drawable.radioplayer_ic_car_station)
         } else {
             StationArtProvider.uriFor(context, station.id)

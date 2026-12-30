@@ -201,6 +201,15 @@ internal class RadioLibrarySessionCallbackTest {
         page?.map { it.mediaId } shouldBeEqualTo listOf("3")
     }
 
+    @Test
+    fun `GIVEN an SVG logo WHEN the car browses THEN the station has the generic icon`() {
+        val (callback, session) = create(FavoriteStationMother.create(id = "1", faviconUrl = "https://example.com/logo.svg"))
+
+        val stations = callback.onGetChildren(session, car, FAVORITES_ID, 0, Int.MAX_VALUE, null).get().value
+
+        stations?.map { it.mediaMetadata.artworkUri?.scheme } shouldBeEqualTo listOf("android.resource")
+    }
+
     private fun create(
         vararg stations: FavoriteStation,
         favorites: Flow<List<FavoriteStation>> = flowOf(stations.toList()),
