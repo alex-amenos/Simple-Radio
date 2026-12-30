@@ -11,7 +11,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaLibraryService
 import com.alxnophis.simpleradio.kotlin.constants.ZERO_INT
-import com.alxnophis.simpleradio.radioplayer.playback.car.CarLogos
+import com.alxnophis.simpleradio.radioplayer.playback.car.CarStationLogos
 import com.alxnophis.simpleradio.radioplayer.playback.car.ClearCarHintOnLoad
 import com.alxnophis.simpleradio.radioplayer.playback.car.FAVORITES_ID
 import com.alxnophis.simpleradio.radioplayer.playback.car.RadioLibrary
@@ -58,7 +58,7 @@ class PlaybackService : MediaLibraryService() {
         sleepTimer = RadioSleepTimer(serviceScope) { player.stop() }
         mediaSession =
             MediaLibrarySession
-                .Builder(this, player, RadioLibrarySessionCallback(this, library, serviceScope, sleepTimer, carLogos()))
+                .Builder(this, player, RadioLibrarySessionCallback(this, library, serviceScope, sleepTimer, carStationLogos()))
                 .setSessionActivity(openPlayerPendingIntent())
                 // Without this, Android Auto ignores the error that carries the "no favorites" message.
                 .setLibraryErrorReplicationMode(MediaLibrarySession.LIBRARY_ERROR_REPLICATION_MODE_FATAL)
@@ -78,7 +78,7 @@ class PlaybackService : MediaLibraryService() {
             .launchIn(serviceScope)
     }
 
-    private fun carLogos() = CarLogos(context = this, scope = serviceScope, onDownloaded = ::reloadCarList)
+    private fun carStationLogos() = CarStationLogos(context = this, scope = serviceScope, onDownloaded = ::reloadCarList)
 
     private fun reloadCarList() {
         mediaSession?.notifyChildrenChanged(FAVORITES_ID, favoritesCount, null)

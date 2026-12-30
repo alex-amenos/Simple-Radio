@@ -16,9 +16,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.alxnophis.simpleradio.api.radiobrowser.RadioBrowserSearchService
 import com.alxnophis.simpleradio.radioplayer.R
 import com.alxnophis.simpleradio.radioplayer.data.model.RadioStationMother
-import com.alxnophis.simpleradio.radioplayer.playback.car.CarLogos
+import com.alxnophis.simpleradio.radioplayer.playback.car.CarStationLogos
 import com.alxnophis.simpleradio.radioplayer.playback.car.FAVORITES_ID
-import com.alxnophis.simpleradio.radioplayer.playback.car.LogoDownloader
 import com.alxnophis.simpleradio.radioplayer.playback.car.ROOT_ID
 import com.alxnophis.simpleradio.radioplayer.playback.car.RadioLibrary
 import com.alxnophis.simpleradio.radioplayer.playback.car.logoFile
@@ -245,7 +244,7 @@ internal class RadioLibrarySessionCallbackTest {
                 library = RadioLibrary(repository, sort, service),
                 scope = scope,
                 sleepTimer = RadioSleepTimer(scope) {},
-                logos = CarLogos(context, scope, dispatcher = Dispatchers.Unconfined, downloader = LogoDownloader(open = { throw IOException() })) {},
+                logos = CarStationLogos(context, scope, dispatcher = Dispatchers.Unconfined, open = { throw IOException() }) {},
             )
         val created = MediaLibrarySession.Builder(context, player, callback).build()
         session = created

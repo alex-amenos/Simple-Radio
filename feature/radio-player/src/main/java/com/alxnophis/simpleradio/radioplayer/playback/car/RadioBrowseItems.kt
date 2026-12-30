@@ -16,7 +16,7 @@ internal const val FAVORITES_ID = "radio.favorites"
 /** The nodes of the browse tree: the root, one Favorites tab and its stations. */
 internal class RadioBrowseItems(
     private val context: Context,
-    private val logos: CarLogos,
+    private val logos: CarStationLogos,
 ) {
     fun root(): MediaItem = folder(ROOT_ID, context.getString(R.string.radioplayer_car_favorites), null)
 

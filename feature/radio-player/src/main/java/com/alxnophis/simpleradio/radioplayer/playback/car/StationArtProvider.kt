@@ -19,7 +19,7 @@ import java.io.FileNotFoundException
 /**
  * Serves a downloaded logo of a favorite station as a `content://` URI.
  *
- * It takes a station id and never a URL, and it downloads nothing: [CarLogos] does.
+ * It takes a station id and never a URL, and it downloads nothing: [CarStationLogos] does.
  * Only this app, the car and the system may read it.
  */
 internal class StationArtProvider :

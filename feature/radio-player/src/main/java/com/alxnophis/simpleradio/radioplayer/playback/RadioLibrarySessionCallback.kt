@@ -19,7 +19,7 @@ import arrow.core.raise.either
 import com.alxnophis.simpleradio.kotlin.constants.ZERO_INT
 import com.alxnophis.simpleradio.radioplayer.R
 import com.alxnophis.simpleradio.radioplayer.playback.car.CarErrorBanner
-import com.alxnophis.simpleradio.radioplayer.playback.car.CarLogos
+import com.alxnophis.simpleradio.radioplayer.playback.car.CarStationLogos
 import com.alxnophis.simpleradio.radioplayer.playback.car.FAVORITES_ID
 import com.alxnophis.simpleradio.radioplayer.playback.car.ROOT_ID
 import com.alxnophis.simpleradio.radioplayer.playback.car.RadioBrowseItems
@@ -49,7 +49,7 @@ internal class RadioLibrarySessionCallback(
     private val library: RadioLibrary,
     private val scope: CoroutineScope,
     private val sleepTimer: RadioSleepTimer,
-    logos: CarLogos,
+    logos: CarStationLogos,
 ) : MediaLibrarySession.Callback {
     private val items = RadioBrowseItems(context, logos)
     private var errorBanner: CarErrorBanner? = null
