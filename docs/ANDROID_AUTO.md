@@ -6,7 +6,7 @@
 - Play, pause, stop, previous and next across the favorites.
 - Voice: "Play <station> on Simple Radio" looks in the favorites first and then in the Radio Browser directory. A request with no station name plays the first favorite. A request that cannot be served shows the reason for a few seconds.
 - With no favorites and nothing playing, a message says to add them in the phone app. While a station is loaded the list is just empty, so the playback controls stay.
-- Station logos: the car shows a generic radio icon when a station has no logo, the logo is SVG or cannot be downloaded, and while it downloads.
+- Station logos: the car shows a generic radio icon when a station has no logo, the logo is SVG or cannot be downloaded, and while it downloads. Logos are cached together with the phone app's, and one that fails is tried again the next time the app starts.
 - Besides this app, only the car and controllers the system trusts can connect to playback, and only this app, the car and the system can read the logos.
 
 There is no search screen, sleep timer or favorite button in the car, and no Android Automotive OS build.
