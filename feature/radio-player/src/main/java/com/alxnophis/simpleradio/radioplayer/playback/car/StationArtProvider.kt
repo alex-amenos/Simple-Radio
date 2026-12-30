@@ -9,7 +9,6 @@ import android.net.Uri
 import android.os.Binder
 import android.os.ParcelFileDescriptor
 import android.os.Process
-import android.os.SystemClock
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoriteStationsRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -19,12 +18,10 @@ import timber.log.Timber
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
-import java.net.HttpURLConnection
+import java.net.MalformedURLException
 import java.net.URL
 import java.security.MessageDigest
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.Semaphore
-import java.util.concurrent.TimeUnit
+import java.util.concurrent.Executors
 
 /**
  * Serves the logo of a favorite station as a `content://` URI, downloading it the first time.
@@ -36,8 +33,9 @@ internal class StationArtProvider :
     ContentProvider(),
     KoinComponent {
     private val favorites: FavoriteStationsRepository by inject()
-    private val failedAt = ConcurrentHashMap<String, Long>()
-    private val downloads = Semaphore(MAX_DOWNLOADS)
+    private val downloads = Executors.newFixedThreadPool(MAX_DOWNLOADS)
+
+    internal var downloader = LogoDownloader()
 
     override fun onCreate(): Boolean = true
 
@@ -50,8 +48,44 @@ internal class StationArtProvider :
         if (!isAllowedCaller(context)) throw SecurityException("Station logos are not available to this app")
         val faviconUrl = faviconUrlOf(uri.lastPathSegment) ?: throw FileNotFoundException("No logo for $uri")
         val file = File(File(context.cacheDir, CACHE_DIR), cacheName(faviconUrl))
-        if (!file.exists()) fetch(faviconUrl, file)
-        return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+        if (file.exists()) return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+        if (!downloader.canFetch(faviconUrl) || !isWellFormed(faviconUrl)) throw FileNotFoundException("Logo not available")
+        return downloadThroughPipe(faviconUrl, file)
+    }
+
+    private fun isWellFormed(url: String): Boolean =
+        try {
+            URL(url)
+            true
+        } catch (exception: MalformedURLException) {
+            Timber.d(exception, "Station logo address is not valid")
+            false
+        }
+
+    // The car asks for every visible logo, and playback commands need the same binder threads. So a download never runs on one:
+    // the caller gets a pipe at once, and a few threads of our own fill it.
+    private fun downloadThroughPipe(
+        url: String,
+        target: File,
+    ): ParcelFileDescriptor {
+        val (readSide, writeSide) = ParcelFileDescriptor.createReliablePipe()
+        downloads.execute { fill(writeSide, url, target) }
+        return readSide
+    }
+
+    private fun fill(
+        pipe: ParcelFileDescriptor,
+        url: String,
+        target: File,
+    ) {
+        try {
+            if (!target.exists()) downloader.fetch(url, target)
+            ParcelFileDescriptor.AutoCloseOutputStream(pipe).use { output -> target.inputStream().use { it.copyTo(output) } }
+        } catch (exception: IOException) {
+            // Also reached when the caller stops reading before the logo is complete.
+            Timber.d(exception, "Station logo could not be served")
+            runCatching { pipe.closeWithError("Logo not available") }
+        }
     }
 
     // Station ids are public, so whoever can open a logo can find out which stations are favorites.
@@ -67,68 +101,6 @@ internal class StationArtProvider :
             .firstOrNull { it.id == stationId }
             ?.faviconUrl
             ?.takeIf { it.startsWith("https://", ignoreCase = true) }
-
-    // The car asks for every visible logo, and each wait holds a binder thread that playback commands also need. So downloads are
-    // limited, and a logo that failed is not tried again for a while.
-    private fun fetch(
-        url: String,
-        target: File,
-    ) {
-        val failure = failedAt[url]
-        if (failure != null && SystemClock.elapsedRealtime() - failure < RETRY_AFTER_MILLIS) {
-            throw FileNotFoundException("Logo not available")
-        }
-        if (!downloads.tryAcquire(TIMEOUT_MILLIS.toLong(), TimeUnit.MILLISECONDS)) throw FileNotFoundException("Logo not available yet")
-        try {
-            download(url, target)
-        } catch (exception: FileNotFoundException) {
-            failedAt[url] = SystemClock.elapsedRealtime()
-            throw exception
-        } finally {
-            downloads.release()
-        }
-    }
-
-    private fun download(
-        url: String,
-        target: File,
-    ) {
-        target.parentFile?.mkdirs()
-        val partial = File.createTempFile("logo", null, target.parentFile)
-        try {
-            val connection = URL(url).openConnection() as HttpURLConnection
-            connection.connectTimeout = TIMEOUT_MILLIS
-            connection.readTimeout = TIMEOUT_MILLIS
-            try {
-                if (connection.responseCode != HttpURLConnection.HTTP_OK) throw IOException("HTTP ${connection.responseCode}")
-                connection.inputStream.use { input -> partial.outputStream().use { output -> input.copyUpTo(output, MAX_BYTES) } }
-            } finally {
-                connection.disconnect()
-            }
-            if (!partial.renameTo(target)) throw IOException("Could not store the logo")
-        } catch (exception: Exception) {
-            // Any failure, a malformed address included, only means there is no logo.
-            Timber.d(exception, "Station logo could not be downloaded")
-            throw FileNotFoundException("Logo not available")
-        } finally {
-            partial.delete()
-        }
-    }
-
-    private fun java.io.InputStream.copyUpTo(
-        output: java.io.OutputStream,
-        maxBytes: Int,
-    ) {
-        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-        var total = 0
-        while (true) {
-            val read = read(buffer)
-            if (read < 0) return
-            total += read
-            if (total > maxBytes) throw IOException("Logo is too large")
-            output.write(buffer, 0, read)
-        }
-    }
 
     private fun cacheName(url: String): String =
         MessageDigest
@@ -175,10 +147,7 @@ internal class StationArtProvider :
                 "com.android.car.carlauncher",
             )
         private const val CACHE_DIR = "station_art"
-        private const val TIMEOUT_MILLIS = 3_000
-        private const val RETRY_AFTER_MILLIS = 5 * 60_000L
         private const val MAX_DOWNLOADS = 3
-        private const val MAX_BYTES = 2 * 1024 * 1024
 
         fun uriFor(
             context: Context,

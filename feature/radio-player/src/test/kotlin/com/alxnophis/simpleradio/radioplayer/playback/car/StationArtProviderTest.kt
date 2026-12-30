@@ -23,7 +23,9 @@ import org.robolectric.annotation.Config
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileNotFoundException
+import java.io.IOException
 import java.security.MessageDigest
+import java.util.concurrent.CountDownLatch
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -86,6 +88,24 @@ internal class StationArtProviderTest {
         val provider = provider(FavoriteStationMother.create(id = "1", faviconUrl = "https://[broken"))
 
         assertThrows(FileNotFoundException::class.java) { provider.openFile(StationArtProvider.uriFor(context, "1"), "r") }
+    }
+
+    @Test(timeout = 10_000)
+    fun `GIVEN a logo not yet cached WHEN opened THEN it returns before the server answers`() {
+        File(context.cacheDir, "station_art").deleteRecursively()
+        val answer = CountDownLatch(1)
+        val provider = provider()
+        provider.downloader =
+            LogoDownloader(open = {
+                answer.await()
+                throw IOException("no server")
+            })
+
+        val served = provider.openFile(StationArtProvider.uriFor(context, "1"), "r")
+
+        answer.count shouldBeEqualTo 1L
+        answer.countDown()
+        served.close()
     }
 
     private fun sha256(text: String): String =
