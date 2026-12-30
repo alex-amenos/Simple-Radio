@@ -20,13 +20,12 @@ import com.alxnophis.simpleradio.radioplayer.playback.car.CarStationLogos
 import com.alxnophis.simpleradio.radioplayer.playback.car.FAVORITES_ID
 import com.alxnophis.simpleradio.radioplayer.playback.car.ROOT_ID
 import com.alxnophis.simpleradio.radioplayer.playback.car.RadioLibrary
-import com.alxnophis.simpleradio.radioplayer.playback.car.logoFile
+import com.alxnophis.simpleradio.radioplayer.playback.car.cacheLogo
 import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
 import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStationMother
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortPreference
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoriteStationsRepository
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoritesSortPreferencesRepository
-import java.io.IOException
 import java.util.concurrent.ExecutionException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -67,7 +66,7 @@ internal class RadioLibrarySessionCallbackTest {
     @Test
     fun `GIVEN favorites WHEN the car browses THEN it sees one tab with the stations`() {
         listOf("1", "2").forEach { id ->
-            logoFile(context, favorite(id).faviconUrl.orEmpty()).apply { parentFile?.mkdirs() }.writeText("logo")
+            cacheLogo(context, favorite(id).faviconUrl.orEmpty())
         }
         val (callback, session) = create(favorite("1"), favorite("2"))
 
@@ -244,7 +243,7 @@ internal class RadioLibrarySessionCallbackTest {
                 library = RadioLibrary(repository, sort, service),
                 scope = scope,
                 sleepTimer = RadioSleepTimer(scope) {},
-                logos = CarStationLogos(context, scope, dispatcher = Dispatchers.Unconfined, open = { throw IOException() }) {},
+                logos = CarStationLogos(context, scope, download = { false }) {},
             )
         val created = MediaLibrarySession.Builder(context, player, callback).build()
         session = created

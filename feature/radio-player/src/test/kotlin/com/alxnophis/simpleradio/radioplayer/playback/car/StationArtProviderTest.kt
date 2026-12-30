@@ -20,10 +20,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.File
 import java.io.FileInputStream
 import java.io.FileNotFoundException
-import java.security.MessageDigest
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -36,8 +34,7 @@ internal class StationArtProviderTest {
 
     @Test
     fun `GIVEN a cached logo WHEN a favorite is opened THEN the file is served`() {
-        val cache = File(context.cacheDir, "station_art").apply { mkdirs() }
-        File(cache, sha256(station.faviconUrl.orEmpty())).writeText("logo")
+        cacheLogo(context, station.faviconUrl.orEmpty())
 
         val served = provider().openFile(StationArtProvider.uriFor(context, "1"), "r")
 
@@ -80,12 +77,6 @@ internal class StationArtProviderTest {
 
         assertThrows(FileNotFoundException::class.java) { provider.openFile(StationArtProvider.uriFor(context, "1"), "r") }
     }
-
-    private fun sha256(text: String): String =
-        MessageDigest
-            .getInstance("SHA-256")
-            .digest(text.toByteArray())
-            .joinToString("") { "%02x".format(it) }
 
     private fun provider(favorite: FavoriteStation = station): StationArtProvider {
         val favorites: FavoriteStationsRepository = mock { on { observeFavorites() } doReturn flowOf(listOf(favorite)) }

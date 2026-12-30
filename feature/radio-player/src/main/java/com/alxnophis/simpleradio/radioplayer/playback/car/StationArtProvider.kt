@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Binder
 import android.os.ParcelFileDescriptor
 import android.os.Process
+import coil.imageLoader
 import com.alxnophis.simpleradio.storage.favorites.repository.FavoriteStationsRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -37,7 +38,8 @@ internal class StationArtProvider :
         val context = context ?: throw FileNotFoundException("No context")
         if (!isAllowedCaller(context)) throw SecurityException("Station logos are not available to this app")
         val faviconUrl = faviconUrlOf(uri.lastPathSegment) ?: throw FileNotFoundException("No logo for $uri")
-        return ParcelFileDescriptor.open(logoFile(context, faviconUrl), ParcelFileDescriptor.MODE_READ_ONLY)
+        val logo = context.imageLoader.cachedLogo(faviconUrl) ?: throw FileNotFoundException("Logo not downloaded")
+        return ParcelFileDescriptor.open(logo, ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
     // Station ids are public, so whoever can open a logo can find out which stations are favorites.
