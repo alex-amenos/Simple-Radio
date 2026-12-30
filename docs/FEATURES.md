@@ -36,6 +36,18 @@ The full-screen player shows the current station and playback status. Play, paus
 
 Playback continues when you leave the player. The mini player is a rounded bar that floats over the content, centered and limited in width on wide screens. It shows the station and offers play/pause; tap it to reopen the full player. Lists leave enough space at the end, so the last item can always be scrolled above the mini player. The media notification provides playback and previous/next controls outside the app.
 
+### Android Auto
+
+In Android Auto, the **Favorites** tab lists the saved stations. Play them, move to the previous or next one, or ask by voice for a station. See [Android Auto](ANDROID_AUTO.md).
+
+<table>
+  <tr>
+    <td align="center"><img src="images/android-auto-favorites.png" width="260" alt="Favorites list in Android Auto"><br><sub>Favorites in the car</sub></td>
+    <td align="center"><img src="images/android-auto-player.png" width="260" alt="Android Auto player with previous, pause and next"><br><sub>Car player</sub></td>
+    <td align="center"><img src="images/android-auto-empty.png" width="260" alt="Android Auto message asking to add favorites in the phone app"><br><sub>No favorites yet</sub></td>
+  </tr>
+</table>
+
 ### Sleep timer
 
 In the player, set a timer for **15, 30, or 60 minutes** to stop playback automatically. The player displays the remaining time, and the timer can be turned off.

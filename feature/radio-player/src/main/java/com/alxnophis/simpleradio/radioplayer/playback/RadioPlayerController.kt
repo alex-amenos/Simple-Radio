@@ -153,7 +153,7 @@ internal class RadioPlayerController(
                 stationId = controller.currentMediaItem?.mediaId,
                 station = controller.currentMediaItem?.toRadioStation(),
                 stationName = controller.mediaMetadata.title?.toString(),
-                artworkUri = controller.mediaMetadata.artworkUri,
+                artworkUri = controller.mediaMetadata.stationLogoUri(),
                 status =
                     mapPlaybackState(
                         playbackState = controller.playbackState,

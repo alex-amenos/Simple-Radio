@@ -1,4 +1,4 @@
-package com.alxnophis.simpleradio.favorites.domain.sort
+package com.alxnophis.simpleradio.storage.favorites.sort
 
 import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortCriterion
@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 private val collators = ConcurrentHashMap<Locale, Collator>()
 
-internal fun List<FavoriteStation>.sortedFor(preference: FavoritesSortPreference): List<FavoriteStation> {
+fun List<FavoriteStation>.sortedFor(preference: FavoritesSortPreference): List<FavoriteStation> {
     val collator = collators.computeIfAbsent(Locale.getDefault()) { locale -> Collator.getInstance(locale).apply { strength = Collator.PRIMARY } }
     // The collation key is computed once per station, not on every comparison. PRIMARY strength already ignores case.
     val keyed = map { station -> KeyedStation(station, collator.getCollationKey(station.name)) }

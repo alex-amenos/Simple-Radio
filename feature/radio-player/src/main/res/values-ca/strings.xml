@@ -22,4 +22,9 @@
     <string name="radioplayer_sleep_title">Temporitzador:</string>
     <string name="radioplayer_cd_add_favorite">Afegir %s a preferits</string>
     <string name="radioplayer_cd_remove_favorite">Eliminar %s de preferits</string>
+    <string name="radioplayer_car_favorites">Preferits</string>
+    <string name="radioplayer_car_no_favorites">Afegeix preferits a l\'app del mòbil</string>
+    <string name="radioplayer_car_station_not_found">No s\'ha trobat l\'emissora</string>
+    <string name="radioplayer_car_no_connection">Sense connexió. Comproveu la xarxa.</string>
+    <string name="radioplayer_car_search_failed">No s\'han pogut cercar emissores. Torneu-ho a provar més tard.</string>
 </resources>

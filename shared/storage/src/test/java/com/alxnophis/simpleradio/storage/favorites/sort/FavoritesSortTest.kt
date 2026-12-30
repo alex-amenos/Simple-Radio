@@ -1,4 +1,4 @@
-package com.alxnophis.simpleradio.favorites.domain.sort
+package com.alxnophis.simpleradio.storage.favorites.sort
 
 import com.alxnophis.simpleradio.storage.favorites.model.FavoriteStation
 import com.alxnophis.simpleradio.storage.favorites.preferences.FavoritesSortCriterion
