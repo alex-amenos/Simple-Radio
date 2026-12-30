@@ -11,6 +11,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaLibraryService
 import com.alxnophis.simpleradio.kotlin.constants.ZERO_INT
+import com.alxnophis.simpleradio.radioplayer.playback.car.CarLogos
 import com.alxnophis.simpleradio.radioplayer.playback.car.ClearCarHintOnLoad
 import com.alxnophis.simpleradio.radioplayer.playback.car.FAVORITES_ID
 import com.alxnophis.simpleradio.radioplayer.playback.car.RadioLibrary
@@ -29,6 +30,7 @@ import timber.log.Timber
 class PlaybackService : MediaLibraryService() {
     private val library: RadioLibrary by inject()
     private var mediaSession: MediaLibrarySession? = null
+    private var favoritesCount = 1
     private lateinit var player: ExoPlayer
     private lateinit var sleepTimer: RadioSleepTimer
 
@@ -56,7 +58,7 @@ class PlaybackService : MediaLibraryService() {
         sleepTimer = RadioSleepTimer(serviceScope) { player.stop() }
         mediaSession =
             MediaLibrarySession
-                .Builder(this, player, RadioLibrarySessionCallback(this, library, serviceScope, sleepTimer))
+                .Builder(this, player, RadioLibrarySessionCallback(this, library, serviceScope, sleepTimer, carLogos()))
                 .setSessionActivity(openPlayerPendingIntent())
                 // Without this, Android Auto ignores the error that carries the "no favorites" message.
                 .setLibraryErrorReplicationMode(MediaLibrarySession.LIBRARY_ERROR_REPLICATION_MODE_FATAL)
@@ -69,9 +71,17 @@ class PlaybackService : MediaLibraryService() {
         library
             .observeFavorites()
             .distinctUntilChanged()
-            .onEach { stations -> mediaSession?.notifyChildrenChanged(FAVORITES_ID, stations.size.coerceAtLeast(1), null) }
-            .catch { throwable -> Timber.e(throwable, "Error observing favorite stations") }
+            .onEach { stations ->
+                favoritesCount = stations.size.coerceAtLeast(1)
+                reloadCarList()
+            }.catch { throwable -> Timber.e(throwable, "Error observing favorite stations") }
             .launchIn(serviceScope)
+    }
+
+    private fun carLogos() = CarLogos(context = this, scope = serviceScope, onDownloaded = ::reloadCarList)
+
+    private fun reloadCarList() {
+        mediaSession?.notifyChildrenChanged(FAVORITES_ID, favoritesCount, null)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = mediaSession

@@ -14,28 +14,18 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import timber.log.Timber
-import java.io.File
 import java.io.FileNotFoundException
-import java.io.IOException
-import java.net.MalformedURLException
-import java.net.URL
-import java.security.MessageDigest
-import java.util.concurrent.Executors
 
 /**
- * Serves the logo of a favorite station as a `content://` URI, downloading it the first time.
+ * Serves a downloaded logo of a favorite station as a `content://` URI.
  *
- * It takes a station id and never a URL, so it cannot be used to make this app fetch an address of the caller's choosing.
+ * It takes a station id and never a URL, and it downloads nothing: [CarLogos] does.
  * Only this app, the car and the system may read it.
  */
 internal class StationArtProvider :
     ContentProvider(),
     KoinComponent {
     private val favorites: FavoriteStationsRepository by inject()
-    private val downloads = Executors.newFixedThreadPool(MAX_DOWNLOADS)
-
-    internal var downloader = LogoDownloader()
 
     override fun onCreate(): Boolean = true
 
@@ -47,45 +37,7 @@ internal class StationArtProvider :
         val context = context ?: throw FileNotFoundException("No context")
         if (!isAllowedCaller(context)) throw SecurityException("Station logos are not available to this app")
         val faviconUrl = faviconUrlOf(uri.lastPathSegment) ?: throw FileNotFoundException("No logo for $uri")
-        val file = File(File(context.cacheDir, CACHE_DIR), cacheName(faviconUrl))
-        if (file.exists()) return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-        if (!downloader.canFetch(faviconUrl) || !isWellFormed(faviconUrl)) throw FileNotFoundException("Logo not available")
-        return downloadThroughPipe(faviconUrl, file)
-    }
-
-    private fun isWellFormed(url: String): Boolean =
-        try {
-            URL(url)
-            true
-        } catch (exception: MalformedURLException) {
-            Timber.d(exception, "Station logo address is not valid")
-            false
-        }
-
-    // The car asks for every visible logo, and playback commands need the same binder threads. So a download never runs on one:
-    // the caller gets a pipe at once, and a few threads of our own fill it.
-    private fun downloadThroughPipe(
-        url: String,
-        target: File,
-    ): ParcelFileDescriptor {
-        val (readSide, writeSide) = ParcelFileDescriptor.createReliablePipe()
-        downloads.execute { fill(writeSide, url, target) }
-        return readSide
-    }
-
-    private fun fill(
-        pipe: ParcelFileDescriptor,
-        url: String,
-        target: File,
-    ) {
-        try {
-            if (!target.exists()) downloader.fetch(url, target)
-            ParcelFileDescriptor.AutoCloseOutputStream(pipe).use { output -> target.inputStream().use { it.copyTo(output) } }
-        } catch (exception: IOException) {
-            // Also reached when the caller stops reading before the logo is complete.
-            Timber.d(exception, "Station logo could not be served")
-            runCatching { pipe.closeWithError("Logo not available") }
-        }
+        return ParcelFileDescriptor.open(logoFile(context, faviconUrl), ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
     // Station ids are public, so whoever can open a logo can find out which stations are favorites.
@@ -100,13 +52,6 @@ internal class StationArtProvider :
         runBlocking { favorites.observeFavorites().first() }
             .firstOrNull { it.id == stationId }
             ?.faviconUrl
-            ?.takeIf { it.startsWith("https://", ignoreCase = true) }
-
-    private fun cacheName(url: String): String =
-        MessageDigest
-            .getInstance("SHA-256")
-            .digest(url.toByteArray())
-            .joinToString("") { "%02x".format(it) }
 
     override fun getType(uri: Uri): String = "image/*"
 
@@ -146,8 +91,6 @@ internal class StationArtProvider :
                 "com.android.car.media",
                 "com.android.car.carlauncher",
             )
-        private const val CACHE_DIR = "station_art"
-        private const val MAX_DOWNLOADS = 3
 
         fun uriFor(
             context: Context,

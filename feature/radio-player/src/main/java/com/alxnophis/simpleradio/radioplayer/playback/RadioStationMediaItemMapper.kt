@@ -53,6 +53,12 @@ private fun RadioStation.toExtras(): Bundle =
         votes?.let { putInt(KEY_VOTES, it) }
     }
 
+/** The logo for the phone UI. It comes from the station, because the artwork may hold the icon the car shows for a logo it cannot draw. */
+internal fun MediaMetadata.stationLogoUri(): Uri? {
+    val station = extras?.takeIf { it.containsKey(KEY_NAME) } ?: return artworkUri
+    return station.getString(KEY_FAVICON_URL)?.let(Uri::parse)
+}
+
 /** The station this item was built from, or null when the item does not carry one. */
 internal fun MediaItem.toRadioStation(): RadioStation? {
     val extras = mediaMetadata.extras ?: return null

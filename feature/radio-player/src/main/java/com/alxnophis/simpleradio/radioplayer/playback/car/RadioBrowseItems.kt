@@ -16,6 +16,7 @@ internal const val FAVORITES_ID = "radio.favorites"
 /** The nodes of the browse tree: the root, one Favorites tab and its stations. */
 internal class RadioBrowseItems(
     private val context: Context,
+    private val logos: CarLogos,
 ) {
     fun root(): MediaItem = folder(ROOT_ID, context.getString(R.string.radioplayer_car_favorites), null)
 
@@ -59,13 +60,20 @@ internal class RadioBrowseItems(
                     .build(),
             ).build()
 
-    private fun artworkUri(station: RadioStation): Uri =
-        // Android cannot decode SVG, so such a logo would leave a blank space.
-        if (station.faviconUrl == null || station.faviconUrl.contains(".svg", ignoreCase = true)) {
-            resourceUri(R.drawable.radioplayer_ic_car_station)
-        } else {
-            StationArtProvider.uriFor(context, station.id)
-        }
+    // The player and the notification take the artwork of the playing item, so it needs a replacement when it would be blank.
+    fun withCarArtwork(item: MediaItem): MediaItem {
+        if (logos.canLoad(item.mediaMetadata.artworkUri?.toString())) return item
+        return item
+            .buildUpon()
+            .setMediaMetadata(
+                item.mediaMetadata
+                    .buildUpon()
+                    .setArtworkUri(resourceUri(R.drawable.radioplayer_ic_car_station))
+                    .build(),
+            ).build()
+    }
+
+    private fun artworkUri(station: RadioStation): Uri = logos.ready(station) ?: resourceUri(R.drawable.radioplayer_ic_car_station)
 
     private fun resourceUri(
         @DrawableRes id: Int,

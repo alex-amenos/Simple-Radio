@@ -19,6 +19,7 @@ import arrow.core.raise.either
 import com.alxnophis.simpleradio.kotlin.constants.ZERO_INT
 import com.alxnophis.simpleradio.radioplayer.R
 import com.alxnophis.simpleradio.radioplayer.playback.car.CarErrorBanner
+import com.alxnophis.simpleradio.radioplayer.playback.car.CarLogos
 import com.alxnophis.simpleradio.radioplayer.playback.car.FAVORITES_ID
 import com.alxnophis.simpleradio.radioplayer.playback.car.ROOT_ID
 import com.alxnophis.simpleradio.radioplayer.playback.car.RadioBrowseItems
@@ -48,8 +49,9 @@ internal class RadioLibrarySessionCallback(
     private val library: RadioLibrary,
     private val scope: CoroutineScope,
     private val sleepTimer: RadioSleepTimer,
+    logos: CarLogos,
 ) : MediaLibrarySession.Callback {
-    private val items = RadioBrowseItems(context)
+    private val items = RadioBrowseItems(context, logos)
     private var errorBanner: CarErrorBanner? = null
 
     override fun onConnect(
@@ -165,12 +167,12 @@ internal class RadioLibrarySessionCallback(
         controller: MediaSession.ControllerInfo,
         mediaItems: List<MediaItem>,
     ): ListenableFuture<List<MediaItem>> {
-        if (controller.isThisApp()) return super.onAddMediaItems(mediaSession, controller, mediaItems)
+        if (controller.isThisApp()) return super.onAddMediaItems(mediaSession, controller, mediaItems.map(items::withCarArtwork))
         return playable(mediaSession) {
             either {
                 mediaItems.flatMap { item ->
                     val queue = queueFor(item).bind()
-                    listOf(queue.stations[queue.startIndex].toMediaItem())
+                    listOf(items.withCarArtwork(queue.stations[queue.startIndex].toMediaItem()))
                 }
             }
         }
@@ -191,7 +193,11 @@ internal class RadioLibrarySessionCallback(
                 val requested = mediaItems.getOrNull(startIndex) ?: mediaItems.firstOrNull() ?: raise(RadioLibraryError.StationNotFound)
                 // The car names one station. The rest of its list becomes the queue, so previous and next work.
                 val queue = queueFor(requested).bind()
-                MediaSession.MediaItemsWithStartPosition(queue.stations.map { it.toMediaItem() }, queue.startIndex, C.TIME_UNSET)
+                MediaSession.MediaItemsWithStartPosition(
+                    queue.stations.map { items.withCarArtwork(it.toMediaItem()) },
+                    queue.startIndex,
+                    C.TIME_UNSET,
+                )
             }
         }
     }

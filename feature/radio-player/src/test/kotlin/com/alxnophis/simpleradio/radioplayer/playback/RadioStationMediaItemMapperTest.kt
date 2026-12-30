@@ -1,5 +1,6 @@
 package com.alxnophis.simpleradio.radioplayer.playback
 
+import android.net.Uri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import com.alxnophis.simpleradio.radioplayer.data.model.RadioStationMother
@@ -49,6 +50,18 @@ internal class RadioStationMediaItemMapperTest {
         val mediaItem = RadioStationMother.create(faviconUrl = null).toMediaItem()
 
         mediaItem.mediaMetadata.artworkUri.shouldBeNull()
+    }
+
+    @Test
+    fun `GIVEN an item whose artwork is the car icon WHEN the phone reads its logo THEN it is the station favicon`() {
+        val item = RadioStationMother.create(faviconUrl = "https://example.com/logo.svg").toMediaItem()
+        val replaced =
+            item.mediaMetadata
+                .buildUpon()
+                .setArtworkUri(Uri.parse("android.resource://app/drawable/car"))
+                .build()
+
+        replaced.stationLogoUri().toString() shouldBeEqualTo "https://example.com/logo.svg"
     }
 
     @Test
